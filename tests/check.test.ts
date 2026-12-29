@@ -229,6 +229,23 @@ describe('plutot check --base', () => {
     expect(check(folder, ['--base', 'main']).status).toBe(0)
   })
 
+  it('keeps a move apart from a package that leaves the root', () => {
+    const folder = createTestFolder({
+      'package.json':
+        '{ "name": "root", "workspaces": ["packages/*"], "dependencies": { "request": "2" } }',
+      'packages/old/package.json': '{ "dependencies": { "request": "2" } }'
+    })
+    run(folder, 'git', ['init', '-q', '-b', 'main'])
+    commit(folder)
+    run(folder, 'git', ['mv', 'packages/old', 'packages/new'])
+    writeFiles(folder, {
+      'package.json': '{ "name": "root", "workspaces": ["packages/*"] }',
+      'packages/api/package.json': createManifest('api')
+    })
+
+    expect(check(folder, ['--base', 'main']).status).toBe(0)
+  })
+
   it('writes no file, whatever the base is', () => {
     const folder = createBranch({})
     check(folder, ['--base=--output=written'])

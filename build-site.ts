@@ -10,7 +10,7 @@ import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import opinionated from './opinionated.json' with { type: 'json' }
 import recommended from './recommended.json' with { type: 'json' }
-import { LANES, PAIRS, printSwap } from './site/boxes.ts'
+import { LANES, PAIRS, PHONE_PAIRS, printSwap } from './site/boxes.ts'
 import { DOCS, printSidebar, readAccent } from './site/docs.ts'
 import { FONT_FILES } from './site/fonts.ts'
 import {
@@ -201,6 +201,7 @@ const wrapInDocs = (folder: string, markdown: string, content: string) => {
   return `<div class="docs">
 ${printSidebar(folder)}
 <main class="sheet">
+<p class="about"><b>plutot</b> stops your AI from installing old packages, and tells it what to use instead. <a href="/plutot/">See how</a></p>
 <div class="page-tools">${printCopyButton(markdown, 'Copy page', 'quiet')}<a href="index.md">${readLogo('markdown')} View as Markdown</a></div>
 ${content}
 </main>
@@ -253,9 +254,9 @@ const guide = fill(readSite('llms.txt'), {
 })
 const home: Page = {
   folder: '',
-  title: 'plutot: old packages stop here',
+  title: 'plutot: stop your AI from installing old packages',
   description:
-    'Your AI picks packages from memory, and many are out of date. plutot refuses them during the install, and names a better one. With npm, pnpm, Bun and aube.',
+    'Your AI learned from years of old code, so it often adds packages that nobody maintains. plutot refuses them during the install, and tells it what to use instead. With npm, pnpm, Bun and aube.',
   markdown: guide,
   html: fill(readSite('pages/home.html'), {
     agents: printLogos(AGENTS),
@@ -263,6 +264,7 @@ const home: Page = {
     copyPrompt: printCopyButton(PROMPT, 'Copy the audit prompt'),
     count: COUNT,
     lanes: LANES,
+    phonePairs: PHONE_PAIRS,
     managers: printLogos({
       npm: 'npm',
       pnpm: 'pnpm',

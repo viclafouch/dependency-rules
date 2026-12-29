@@ -32,7 +32,13 @@ const colorCode = (code: string, lang = 'text') => {
 }
 
 const wrapCode = (html: string) => {
-  return `<div class="code"><pre tabindex="0"><code>${html}</code></pre><button type="button" class="copy" data-copy hidden>Copy</button></div>`
+  const isLine = !html.trim().includes('\n')
+  const kind = isLine ? 'code line' : 'code'
+  const text = isLine
+    ? html.replaceAll(/--[a-z]+/gu, '<span class="whole">$&</span>')
+    : html
+
+  return `<div class="${kind}"><pre tabindex="0"><code>${text}</code></pre><button type="button" class="copy" data-copy hidden>Copy</button></div>`
 }
 
 export const printCode = (code: string, lang: string) => {

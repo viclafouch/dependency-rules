@@ -103,6 +103,16 @@ const copy = async (button: HTMLButtonElement) => {
   }, COPIED_MS)
 }
 
+const currentLink = document.querySelector<HTMLElement>(
+  '.sidebar [aria-current]'
+)
+const sidebar = document.querySelector<HTMLElement>('.sidebar')
+
+if (currentLink !== null && sidebar !== null) {
+  const link = currentLink.getBoundingClientRect()
+  sidebar.scrollLeft += link.left - (sidebar.clientWidth - link.width) / 2
+}
+
 if (form !== null) {
   startSearch(form)
 }

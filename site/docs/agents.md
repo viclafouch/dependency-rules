@@ -1,12 +1,12 @@
 # For agents
 
-plutot is made for the agent that writes your code. It needs no plugin: the refusal shows in the terminal, *where every agent already looks*.
+Your agent adds an old package? The install stops, and the message names a better one. It shows in the terminal, *where every agent already looks*, so there is nothing to plug in.
 
 <!-- agents -->
 
 ## Audit a repository
 
-Paste this to your agent. It looks, explains, and waits for your yes.
+Which old packages does your project have? Paste this to your agent. It looks, explains, and waits for your yes.
 
 <!-- prompt -->
 

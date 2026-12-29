@@ -209,8 +209,11 @@ export const dropMoved = async (
   projectDir: string,
   commit: string
 ) => {
+  const found = await listDepartures(projectDir, commit, dependencies)
   const departures = new Set(
-    await listDepartures(projectDir, commit, dependencies)
+    found.toSorted((one, other) => {
+      return Number(other.isFileGone) - Number(one.isFileGone)
+    })
   )
   const byKey = Map.groupBy(
     listArrivals(dependencies, projectDir).flatMap((arrival) => {

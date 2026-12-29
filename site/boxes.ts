@@ -40,6 +40,16 @@ export const LANES = lanes
   })
   .join('\n')
 
+const PAIRS_ON_A_PHONE = ['request', 'node-sass', 'left-pad', 'react-scripts']
+
+export const PHONE_PAIRS = PAIRS.filter(({ before }) => {
+  return PAIRS_ON_A_PHONE.includes(before)
+})
+  .map(({ before, after }) => {
+    return `<li><span class="box old"><b>${escapeHtml(before)}</b></span><span class="unseen"> becomes </span><span class="box new"><b>${escapeHtml(after)}</b></span></li>`
+  })
+  .join('\n')
+
 export const printSwap = (before: string, after: string) => {
   return `<div class="swap" aria-hidden="true"><div class="box old refused"><b>${escapeHtml(before)}</b></div><div class="box new"><b>${escapeHtml(after)}</b></div></div>`
 }
