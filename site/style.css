@@ -1511,8 +1511,18 @@ footer p:last-child {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .picker .logo {
+    display: none;
+  }
+
   .picker button {
-    padding-inline: 0.875rem;
+    flex: 1;
+    justify-content: center;
+    padding-inline: 0.25rem;
+  }
+
+  .no-way {
+    padding: 0.875rem 1rem;
   }
 
   body {
