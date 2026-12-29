@@ -26,4 +26,19 @@ describe('the command line of npm', () => {
 
     expect(output).toMatch(/installed\n$/u)
   })
+
+  it('tells apart two workspaces that share a name without its scope', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('twins')
+    project.write({
+      'apps/web/package.json': '{"name":"@acme/mobile"}'
+    })
+    await project.run('npm install')
+    const { output } = await project.run(
+      'npm install -w mobile tailwind-merge && echo installed'
+    )
+
+    expect(output).toMatch(/installed\n$/u)
+  })
 })

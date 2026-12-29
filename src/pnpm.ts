@@ -37,7 +37,7 @@ const toWorkspace = (projectDir: string, importerDir: string) => {
   return relative(projectDir, importerDir).replaceAll('\\', '/') || '.'
 }
 
-const listAskedOfPnpm = (projectDir: string, workspaces: readonly string[]) => {
+const readPnpmCommand = (projectDir: string, workspaces: readonly string[]) => {
   const ownArgs = process.argv.slice(2)
   const args = (ownArgs.length > 0 ? ownArgs : readParentCommand()).map(
     (argument) => {
@@ -47,24 +47,30 @@ const listAskedOfPnpm = (projectDir: string, workspaces: readonly string[]) => {
     }
   )
 
-  return listAsked({
+  const asked = listAsked({
     command: readCommandName(args),
     args,
     shellDir: process.cwd(),
     projectDir,
     workspaces
   })
+
+  return { args, asked }
 }
+
+const NO_COMMAND: ReturnType<typeof readPnpmCommand> = { args: [], asked: [] }
 
 type WrittenByPnpmParams = {
   folder: string
   overrides: Lockfile['overrides']
+  args: readonly string[]
   askedNames: ReadonlySet<string>
 }
 
 const createWrittenByPnpmMatcher = ({
   folder,
   overrides = {},
+  args,
   askedNames
 }: WrittenByPnpmParams) => {
   const path = join(folder, 'package.json')
@@ -89,7 +95,8 @@ const createWrittenByPnpmMatcher = ({
     return nameInManifest === undefined
       ? Object.hasOwn(peers, alias) &&
           matchIsOptionalPeer(manifest, alias) &&
-          !askedNames.has(name)
+          !askedNames.has(name) &&
+          !(specifier.includes('/') && args.includes(specifier))
       : nameInManifest !== name && overridden.has(specifier)
   }
 }
@@ -163,7 +170,7 @@ export const hooks = {
     const projectDir = findProjectDir(lockfileDir)
     const readImporters = (
       { importers = {}, overrides }: Lockfile,
-      asked: readonly Dependency[] = []
+      { args, asked } = NO_COMMAND
     ) => {
       return Object.entries(importers).flatMap(([importer, manifest]) => {
         const folder = join(lockfileDir, importer)
@@ -178,6 +185,7 @@ export const hooks = {
         const matchIsWrittenByPnpm = createWrittenByPnpmMatcher({
           folder,
           overrides,
+          args,
           askedNames: new Set(askedNames)
         })
 
@@ -192,7 +200,7 @@ export const hooks = {
     const refusals = await refuseNew({
       dependencies: readImporters(
         lockfile,
-        listAskedOfPnpm(projectDir, workspaces)
+        readPnpmCommand(projectDir, workspaces)
       ),
       projectDir,
       readLocked: async () => {
