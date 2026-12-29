@@ -2,45 +2,56 @@ import { escapeHtml } from './html.ts'
 
 type Rules = Readonly<Record<string, { use?: string; why?: string }>>
 
-const SWAPS = [
-  { before: 'request', after: 'fetch' },
-  { before: 'node-sass', after: 'sass' },
-  { before: 'left-pad', after: 'padStart()' },
-  { before: 'react-scripts', after: 'Vite' },
-  { before: 'faker', after: '@faker-js/faker' },
-  { before: 'tsup', after: 'tsdown' }
-] as const
+type Swap = { before: readonly string[]; after: string }
 
-const readReason = (before: string, after: string, rules: Rules) => {
-  const { use = '', why = '' } = rules[before] ?? {}
+const SWAPS: readonly Swap[] = [
+  { before: ['moment', 'date-fns', 'dayjs'], after: 'Temporal' },
+  { before: ['axios', 'request', 'node-fetch'], after: 'fetch' },
+  { before: ['sass', 'node-sass'], after: 'CSS' },
+  { before: ['uuid', 'nanoid'], after: 'randomUUID()' },
+  { before: ['dotenv'], after: 'node --env-file' },
+  { before: ['react-scripts', 'webpack'], after: 'Vite' }
+]
+const KNOWN_TO_ALL = 2
 
-  if (!use.includes(after)) {
-    throw new Error(
-      `No rule replaces ${before} with ${after}: change site/swaps.ts`
-    )
+const readReason = ({ before, after }: Swap, rules: Rules) => {
+  const wrong = before.find((name) => {
+    return !rules[name]?.use?.toLowerCase().includes(after.toLowerCase())
+  })
+
+  if (wrong !== undefined) {
+    throw new Error(`No rule replaces ${wrong} with ${after}`)
   }
 
-  return why.split(/(?<=\.) /u)[0] ?? why
-}
+  const [first = ''] = before
+  const why = rules[first]?.why ?? ''
 
-const printRefused = (name: string) => {
-  return `<span class="refused-name"><span class="unseen">Refused: </span><s>${escapeHtml(name)}</s></span>`
+  return why.split(/(?<=\.) /u)[0] ?? why
 }
 
 const ARROW =
   '<span class="rather"><span lang="fr" aria-hidden="true">plutôt</span></span>'
 
-const printInstead = (name: string) => {
-  return `<span class="instead-name"><span class="unseen">Use instead: </span>${escapeHtml(name)}</span>`
+const printSwap = ({ before, after }: Swap) => {
+  const names = before.map((name) => {
+    return `<span class="refused-name"><s>${escapeHtml(name)}</s></span>`
+  })
+
+  return `<p class="swap"><span class="refused-names"><span class="unseen">Refused: </span>${names.join(' ')}</span>${ARROW}<span class="instead-name"><span class="unseen">Use instead: </span>${escapeHtml(after)}</span></p>`
 }
 
-export const printSwap = (before: string, after: string) => {
-  return `<p class="swap">${printRefused(before)}${ARROW}${printInstead(after)}</p>`
+export const SHORT_SWAPS = {
+  html: SWAPS.slice(0, KNOWN_TO_ALL).map(printSwap).join(''),
+  text: SWAPS.slice(0, KNOWN_TO_ALL)
+    .map(({ before, after }) => {
+      return `- ${before.join(', ')}: rather ${after}`
+    })
+    .join('\n')
 }
 
 export const printSwaps = (rules: Rules) => {
-  const rows = SWAPS.map(({ before, after }) => {
-    return `<li>${printSwap(before, after)}<p class="reason">${escapeHtml(readReason(before, after, rules))}</p></li>`
+  const rows = SWAPS.map((swap) => {
+    return `<li>${printSwap(swap)}<p class="reason">${escapeHtml(readReason(swap, rules))}</p></li>`
   })
 
   return `<div class="swaps"><div class="swap-heads" aria-hidden="true"><span>Refused</span><span></span><span>Use instead</span><span>Because</span></div><ul role="list">${rows.join('')}</ul></div>`

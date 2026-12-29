@@ -13,7 +13,7 @@ This lists the packages to replace in your project.
 > [!TIP]
 > It installs nothing and changes nothing. You can run it on any project, right now.
 
-It answers like this:
+It answers like this. *Here, the project follows `recommended` and `viclafouch/opinionated`: with the first one alone, `axios`, `date-fns`, `dayjs` and `uuid` stay.*
 
 <!-- audit -->
 

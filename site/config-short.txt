@@ -1,11 +1,10 @@
 import { defineConfig } from 'plutot'
 
 export default defineConfig({
-  // No abandoned package
+  // No abandoned library
   extends: ['recommended'],
   rules: {
     axios: { use: 'fetch' },
-    dayjs: { use: 'Temporal' },
-    lodash: { use: 'es-toolkit' }
+    'styled-components': { use: 'Tailwind' }
   }
 })

@@ -1,12 +1,13 @@
 const COPIED_MS = 2000
 const TYPING_MS = 16
+const ERASING_MS = 30
 const PAUSE_MS = 500
+const READING_MS = 900
 
 const form = document.querySelector<HTMLFormElement>('.search')
 const status = document.querySelector<HTMLElement>('.count')
 const nothing = document.querySelector<HTMLElement>('.nothing')
 const showAll = document.querySelector<HTMLButtonElement>('.all')
-const typing = document.querySelector<HTMLElement>('.typing')
 const canFindHidden = 'onbeforematch' in HTMLElement.prototype
 const rows = [...document.querySelectorAll<HTMLElement>('.rules > li')].map(
   (element) => {
@@ -177,59 +178,188 @@ for (const choice of choices) {
   })
 }
 
-const wait = async (ms: number) => {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms)
+type Frame = { after: number; show: () => void }
+
+const typeInto = (target: HTMLElement, text: string): Frame[] => {
+  return Array.from({ length: text.length }, (_letter, index) => {
+    return {
+      after: TYPING_MS,
+      show: () => {
+        target.textContent = text.slice(0, index + 1)
+      }
+    }
   })
 }
 
-const typePrompt = async (target: HTMLElement, stage: HTMLElement) => {
-  const text = target.textContent.trim().replaceAll(/\s+/gu, ' ')
-  const typed = document.createElement('span')
-  const rest = document.createElement('span')
-  rest.className = 'rest'
-  target.replaceChildren(typed, rest)
-  stage.dataset.state = 'typing'
-
-  const ends = Array.from({ length: text.length }, (_letter, index) => {
-    return index + 1
-  })
-  await ends.reduce(async (before, end) => {
-    await before
-    typed.textContent = text.slice(0, end)
-    rest.textContent = text.slice(end)
-    await wait(TYPING_MS)
-  }, Promise.resolve())
-
-  rest.remove()
-  await wait(PAUSE_MS)
-  stage.dataset.state = 'done'
-}
-
-const startTyping = (target: HTMLElement) => {
-  const stage = target.closest<HTMLElement>('.rewrite')
+const startSession = (session: HTMLElement) => {
+  const find = (selector: string) => {
+    return session.querySelector<HTMLElement>(selector)
+  }
+  const log = find('.log')
+  const keys = find('.keys')
+  const crossed = find('.crossed')
+  const bar = find('.cases')
+  const control = find('.control')
+  const tabs = [
+    ...session.querySelectorAll<HTMLButtonElement>('[data-show-case]')
+  ]
 
   if (
-    stage === null ||
-    matchMedia('(prefers-reduced-motion: reduce)').matches ||
-    stage.getBoundingClientRect().top < innerHeight
+    log === null ||
+    keys === null ||
+    crossed === null ||
+    bar === null ||
+    control === null
   ) {
     return
   }
 
-  stage.dataset.state = 'waiting'
+  const canMove = !matchMedia('(prefers-reduced-motion: reduce)').matches
+  let frames: readonly Frame[] = []
+  let position = 0
+  let timer = 0
+
+  const setState = (state: 'done' | 'paused' | 'playing') => {
+    session.dataset.state = state
+    control.textContent = { done: 'Replay', paused: 'Play', playing: 'Pause' }[
+      state
+    ]
+  }
+
+  const play = () => {
+    const frame = frames[position]
+
+    if (frame === undefined) {
+      setState('done')
+
+      return
+    }
+
+    setState('playing')
+    timer = window.setTimeout(() => {
+      frame.show()
+      position += 1
+      play()
+    }, frame.after)
+  }
+
+  const createFrames = (chosen: HTMLElement): Frame[] => {
+    const { prompt = '', crossedOut = '' } = chosen.dataset
+    const words = crossedOut.split(' ')
+    const erase = words.map((_word, index) => {
+      return {
+        after: ERASING_MS,
+        show: () => {
+          crossed.textContent = words
+            .slice(0, words.length - index - 1)
+            .join(' ')
+        }
+      }
+    })
+    const change: Frame[] =
+      crossedOut === ''
+        ? []
+        : [
+            ...typeInto(crossed, crossedOut),
+            {
+              after: PAUSE_MS,
+              show: () => {
+                crossed.classList.add('struck')
+              }
+            },
+            { after: READING_MS, show: () => {} },
+            ...erase
+          ]
+    const lines = [...chosen.querySelectorAll<HTMLElement>('p')].map(
+      (line, index) => {
+        return {
+          after: index === 0 ? PAUSE_MS : Number(line.dataset.wait),
+          show: () => {
+            keys.textContent = ''
+            line.hidden = false
+            log.scrollTop = log.scrollHeight
+          }
+        }
+      }
+    )
+
+    return [...typeInto(keys, prompt), ...change, ...lines]
+  }
+
+  const showCase = (id: string | undefined) => {
+    clearTimeout(timer)
+    keys.textContent = ''
+    crossed.textContent = ''
+    crossed.classList.remove('struck')
+    log.scrollTop = 0
+
+    for (const tab of tabs) {
+      tab.setAttribute('aria-pressed', String(tab.dataset.showCase === id))
+    }
+
+    for (const element of log.querySelectorAll<HTMLElement>('.case')) {
+      element.hidden = element.dataset.case !== id
+
+      if (canMove && !element.hidden) {
+        for (const line of element.querySelectorAll('p')) {
+          line.hidden = true
+        }
+
+        frames = createFrames(element)
+        position = 0
+      }
+    }
+  }
+
+  bar.hidden = false
+
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      showCase(tab.dataset.showCase)
+
+      if (canMove) {
+        play()
+      }
+    })
+  }
+
+  if (!canMove) {
+    return
+  }
+
+  control.hidden = false
+  control.addEventListener('click', () => {
+    if (session.dataset.state === 'playing') {
+      clearTimeout(timer)
+      setState('paused')
+    } else {
+      if (session.dataset.state === 'done') {
+        showCase(
+          tabs.find((tab) => {
+            return tab.getAttribute('aria-pressed') === 'true'
+          })?.dataset.showCase
+        )
+      }
+
+      play()
+    }
+  })
+
+  showCase(tabs[0]?.dataset.showCase)
   const observer = new IntersectionObserver(
     ([entry]) => {
       if (entry?.isIntersecting === true) {
         observer.disconnect()
-        void typePrompt(target, stage)
+        play()
       }
     },
-    { threshold: 0.6 }
+    { threshold: 0.4 }
   )
-  observer.observe(target)
+  observer.observe(log)
 }
 
-if (typing !== null) {
-  startTyping(typing)
+const session = document.querySelector<HTMLElement>('.demo')
+
+if (session !== null) {
+  startSession(session)
 }

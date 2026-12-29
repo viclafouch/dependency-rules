@@ -3,8 +3,9 @@
     <div class="pitch">
       <h1>Decide which packages your AI can install</h1>
       <p class="lede">
-        You write the rule once. When your AI adds a package that you refused,
-        the install fails, and the error names the one to use instead.
+        Ask for the feature, and forget the libraries. When your AI adds one
+        that you refused, the install fails, and the error names what to use
+        instead.
       </p>
       <div class="start">
         <!-- copyPrompt -->
@@ -30,16 +31,19 @@
     </div>
     <div class="rewrite">
       <figure class="chat">
-        <figcaption>What you keep typing</figcaption>
-        <p class="typing">
-          Use fetch, not axios. For dates, no dayjs: we have Temporal. Never add
-          lodash again. And please, check that somebody still maintains a
-          package before you install it.
+        <figcaption>What you type today</figcaption>
+        <p>
+          <strong>Add a page to book a room.</strong>
+          <s
+            >Use fetch, not axios. No moment for the dates. No
+            styled-components, we have Tailwind. And check that somebody still
+            maintains a library before you install it.</s
+          >
         </p>
       </figure>
       <figure class="script">
         <figcaption>
-          What you write once, in <code>plutot.config.ts</code>
+          The rest, written once in <code>plutot.config.ts</code>
         </figcaption>
         <!-- shortConfig -->
       </figure>
@@ -77,6 +81,11 @@
       </p>
     </div>
     <!-- swaps -->
+    <p class="origin">
+      The abandoned ones, such as <code>moment</code>, <code>request</code> and
+      <code>node-sass</code>, are refused by default. The others, such as
+      <code>axios</code>, are an opinion: you turn it on if you share it.
+    </p>
     <p class="more-link">
       <a href="/plutot/packages/"
         >See the

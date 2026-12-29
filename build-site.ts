@@ -8,7 +8,14 @@ import {
 import { stripTypeScriptTypes } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { AUDIT, colorLog, REFUSAL, SESSION, VERSIONS } from './build-logs.ts'
+import {
+  AUDIT,
+  colorLog,
+  EVERY_RULE,
+  REFUSAL,
+  SESSION,
+  VERSIONS
+} from './build-logs.ts'
 import recommended from './recommended.json' with { type: 'json' }
 import { DOCS, printSidebar, readAccent } from './site/docs.ts'
 import { FONT_FILES } from './site/fonts.ts'
@@ -26,7 +33,7 @@ import {
   printCommandInMarkdown,
   printHeroCommand
 } from './site/managers.ts'
-import { printSwap, printSwaps } from './site/swaps.ts'
+import { printSwaps, SHORT_SWAPS } from './site/swaps.ts'
 import { printTerminal } from './site/terminal.ts'
 import type { Rule } from './src/config.ts'
 import { printNeeds } from './src/needs.ts'
@@ -156,7 +163,10 @@ const printEntryInMarkdown = (entry: Entry) => {
 const BLOCKS = {
   agents: { html: printLogos(AGENTS), text: Object.keys(AGENTS).join(', ') },
   audit: {
-    html: printTerminal('What plutot check prints', colorLog(AUDIT)),
+    html: printTerminal(
+      'What plutot check prints, with both lists',
+      colorLog(AUDIT)
+    ),
     text: `\`\`\`text\n${AUDIT}\n\`\`\``
   },
   config: {
@@ -171,10 +181,7 @@ const BLOCKS = {
     html: printTerminal('What your agent reads', colorLog(REFUSAL)),
     text: `\`\`\`text\n${REFUSAL}\n\`\`\``
   },
-  swap: {
-    html: printSwap('request', 'fetch'),
-    text: 'For example, `request` becomes `fetch`.'
-  },
+  swap: SHORT_SWAPS,
   versions: {
     html: VERSIONS,
     text: '`plutot check --node 26 --browsers "baseline 2026"` shows what a project could remove on these versions.'
@@ -267,14 +274,17 @@ const home: Page = {
     copyPrompt: printCopyButton(PROMPT, 'Copy the audit prompt', 'main'),
     count: COUNT,
     heroCommand: printHeroCommand(),
-    audit: printTerminal('What plutot check prints', colorLog(AUDIT)),
+    audit: printTerminal(
+      'What plutot check prints, with both lists',
+      colorLog(AUDIT)
+    ),
     checkCommand: printCommand('plutot check'),
     initCommand: printCommand('plutot init'),
     opinionatedCount: String(Object.keys(opinionated.rules).length),
     recommendedCount: String(Object.keys(recommended.rules).length),
     session: SESSION,
     shortConfig: printCode(SHORT_CONFIG, 'ts'),
-    swaps: printSwaps(recommended.rules),
+    swaps: printSwaps(EVERY_RULE),
     versions: VERSIONS,
     managers: printLogos({
       npm: 'npm',

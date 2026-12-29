@@ -520,8 +520,17 @@
       "source": "https://nodejs.org/api/globals.html#fetch"
     },
     "node-sass": {
-      "use": "sass",
-      "why": "It is no longer supported, and its repository is archived. The sass package takes its place, with nothing to compile.",
+      "use": "native CSS",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "120",
+          "firefox": "117",
+          "safari": "17.2"
+        }
+      },
+      "otherwise": "sass",
+      "why": "It is no longer supported, and its repository is archived. Nesting and variables are part of CSS now, so most projects need no compiler.",
       "source": "https://www.npmjs.com/package/node-sass"
     },
     "node-uuid": {

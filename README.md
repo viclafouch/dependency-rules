@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://viclafouch.github.io/plutot/">
-    <img alt="Decide which packages your AI can install: request is refused, use fetch instead" src="https://raw.githubusercontent.com/viclafouch/plutot/main/.github/assets/banner.png">
+    <img alt="Decide which packages your AI can install: moment is refused, use Temporal instead" src="https://raw.githubusercontent.com/viclafouch/plutot/main/.github/assets/banner.png">
   </a>
 </p>
 
@@ -13,12 +13,12 @@
 **Decide which packages your AI can install.** You write the rule once. When your AI adds a package that you refused, the install fails, and the error names the one to use instead:
 
 ```diff
-$ npm install request
+$ npm install moment
 
-- ✗ request is not used in this project.
-+   Use instead: fetch
-    Why: It is in maintenance mode and takes no new feature. Its author wants people to move to newer modules.
-    Source: https://github.com/request/request/issues/3142
+- ✗ moment is not used in this project.
++   Use instead: Temporal
+    Why: Moment is in maintenance mode and takes no new feature. Its own team advises new projects to pick something else.
+    Source: https://momentjs.com/news/
 ```
 
 A prompt can be forgotten, *a failed install cannot*. Your linter holds how the code is written, your tests hold what it does, and plutot holds which packages come in.
