@@ -44,7 +44,7 @@ $ npx plutot check --node 26 --browsers "last 1 version"
 
 - npm 12, pnpm 10.20 (12.16 for pnpm 12), Bun 1.3.14 or aube 2, or later, for the whole team and the CI. The standalone pnpm 10 brings a Node.js that is too old.
 - Node.js 22.18 or later, to run this package. The project that you check can target an older one.
-- macOS or Linux: Windows is not tested yet
+- macOS or Linux. On Windows an install goes on, but some refusals are missing, those of `bun add` among them: run `plutot check` there
 
 With another package manager, or an older one, only `check` works.
 
