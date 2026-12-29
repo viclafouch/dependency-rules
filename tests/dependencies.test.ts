@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { type Dependency, listDependencies } from '../src/dependencies.ts'
 import { keepNew, readCommitted } from '../src/history.ts'
 import { readLockedDependencies } from '../src/locked.ts'
@@ -121,6 +121,21 @@ describe(keepNew, () => {
 
     expect(beforeMerge).toStrictEqual([dependency])
     expect(duringMerge).toStrictEqual([])
+  })
+
+  it('reads its own folder inside a hook of Git', async () => {
+    const folder = createTestFolder({
+      'package.json': '{}',
+      'front/package.json': '{"dependencies":{"moment":"2"}}'
+    })
+    git(folder, ['init', '-q'])
+    git(folder, ['add', '-A'])
+    git(folder, ['commit', '-qm', 'base'])
+    vi.stubEnv('GIT_DIR', join(folder, '.git'))
+    const front = join(folder, 'front')
+    const { dependencies } = await listDependencies(front)
+
+    await expect(listNew(dependencies, front)).resolves.toStrictEqual([])
   })
 
   it('knows what a catalog named in the last commit', async () => {

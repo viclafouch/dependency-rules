@@ -207,7 +207,11 @@ const LATEST_LISTS = new Map([
   ]
 ])
 
-const keepLastAnswer = (file: string, json: string) => {
+const keepLastAnswer = (file: string, json: string, projectDir: string) => {
+  if (!existsSync(join(projectDir, 'node_modules'))) {
+    return
+  }
+
   try {
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, json)
@@ -246,7 +250,7 @@ const readLatestList = async (
 
     const json = await response.text()
     const list = parseList(json, name)
-    keepLastAnswer(lastAnswerFile, json)
+    keepLastAnswer(lastAnswerFile, json, projectDir)
 
     return list
   } catch {
@@ -305,7 +309,7 @@ const importConfigFile = async (file: string) => {
   try {
     const configModule: unknown = await import(pathToFileURL(file).href)
 
-    return matchIsRecord(configModule) ? configModule : {}
+    return matchIsRecord(configModule) ? await configModule.default : null
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error)
 
@@ -329,8 +333,10 @@ const importConfig = async (
     throw new Error(`plutot found no ${CONFIG_FILES[0]}`)
   }
 
-  const { default: config } = await importConfigFile(configFile)
-  const { lists, rules } = parseConfig(config, basename(configFile))
+  const { lists, rules } = parseConfig(
+    await importConfigFile(configFile),
+    basename(configFile)
+  )
 
   return { lists: askedLists.length > 0 ? askedLists : lists, rules }
 }

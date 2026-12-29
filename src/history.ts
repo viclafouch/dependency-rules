@@ -23,6 +23,15 @@ const OTHER_COMMITS = [
 ] as const satisfies readonly string[]
 const CATALOG_PREFIX = 'catalog:'
 
+const GIT_ENVIRONMENT = {
+  GIT_COMMON_DIR: undefined,
+  GIT_DIR: undefined,
+  GIT_INDEX_FILE: undefined,
+  GIT_NO_LAZY_FETCH: '1',
+  GIT_PREFIX: undefined,
+  GIT_WORK_TREE: undefined
+}
+
 const git = async (
   projectDir: string,
   args: readonly string[],
@@ -31,20 +40,18 @@ const git = async (
   const child = spawn('git', args, {
     cwd: projectDir,
     stdio: ['pipe', 'pipe', 'ignore'],
-    env: { ...process.env, GIT_NO_LAZY_FETCH: '1' }
+    env: { ...process.env, ...GIT_ENVIRONMENT }
   })
 
-  try {
-    const [answer] = await Promise.all([
-      buffer(child.stdout),
-      once(child, 'close'),
-      pipeline([input], child.stdin)
-    ])
+  const [answer] = await Promise.allSettled([
+    buffer(child.stdout),
+    once(child, 'close'),
+    pipeline([input], child.stdin)
+  ])
 
-    return child.exitCode === 0 ? answer : Buffer.alloc(0)
-  } catch {
-    return Buffer.alloc(0)
-  }
+  return answer.status === 'fulfilled' && child.exitCode === 0
+    ? answer.value
+    : Buffer.alloc(0)
 }
 
 const readRevisions = async (

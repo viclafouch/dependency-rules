@@ -5,7 +5,10 @@ import { startRegistry } from './registry.ts'
 import { run, type RunParams, type Sandbox } from './run.ts'
 import { createTemporaryFolder, writeFiles } from './temporary-folder.ts'
 
-export const CLI = join(import.meta.dirname, '../dist/cli.mjs')
+export const CLI = join(import.meta.dirname, '../dist/cli.mjs').replaceAll(
+  '\\',
+  '/'
+)
 
 export const RULES = `import { defineConfig } from 'plutot'
 

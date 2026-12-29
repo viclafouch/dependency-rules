@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { listDockerfilesWithout } from '../src/dockerfiles.ts'
@@ -7,13 +7,7 @@ import { findProjectDir } from '../src/load-rules.ts'
 import { createTestFolder } from './temporary-folder.ts'
 
 const listFiles = (folder: string) => {
-  return execFileSync('find', ['.', '-type', 'f'], {
-    cwd: folder,
-    encoding: 'utf8'
-  })
-    .trim()
-    .split('\n')
-    .toSorted()
+  return readdirSync(folder, { recursive: true, encoding: 'utf8' }).toSorted()
 }
 
 describe(init, () => {
@@ -31,6 +25,10 @@ describe(init, () => {
     [
       { 'aube-lock.yaml': '', 'aube-workspace.yaml': 'securityScanner: other' },
       'aube-workspace.yaml already names a security scanner'
+    ],
+    [
+      { 'package-lock.json': '{}', '.npm-extension.cjs': '' },
+      'npm takes one extension alone'
     ],
     [
       { 'aube-lock.yaml': '', 'plutot.scanner.mjs': 'export {}' },
@@ -78,6 +76,7 @@ describe(listDockerfilesWithout, () => {
       'apps/api/Dockerfile': 'COPY --chown=node package.json pnpm-lock.yaml ./',
       'apps/web/Dockerfile': 'COPY package.json .npm-extension.mjs ./',
       'all.Dockerfile': 'COPY . .',
+      'deploy/Dockerfile/notes.txt': 'a folder',
       'node_modules/x/Dockerfile': 'COPY package.json ./'
     })
 

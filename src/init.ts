@@ -1,23 +1,22 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative } from 'node:path'
 import { listDockerfilesWithout } from './dockerfiles.ts'
 import { findConfigFile } from './load-rules.ts'
 import { readManifest } from './manifest.ts'
 import { describeOldNode } from './oldest-node.ts'
-import { addPnpmfile, PNPM_ENTRY } from './pnpmfile-setting.ts'
 import { printList } from './print-list.ts'
+import {
+  AUBE_SCANNER_FILE,
+  aubeSettings,
+  bunSettings,
+  pnpmSettings,
+  type ReadOutput,
+  readText,
+  type Settings
+} from './settings.ts'
 
 type Command = readonly [string, ...string[]]
-
-type ReadOutput = (args: readonly string[]) => string
-
-type Settings = {
-  files: readonly [string, ...string[]]
-  key?: RegExp
-  lines: string
-  addTo?: (current: string, localFiles: readonly string[]) => string
-}
 
 type ExtraFile = { name: string; content: string; mark: string }
 
@@ -49,7 +48,6 @@ const createBootstrap = (path: string, fallback: string) => {
 })`
 }
 
-const AUBE_SCANNER_FILE = 'plutot.scanner.mjs'
 const AUBE_SCANNER = `export const { scanner } = ${createBootstrap(
   'plutot',
   "{ scanner: { version: '1', scan: async () => [] } }"
@@ -79,20 +77,12 @@ const MANAGERS: readonly Manager[] = [
       content: AUBE_SCANNER,
       mark: "import('plutot')"
     },
-    settings: {
-      files: ['aube-workspace.yaml', 'pnpm-workspace.yaml'],
-      key: /^securityScanner:/mu,
-      lines: `securityScanner: ./${AUBE_SCANNER_FILE}\n`
-    }
+    settings: aubeSettings
   },
   {
     lockfile: 'bun.lock',
     commands: [['bun', 'add', '-d', 'plutot']],
-    settings: {
-      files: ['bunfig.toml'],
-      key: /^\[install\.security\]|^\s*scanner\s*=/mu,
-      lines: '[install.security]\nscanner = "plutot"\n'
-    }
+    settings: bunSettings
   },
   {
     lockfile: 'pnpm-lock.yaml',
@@ -106,11 +96,7 @@ const MANAGERS: readonly Manager[] = [
       ],
       ['pnpm', 'add', '--config', 'plutot']
     ],
-    settings: {
-      files: ['pnpm-workspace.yaml'],
-      lines: PNPM_ENTRY,
-      addTo: addPnpmfile
-    },
+    settings: pnpmSettings,
     lastCommand: ['pnpm', 'install', '--no-frozen-lockfile'],
     fileForFrozenInstalls: 'pnpm-workspace.yaml'
   },
@@ -198,61 +184,31 @@ const checkPnpm = (readOutput: ReadOutput) => {
   }
 }
 
+const toProgram = ([program, ...args]: Command) => {
+  return process.platform === 'win32'
+    ? (['cmd.exe', ['/d', '/c', program, ...args]] as const)
+    : ([program, args] as const)
+}
+
 const runAll = (commands: readonly Command[], projectDir: string) => {
-  for (const [command, ...args] of commands) {
-    execFileSync(command, args, { cwd: projectDir, stdio: 'inherit' })
+  for (const command of commands) {
+    const [program, args] = toProgram(command)
+    execFileSync(program, args, { cwd: projectDir, stdio: 'inherit' })
   }
-}
-
-const readText = (path: string) => {
-  return existsSync(path) ? readFileSync(path, 'utf8') : ''
-}
-
-const findSettingsFile = ({ files }: Settings, projectDir: string) => {
-  return (
-    files.find((name) => {
-      return existsSync(join(projectDir, name))
-    }) ?? files[0]
-  )
-}
-
-const checkSettings = (settings: Settings, projectDir: string) => {
-  const file = findSettingsFile(settings, projectDir)
-  const current = readText(join(projectDir, file))
-
-  if (settings.key?.test(current) && !current.includes(settings.lines)) {
-    throw new Error(
-      `${file} already names a security scanner, and there is room for one alone. ${ONLY_CHECK_WORKS}`
-    )
-  }
-}
-
-const writeSettings = (settings: Settings, projectDir: string) => {
-  const { lines, addTo } = settings
-  const path = join(projectDir, findSettingsFile(settings, projectDir))
-  const text = readText(path)
-  const current = text === '' || text.endsWith('\n') ? text : `${text}\n`
-
-  if (current.includes(lines)) {
-    return
-  }
-
-  const localPnpmfiles = ['.pnpmfile.mjs', '.pnpmfile.cjs'].filter((name) => {
-    return existsSync(join(projectDir, name))
-  })
-
-  writeFileSync(
-    path,
-    addTo === undefined
-      ? `${current}\n${lines}`
-      : addTo(current, localPnpmfiles)
-  )
 }
 
 const checkExtraFile = (
   { name, content, mark }: ExtraFile,
   projectDir: string
 ) => {
+  const commonJsName = name.replace(/\.mjs$/u, '.cjs')
+
+  if (existsSync(join(projectDir, commonJsName))) {
+    throw new Error(
+      `${commonJsName} already exists, and npm takes one extension alone. Turn it into ${name}, add this to it, then run \`init\` again:\n\n${content}`
+    )
+  }
+
   const text = readText(join(projectDir, name))
 
   if (text !== '' && !text.includes(mark)) {
@@ -325,10 +281,22 @@ export const init = (projectDir: string) => {
   const [[command]] = commands
 
   const readOutput: ReadOutput = (args) => {
-    return execFileSync(command, args, {
+    const [program, programArgs] = toProgram([command, ...args])
+
+    return execFileSync(program, programArgs, {
       cwd: projectDir,
       encoding: 'utf8'
     }).trim()
+  }
+
+  if (extraFile !== undefined) {
+    checkExtraFile(extraFile, projectDir)
+  }
+
+  const conflict = settings?.findConflict(projectDir) ?? null
+
+  if (conflict !== null) {
+    throw new Error(`${conflict} ${ONLY_CHECK_WORKS}`)
   }
 
   if (command === 'npm') {
@@ -337,14 +305,6 @@ export const init = (projectDir: string) => {
 
   if (command === 'pnpm') {
     checkPnpm(readOutput)
-  }
-
-  if (extraFile !== undefined) {
-    checkExtraFile(extraFile, projectDir)
-  }
-
-  if (settings !== undefined) {
-    checkSettings(settings, projectDir)
   }
 
   runAll(commands, projectDir)
@@ -358,9 +318,7 @@ export const init = (projectDir: string) => {
     writeFileSync(join(projectDir, extraFile.name), extraFile.content)
   }
 
-  if (settings !== undefined) {
-    writeSettings(settings, projectDir)
-  }
+  settings?.write(projectDir, readOutput)
 
   if (lastCommand !== undefined) {
     runAll([lastCommand], projectDir)

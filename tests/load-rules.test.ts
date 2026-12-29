@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
@@ -100,6 +100,7 @@ describe(loadRules, () => {
 
   it('keeps the last answer of a remote list for a cut network', async () => {
     const project = createProject({ extends: [LIST] } satisfies Config)
+    mkdirSync(join(project, 'node_modules'))
     const fetchList = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(Response.json({ rules: { moment: { use: 'A' } } }))
