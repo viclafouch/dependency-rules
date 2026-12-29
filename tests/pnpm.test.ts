@@ -183,23 +183,53 @@ describe.each([
 
   it.for([
     'cd apps/web && pnpm add -D moment',
-    'pnpm --filter web add -O moment',
+    'pnpm --filter @acme/site add -O moment',
     'pnpm -C apps/web add -D moment',
     'pnpm --dir apps/web add --save-dev moment',
-    'pnpm --filter "web..." add --save-dev moment',
-    'pnpm --filter "./apps/*" add -D moment'
+    'pnpm --filter "@acme/site..." add --save-dev moment',
+    'pnpm --filter "./apps/w*" add -D moment',
+    'pnpm --filter "!mobile" add -D moment@2.0.0',
+    'pnpm --filter site add --save-dev moment@2.0.0',
+    'cd apps/web && pnpm --filter . add --save-dev moment',
+    'cd apps/web && pnpm add -D $npm_config_registry/moment/-/package.tgz'
   ])(
     'refuses an old optional peer that `%s` adds',
     async (command, { sandbox }) => {
-      const project = sandbox.copyTemplate(`peer-${command.length}`)
-      project.write(PEER)
+      const project = sandbox.copyTemplate(
+        `peer-${command.replaceAll(/\W+/gu, '-')}`
+      )
+      project.write({
+        'apps/web/package.json': PEER['apps/web/package.json'].replace(
+          '"web"',
+          '"@acme/site"'
+        )
+      })
       await project.run('pnpm install')
       await project.commit()
       const { output } = await project.run(command)
 
-      expect(output).toMatch(/moment \(.*apps\/web\) is not used in this/u)
+      expect(output).toMatch(
+        /moment \((?:apps\/mobile, )?apps\/web(?:, apps\/mobile)?\) is not used/u
+      )
     }
   )
+
+  it('reads no version in the value of an option', async ({ sandbox }) => {
+    const project = sandbox.copyTemplate('star')
+    project.write({
+      'apps/web/package.json': PEER['apps/web/package.json'].replace(
+        '^2.0.0',
+        '*'
+      )
+    })
+    await project.run('pnpm install')
+    await project.commit()
+    const { output } = await project.run(
+      "pnpm --filter '*' add tailwind-merge@npm:ms && echo done"
+    )
+
+    expect(output).toMatch(/done\n$/u)
+  })
 
   it.for(['mobile', 'mob*', './apps/mobile'])(
     'follows the filter %s when a workspace has lost its folder',

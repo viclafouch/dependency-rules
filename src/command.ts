@@ -143,17 +143,52 @@ const findWorkspaces = ({
 
   const [folderOption = ''] = readOptions(args, FOLDER_OPTIONS)
   const folder = resolve(shellDir, folderOption)
-  const typedIn = existsSync(folder)
-    ? relative(root, findPackageFolder(realpathSync(folder)))
-    : ''
-  const matchers = choices.map(createChoiceMatcher)
-  const chosenWorkspaces = workspaces.filter((workspace) => {
-    const name = readWorkspaceName(join(root, workspace))
-
-    return matchers.some((matchIsChosen) => {
-      return matchIsChosen(join(workspace)) || matchIsChosen(name)
+  const realFolder = existsSync(folder) ? realpathSync(folder) : root
+  const typedIn = relative(root, findPackageFolder(realFolder))
+  const names = new Map(
+    workspaces.map((workspace) => {
+      return [workspace, readWorkspaceName(join(root, workspace))]
     })
+  )
+  const takenNames = new Set(names.values())
+  const matchers = choices.map((choice) => {
+    const isExcluded = choice.startsWith('!')
+    const wanted = choice.replace(/^!/u, '')
+    const matchIsWanted = createChoiceMatcher(
+      /^\.\.?(?:\/|$)/u.test(wanted)
+        ? relative(root, resolve(realFolder, wanted))
+        : wanted
+    )
+
+    return { isExcluded, matchIsWanted }
   })
+  const matchIsNamed = (workspace: string, isExcluded: boolean) => {
+    const name = names.get(workspace) ?? ''
+    const nameWithoutScope = name.replace(/^@[^/]+\//u, '')
+    const texts = [
+      join(workspace),
+      name,
+      ...(takenNames.has(nameWithoutScope) ? [] : [nameWithoutScope])
+    ]
+
+    return matchers.some((matcher) => {
+      return (
+        matcher.isExcluded === isExcluded && texts.some(matcher.matchIsWanted)
+      )
+    })
+  }
+  const hasOnlyExclusions = matchers.every(({ isExcluded }) => {
+    return isExcluded
+  })
+  const chosenWorkspaces =
+    matchers.length === 0
+      ? []
+      : workspaces.filter((workspace) => {
+          return (
+            !matchIsNamed(workspace, true) &&
+            (hasOnlyExclusions || matchIsNamed(workspace, false))
+          )
+        })
 
   return chosenWorkspaces.length > 0
     ? chosenWorkspaces
