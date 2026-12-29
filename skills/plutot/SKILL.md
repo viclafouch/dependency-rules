@@ -7,7 +7,7 @@ compatibility: Needs Node.js 22.18 or later, in a project with a package.json
 
 # plutot
 
-Run it with the package manager of the project, which its lockfile names: `npx plutot`, `pnpm dlx plutot`, `bunx plutot`, `aubx plutot` or `yarn dlx plutot`. `npx` fails when `devEngines` asks for another one, and a hook can block it too. A project that has it installed has its own copy, `node_modules/.bin/plutot`: take that one, from the root, as `pnpm exec` can run an install first.
+Run it with the package manager of the project, which its lockfile names: `npx plutot`, `pnpm dlx plutot`, `bunx plutot`, `aubx plutot` or `yarn dlx plutot` (Yarn 2 or later). `npx` fails when `devEngines` asks for another one, and a hook can block it too. A project that has it installed has its own copy, `node_modules/.bin/plutot`: take that one, from the root, as `pnpm exec` can run an install first.
 
 ## Before you add a package
 

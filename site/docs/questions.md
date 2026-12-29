@@ -14,7 +14,7 @@ Your project asks for another package manager, in `devEngines`, or a hook blocks
 
 ## Can it advise something that does not work for me?
 
-**No.** It reads which version of :node: Node.js and which browsers your project supports. When the best choice is too recent for you, it names another one, or lets the package in until you are ready. [See how](https://viclafouch.github.io/plutot/docs/clean/).
+**No.** It reads which version of :node: Node.js and which browsers your project supports. When the best choice is too recent for you, it names another one, or lets the package in until you are ready. It starts from Node.js 18 and the browsers of 2020: with older ones, check a replacement yourself. [See how](https://viclafouch.github.io/plutot/docs/clean/).
 
 ## What if I want the package that it refuses?
 

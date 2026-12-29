@@ -196,6 +196,10 @@ const toKey = ({ workspace, name }: Dependency) => {
   return `${workspace}>${name}`
 }
 
+const matchHasAddress = ({ address }: Dependency) => {
+  return address !== undefined
+}
+
 const toLineKey = ({ workspace, alias, specifier }: Dependency) => {
   return `${workspace}>${alias}@${specifier}`
 }
@@ -204,7 +208,19 @@ const dropKnown = (
   dependencies: readonly Dependency[],
   known: readonly Dependency[]
 ) => {
-  const names = new Set(known.map(toKey))
+  const keys = known.map((dependency) => {
+    return { key: toKey(dependency), hasAddress: matchHasAddress(dependency) }
+  })
+  const names = new Set(
+    keys.map(({ key }) => {
+      return key
+    })
+  )
+  const namesFromRegistry = new Set(
+    keys.flatMap(({ key, hasAddress }) => {
+      return hasAddress ? [] : [key]
+    })
+  )
   const lines = new Set(
     known
       .filter((dependency) => {
@@ -214,7 +230,11 @@ const dropKnown = (
   )
 
   return dependencies.filter((dependency) => {
-    return !names.has(toKey(dependency)) && !lines.has(toLineKey(dependency))
+    const sameSource = matchHasAddress(dependency) ? names : namesFromRegistry
+
+    return (
+      !sameSource.has(toKey(dependency)) && !lines.has(toLineKey(dependency))
+    )
   })
 }
 

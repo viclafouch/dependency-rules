@@ -56,7 +56,7 @@ A new rule blocks no install: the packages that a repository already has stay, a
 > What would your list change in a repository? Install the package there, then run `plutot check --list @acme/plutot-config`.
 
 > [!WARNING]
-> The list has to be installed. On a fresh clone, run a plain install before you add a package. In the CI, install the dependencies before `plutot check`.
+> The list has to be installed, and named in the dev dependencies of the project. On a fresh clone, run a plain install before you add a package. In the CI, install the dependencies before `plutot check`.
 
 ## Start from an opinion
 

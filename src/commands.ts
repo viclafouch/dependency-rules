@@ -17,7 +17,7 @@ import type { ReadTarget } from './needs.ts'
 import { resolveOwnName } from './own-name.ts'
 import { paint } from './paint.ts'
 import { printList } from './print-list.ts'
-import { readAskedName } from './specifier.ts'
+import { readAskedAddress, readAskedName } from './specifier.ts'
 import type { AskedTarget } from './target.ts'
 
 const HELP = `plutot check             List every package that breaks a rule. It installs and changes nothing.
@@ -111,12 +111,22 @@ const toDependencies = (names: readonly string[]): Dependency[] => {
       throw new Error(`"${asked}" is no name of a package`)
     }
 
-    return name
+    return {
+      alias: name,
+      name,
+      workspace: '.',
+      specifier: '',
+      ...readAskedAddress(asked)
+    }
   })
 
-  return [...new Set(found)].map((name) => {
-    return { alias: name, name, workspace: '.', specifier: '' }
-  })
+  return [
+    ...new Map(
+      found.map((dependency) => {
+        return [dependency.name, dependency]
+      })
+    ).values()
+  ]
 }
 
 const readChecked = async (

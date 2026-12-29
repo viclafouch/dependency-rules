@@ -151,6 +151,7 @@ export const createSandbox = async (
 
   return {
     folder,
+    registry: url,
     copyTemplate: (title: string) => {
       const path = join(folder, title)
       cpSync(template.path, path, { recursive: true, verbatimSymlinks: true })

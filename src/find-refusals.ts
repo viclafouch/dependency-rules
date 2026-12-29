@@ -23,12 +23,19 @@ const readUse = ({ use, needs = {}, otherwise = '' }: Rule) => {
 }
 
 const matchComesFromAdvisedAddress = (
-  { specifier }: Dependency,
+  { address = '' }: Dependency,
   { use = '' }: Rule
 ) => {
-  const { host = '' } = URL.parse(specifier) ?? {}
+  const { host = '', pathname = '' } = URL.parse(address) ?? {}
 
-  return host !== '' && use.includes(host)
+  return use.split(/[\s,]+/u).some((word) => {
+    return (
+      word.includes('.') &&
+      ['/', '.git'].some((end) => {
+        return `${host}${pathname}/`.startsWith(`${word}${end}`)
+      })
+    )
+  })
 }
 
 type RuleOfName = ReadonlyMap<string, Rule | 'off'>
@@ -163,11 +170,17 @@ export const describeRefusals = (
 }
 
 export const describeAudit = (refusals: readonly Refusal[]) => {
-  const builtIn = refusals.filter(({ rule }) => {
-    return rule.builtIn
-  })
-  const count = groupByName(builtIn).length
-  const total = `${groupByName(refusals).length} to replace.`
+  const byName = [
+    ...Map.groupBy(refusals, ({ name }) => {
+      return name
+    }).values()
+  ]
+  const count = byName.filter((group) => {
+    return group.every(({ rule }) => {
+      return rule.builtIn
+    })
+  }).length
+  const total = `${byName.length} to replace.`
   const cleaning = `${count} of them can go with nothing to install: what your project runs on does the job.`
 
   return [

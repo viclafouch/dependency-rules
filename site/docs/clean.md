@@ -17,7 +17,7 @@ Advice is only good if your project can run it. plutot reads what you support:
 | :node: Node.js | `engines`, `devEngines`, `.nvmrc` or `.node-version` |
 | :chrome: :firefox: :safari: Browsers | your browserslist |
 
-With no browserslist, it takes the browsers of [Baseline Widely available](https://web.dev/baseline).
+It knows what changed since Node.js 18 and the browsers of 2020. With no browserslist, it takes the browsers of [Baseline Widely available](https://web.dev/baseline).
 
 <!-- versions -->
 

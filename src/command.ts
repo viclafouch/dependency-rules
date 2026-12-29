@@ -217,14 +217,17 @@ export const listAsked = (params: AskedParams): Dependency[] => {
 
     const name = isValueOfOption ? undefined : readAskedName(argument)
 
-    return name === undefined
-      ? []
-      : [{ name, specifier: readAskedAddress(argument) }]
+    return name === undefined ? [] : [{ name, ...readAskedAddress(argument) }]
   })
 
   return findWorkspaces(params).flatMap((workspace) => {
-    return asked.map(({ name, specifier }) => {
-      return { alias: name, name, workspace, specifier }
+    return asked.map((dependency) => {
+      return {
+        ...dependency,
+        alias: dependency.name,
+        workspace,
+        specifier: ''
+      }
     })
   })
 }

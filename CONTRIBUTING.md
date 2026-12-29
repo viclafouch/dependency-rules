@@ -21,7 +21,7 @@ Projects on `recommended@latest` and `viclafouch/opinionated@latest` read these 
 - `why` answers “why not?” to someone who likes the package, in one or two plain sentences with a fact.
 - `source` is a page that says it: the author, the official docs, a measure.
 - `builtIn` says that the replacement needs no package: Node.js, the browsers or JavaScript do it.
-- `needs` names the Node.js and the browsers that have the replacement, when Node.js 18 or the browsers of 2020 lack it.
+- `needs` names the Node.js and the browsers that have the replacement, when Node.js 18 or the browsers of 2020 lack it. What needs `fetch` names Node.js 18 too, as many packages still run on 16.
 - The names stay in alphabetical order. The tests check all of this.
 
 ## The code

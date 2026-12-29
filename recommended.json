@@ -282,6 +282,9 @@
     "cross-fetch": {
       "use": "fetch",
       "builtIn": true,
+      "needs": {
+        "node": "18"
+      },
       "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
@@ -442,6 +445,9 @@
     "isomorphic-fetch": {
       "use": "fetch",
       "builtIn": true,
+      "needs": {
+        "node": "18"
+      },
       "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
@@ -507,6 +513,9 @@
     "node-fetch": {
       "use": "fetch",
       "builtIn": true,
+      "needs": {
+        "node": "18"
+      },
       "why": "Node.js has shipped fetch since version 18, with the same API as the browser: the body of a response is a web stream, and no longer a stream of Node.js.",
       "source": "https://nodejs.org/api/globals.html#fetch"
     },
@@ -661,12 +670,18 @@
     "request": {
       "use": "fetch",
       "builtIn": true,
+      "needs": {
+        "node": "18"
+      },
       "why": "It is in maintenance mode and takes no new feature. Its author wants people to move to newer modules.",
       "source": "https://github.com/request/request/issues/3142"
     },
     "request-promise": {
       "use": "fetch",
       "builtIn": true,
+      "needs": {
+        "node": "18"
+      },
       "why": "The request package under it is in maintenance mode and takes no new feature. Its author wants people to move to newer modules.",
       "source": "https://github.com/request/request/issues/3142"
     },

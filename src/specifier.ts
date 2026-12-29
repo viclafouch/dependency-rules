@@ -19,8 +19,14 @@ export const readAskedName = (argument: string) => {
   return ASKED_PACKAGE.exec(argument)?.groups?.name
 }
 
+export const matchIsAddress = (text: string) => {
+  return /^(?:git\+)?https?:\/\//u.test(text)
+}
+
 export const readAskedAddress = (argument: string) => {
-  return /@(https?:\/\/.+)$/u.exec(argument)?.[1] ?? ''
+  const address = argument.slice(argument.indexOf('@', 1) + 1)
+
+  return matchIsAddress(address) ? { address } : {}
 }
 
 export const readAliasedName = (specifier: string) => {

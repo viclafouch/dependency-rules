@@ -209,6 +209,9 @@
     "axios": {
       "use": "fetch",
       "builtIn": true,
+      "needs": {
+        "node": "18"
+      },
       "why": "It is built in everywhere, with AbortSignal.timeout() for the time limit. Check response.ok yourself, since it does not reject on a 404. TanStack Query adds the cache and the retries.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
@@ -474,6 +477,9 @@
     "got": {
       "use": "fetch",
       "builtIn": true,
+      "needs": {
+        "node": "18"
+      },
       "why": "It is built in everywhere, with AbortSignal.timeout() for the time limit. Check response.ok yourself, since it does not reject on a 404. TanStack Query adds the cache and the retries.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
@@ -574,6 +580,9 @@
     "ky": {
       "use": "fetch",
       "builtIn": true,
+      "needs": {
+        "node": "18"
+      },
       "why": "It is built in everywhere, with AbortSignal.timeout() for the time limit. Check response.ok yourself, since it does not reject on a 404. TanStack Query adds the cache and the retries.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
@@ -1047,6 +1056,9 @@
     "redaxios": {
       "use": "fetch",
       "builtIn": true,
+      "needs": {
+        "node": "18"
+      },
       "why": "It is built in everywhere, with AbortSignal.timeout() for the time limit. Check response.ok yourself, since it does not reject on a 404. TanStack Query adds the cache and the retries.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
@@ -1144,6 +1156,9 @@
     "superagent": {
       "use": "fetch",
       "builtIn": true,
+      "needs": {
+        "node": "18"
+      },
       "why": "It is built in everywhere, with AbortSignal.timeout() for the time limit. Check response.ok yourself, since it does not reject on a 404. TanStack Query adds the cache and the retries.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },

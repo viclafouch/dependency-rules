@@ -52,11 +52,11 @@ npx plutot check        # npm
 pnpm dlx plutot check   # pnpm
 bunx plutot check       # Bun
 aubx plutot check       # aube
-yarn dlx plutot check   # Yarn
+yarn dlx plutot check   # Yarn 2 or later, else npx
 ```
 
 > [!TIP]
-> `npx` fails when your project asks for another package manager in `devEngines`. Every command below works with each of the five.
+> `npx` fails when your project asks for another package manager in `devEngines`. Every `check` below works with each of the five.
 
 One package that you are about to add?
 
@@ -160,7 +160,7 @@ jobs:
       - run: npx --yes plutot check --base "origin/${{ github.base_ref }}"
 ```
 
-[The one for GitLab](https://viclafouch.github.io/plutot/docs/ci/) is in the docs.
+[The jobs for pnpm, Bun, aube, Yarn and GitLab](https://viclafouch.github.io/plutot/docs/ci/) are in the docs.
 
 </details>
 

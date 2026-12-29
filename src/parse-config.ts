@@ -163,11 +163,23 @@ export const parseConfig = (config: unknown, source: string): ParsedConfig => {
   }
 }
 
+const parseJson = (json: string, source: string) => {
+  try {
+    const list: unknown = JSON.parse(json)
+
+    return matchIsRecord(list) ? list : {}
+  } catch (error) {
+    throw new Error(`plutot cannot read the list "${source}": it is no JSON`, {
+      cause: error
+    })
+  }
+}
+
 export const parseList = (json: string, source: string): ParsedConfig => {
-  const list: unknown = JSON.parse(json)
+  const list = parseJson(json, source)
 
   if (
-    !matchIsRecord(list) ||
+    list.rules === undefined ||
     findUnknownField(list, LIST_FIELDS) !== undefined
   ) {
     throw new Error(`${source}: expected { "rules": { [package]: rule } }`)

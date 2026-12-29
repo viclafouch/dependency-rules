@@ -6,7 +6,8 @@ import { matchIsPackageName } from './specifier.ts'
 
 export type LoadOptions = {
   lists?: readonly string[]
-  isInstall?: boolean
+  incoming?: ReadonlySet<string>
+  warn?: (message: string) => void
 }
 
 const CACHE_FOLDER = 'node_modules/.cache/plutot'
@@ -90,10 +91,25 @@ const readLatestList = async (
   }
 }
 
+const matchIsInstalled = (name: string, require: NodeJS.Require) => {
+  return (require.resolve.paths(name) ?? []).some((folder) => {
+    return existsSync(join(folder, name))
+  })
+}
+
 const findInstalledList = (name: string, projectDir: string) => {
+  const require = createRequire(join(projectDir, 'package.json'))
+
   try {
-    return createRequire(join(projectDir, 'package.json')).resolve(name)
-  } catch {
+    return require.resolve(name)
+  } catch (error) {
+    if (matchIsInstalled(name, require)) {
+      throw new Error(
+        `plutot cannot read the list "${name}": the "exports" of this package must name a JSON file`,
+        { cause: error }
+      )
+    }
+
     return null
   }
 }
@@ -101,7 +117,7 @@ const findInstalledList = (name: string, projectDir: string) => {
 const readInstalledList = (
   name: string,
   projectDir: string,
-  { isInstall }: LoadOptions
+  { incoming, warn = console.warn }: LoadOptions
 ) => {
   const file = findInstalledList(name, projectDir)
 
@@ -109,13 +125,13 @@ const readInstalledList = (
     return parseList(readFileSync(file, 'utf8'), name)
   }
 
-  if (!isInstall) {
+  if (incoming?.has(name) !== true) {
     throw new Error(
-      `plutot cannot find the list "${name}". Install this package first, and have its "exports" name a JSON file.`
+      `plutot cannot find the list "${name}". Add this package to the dev dependencies of the project, and install it.`
     )
   }
 
-  console.warn(
+  warn(
     `plutot did not follow "${name}": it is not installed yet. Run \`plutot check\` after this install.`
   )
 

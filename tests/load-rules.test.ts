@@ -169,17 +169,55 @@ describe('the list of a company', () => {
     expect(rules.get('request')).toStrictEqual(recommended.rules.request)
   })
 
-  it('blocks no install before it is there, and says so', async () => {
-    const warn = vi.spyOn(console, 'warn').mockReturnValue()
+  it('blocks no install that brings it in, and says so', async () => {
+    const warn = vi.fn<(message: string) => void>()
     const project = createCompanyProject()
-    const rules = await loadRules(project, { isInstall: true })
+    const rules = await loadRules(project, {
+      incoming: new Set([COMPANY_LIST]),
+      warn
+    })
 
     expect(rules.get('request')).toStrictEqual(recommended.rules.request)
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining(`did not follow "${COMPANY_LIST}"`)
     )
-    await expect(loadRules(project)).rejects.toThrow('Install this package')
   })
+
+  it('stops an install when no dependency has its name, as with a typo', async () => {
+    const project = createProject({ extends: ['recomended'] })
+
+    await expect(
+      loadRules(project, { incoming: new Set(['ms']) })
+    ).rejects.toThrow('cannot find the list "recomended"')
+  })
+
+  it.each([
+    {
+      title: 'names no file',
+      manifest: '{ "exports": { "import": "./rules.json" } }',
+      list: '{ "rules": {} }',
+      message: 'must name a JSON file'
+    },
+    {
+      title: 'is no JSON',
+      manifest: '{ "exports": "./rules.json" }',
+      list: '{ "rules": {}, }',
+      message: `cannot read the list "${COMPANY_LIST}": it is no JSON`
+    }
+  ])(
+    'says what is wrong when it $title',
+    async ({ manifest, list, message }) => {
+      const project = createCompanyProject()
+      writeFiles(project, {
+        [`node_modules/${COMPANY_LIST}/package.json`]: manifest,
+        [`node_modules/${COMPANY_LIST}/rules.json`]: list
+      })
+
+      await expect(
+        loadRules(project, { incoming: new Set([COMPANY_LIST]) })
+      ).rejects.toThrow(message)
+    }
+  )
 })
 
 describe('the latest list', () => {
@@ -197,10 +235,10 @@ describe('the latest list', () => {
   )
 })
 
-const judgeAddress = (specifier: string) => {
+const judgeAddress = (address: string, use = recommended.rules.xlsx.use) => {
   return judge(
-    [{ alias: 'xlsx', name: 'xlsx', workspace: '.', specifier }],
-    new Map(Object.entries<Rule>(recommended.rules)),
+    [{ alias: 'xlsx', name: 'xlsx', workspace: '.', specifier: '', address }],
+    new Map([['xlsx', { use }]]),
     readNewest
   ).refusals
 }
@@ -246,13 +284,18 @@ describe(judge, () => {
     ])
   })
 
-  it('accepts the package from the address that the advice names', () => {
-    expect(
-      judgeAddress('https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz')
-    ).toHaveLength(0)
-    expect(judgeAddress('https://a.com/xlsx.tgz')).toHaveLength(1)
-    expect(judgeAddress('^0.18.5')).toHaveLength(1)
-  })
+  it.each([
+    ['https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz', undefined, 0],
+    ['https://a.com/cdn.sheetjs.com/xlsx.tgz', undefined, 1],
+    ['http://build/xlsx.tgz', undefined, 1],
+    ['git+https://github.com/acme/xlsx.git', 'github.com/acme/xlsx', 0],
+    ['https://github.com/acme/xlsx-evil', 'github.com/acme/xlsx', 1]
+  ])(
+    'takes %s for the address of the advice, or not',
+    (address, use, count) => {
+      expect(judgeAddress(address, use)).toHaveLength(count)
+    }
+  )
 
   it.each([
     ['apps/web', 'apps/web', 0],

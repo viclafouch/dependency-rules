@@ -81,6 +81,41 @@ describe('what plutot check prints', () => {
     )
   })
 
+  it('counts a package once, and as removable when no workspace needs another one', () => {
+    const folder = createTestFolder({
+      'package.json': '{ "workspaces": ["apps/*"] }',
+      'apps/new/package.json':
+        '{ "engines": { "node": "26" }, "browserslist": "baseline 2026", "dependencies": { "moment": "2" } }',
+      'apps/old/package.json':
+        '{ "engines": { "node": "22" }, "dependencies": { "moment": "2", "left-pad": "1" } }'
+    })
+
+    expect(check(folder).output).toContain('2 to replace. 1 of them can go')
+  })
+
+  it('accepts the address of an advice in a catalog, and by name', () => {
+    const address = 'https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz'
+    const folder = createTestFolder({
+      'package.json': '{ "dependencies": { "xlsx": "catalog:" } }',
+      'pnpm-workspace.yaml': `catalog:\n  xlsx: ${address}`
+    })
+
+    expect(check(folder).status).toBe(0)
+    expect(check(folder, [`xlsx@${address}`]).status).toBe(0)
+    expect(check(folder, ['xlsx@0.18.5']).status).toBe(1)
+  })
+
+  it('keeps fetch for later when Node.js has none', () => {
+    const folder = createTestFolder({
+      'package.json':
+        '{ "engines": { "node": "16" }, "dependencies": { "node-fetch": "2" } }'
+    })
+
+    expect(check(folder).output).toContain(
+      'node-fetch → fetch, from Node.js 18'
+    )
+  })
+
   it.each([
     ['package-lock.json', 'npx plutot init'],
     ['pnpm-lock.yaml', 'pnpm dlx plutot init'],
@@ -96,6 +131,23 @@ describe('what plutot check prints', () => {
     const folder = createTestFolder({ 'package.json': '{}', 'yarn.lock': '' })
 
     expect(check(folder).output).not.toContain('install follow it')
+  })
+})
+
+describe('plutot check --base with an address', () => {
+  it('sees a package that leaves the address of the advice for the registry', () => {
+    const folder = createBranch({})
+    run(folder, 'git', ['switch', '-q', 'main'])
+    writeFiles(folder, {
+      'apps/web/package.json':
+        '{ "dependencies": { "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz" } }'
+    })
+    commit(folder)
+    writeFiles(folder, {
+      'apps/web/package.json': '{ "dependencies": { "xlsx": "^0.18.5" } }'
+    })
+
+    expect(check(folder, ['--base', 'main']).output).toContain('✗ xlsx')
   })
 })
 
