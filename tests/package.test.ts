@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -67,6 +67,25 @@ describe('what an install of this package does', () => {
     await expect(refuseInstall(lockfile)).resolves.toBe(lockfile)
     expect(lockfile).toStrictEqual(before)
   })
+
+  it.each(['..', '../apps', '.'])(
+    'deletes nothing outside node_modules for a package under the name "%s"',
+    async (alias) => {
+      const lockfileDir = createTestFolder({
+        'apps/notes.txt': 'mine',
+        'node_modules/ms/index.js': '',
+        'plutot.config.mjs': 'export default { rules: { moment: {} } }'
+      })
+      rememberInstall({ lockfileDir, wantedLockfile: null })
+      const lockfile = {
+        importers: { '.': { dependencies: { [alias]: 'moment@2.0.0' } } }
+      }
+
+      await expect(refuseInstall(lockfile)).rejects.toThrow('✗ moment')
+      expect(existsSync(join(lockfileDir, 'apps/notes.txt'))).toBe(true)
+      expect(existsSync(join(lockfileDir, 'node_modules/ms'))).toBe(true)
+    }
+  )
 })
 
 describe(describeOldNode, () => {

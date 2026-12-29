@@ -1,17 +1,26 @@
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { parseArgs } from 'node:util'
 import { describeAnnotations } from './annotate.ts'
 import { type Dependency, listDependencies } from './dependencies.ts'
-import { describeAudit, describeLater, judge } from './find-refusals.ts'
+import {
+  describeAudit,
+  describeGroups,
+  describeLater,
+  judge,
+  type Refusal
+} from './find-refusals.ts'
 import { keepNew, readBase } from './history.ts'
 import { init } from './init.ts'
 import { findProjectDir, loadRules, matchHasConfig } from './load-rules.ts'
 import type { ReadTarget } from './needs.ts'
 import { resolveOwnName } from './own-name.ts'
+import { printList } from './print-list.ts'
+import { readAskedName } from './specifier.ts'
 import type { AskedTarget } from './target.ts'
 
 const HELP = `plutot check             List every package that breaks a rule. It installs and changes nothing.
+plutot check moment      Say whether a rule refuses this package, before you add it. It takes several names.
 plutot init              Set the project up, so that an install refuses these packages
 
 Options of check:
@@ -19,7 +28,10 @@ Options of check:
   --browsers "last 2 years"
                           As if the project supported these browsers, such as "chrome 120" or "baseline 2024"
   --base origin/main      Only what is new since this branch left that one
-  --list opinionated      The list to follow, instead of those of the config. It can be repeated.`
+  --list opinionated      The list to follow, instead of those of the config. It can be repeated.
+
+check exits with 1 when a package breaks a rule.
+The guide: https://viclafouch.github.io/plutot/llms.txt`
 
 const MAX_PLACES = 5
 
@@ -38,6 +50,7 @@ const printFollowed = (count: number) => {
 }
 
 type CheckParams = AskedTarget & {
+  names: readonly string[]
   lists: readonly string[]
   base: string | undefined
 }
@@ -89,7 +102,92 @@ const keepNewSince = async (
   })
 }
 
-const check = async ({ lists, base, ...asked }: CheckParams) => {
+const findWorkspace = (projectDir: string, folder: string): string => {
+  return folder === projectDir || existsSync(join(folder, 'package.json'))
+    ? relative(projectDir, folder).replaceAll('\\', '/') || '.'
+    : findWorkspace(projectDir, dirname(folder))
+}
+
+const toDependencies = (
+  names: readonly string[],
+  projectDir: string
+): Dependency[] => {
+  const workspace = findWorkspace(projectDir, process.cwd())
+
+  return names.map((asked) => {
+    const name = readAskedName(asked)
+
+    if (name === undefined) {
+      throw new Error(`"${asked}" is no name of a package`)
+    }
+
+    return { alias: name, name, workspace, specifier: '' }
+  })
+}
+
+const readChecked = async (
+  projectDir: string,
+  { names, base }: Pick<CheckParams, 'names' | 'base'>
+) => {
+  if (names.length > 0) {
+    return toDependencies(names, projectDir)
+  }
+
+  const project = await listDependencies(projectDir)
+
+  return base === undefined
+    ? project.dependencies
+    : keepNewSince(base, projectDir, project)
+}
+
+const describeFree = (dependencies: readonly Dependency[]) => {
+  const names = dependencies.map(({ name }) => {
+    return name
+  })
+
+  return `✓ No rule refuses ${printList(names)}.`
+}
+
+const describePass = (
+  dependencies: readonly Dependency[],
+  { names, base }: Pick<CheckParams, 'names' | 'base'>
+) => {
+  if (names.length > 0) {
+    return describeFree(dependencies)
+  }
+
+  return base === undefined
+    ? `✓ ${printFollowed(dependencies.length)}`
+    : `✓ No new package breaks a rule since ${base}.`
+}
+
+const reportAskedNames = (
+  dependencies: readonly Dependency[],
+  refusals: readonly Refusal[]
+) => {
+  const free = dependencies.filter(({ name }) => {
+    return !refusals.some((refusal) => {
+      return refusal.name === name
+    })
+  })
+  console.info(describeGroups(refusals))
+  process.exitCode = 1
+
+  if (free.length > 0) {
+    console.info(`\n${describeFree(free)}`)
+  }
+}
+
+const reportProject = (refusals: readonly Refusal[], projectDir: string) => {
+  console.info(describeAudit(refusals))
+  process.exitCode = 1
+
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    console.info(describeAnnotations(refusals, projectDir))
+  }
+}
+
+const check = async ({ names, lists, base, ...asked }: CheckParams) => {
   const projectDir = findProjectDir(process.cwd())
   const hasConfig = matchHasConfig(projectDir)
 
@@ -97,12 +195,14 @@ const check = async ({ lists, base, ...asked }: CheckParams) => {
     throw new Error(`plutot found no package.json in ${projectDir}`)
   }
 
+  if (names.length > 0 && base !== undefined) {
+    throw new Error(
+      'plutot takes the names of packages or --base, and not both at once'
+    )
+  }
+
   resolveOwnName()
-  const project = await listDependencies(projectDir)
-  const dependencies =
-    base === undefined
-      ? project.dependencies
-      : await keepNewSince(base, projectDir, project)
+  const dependencies = await readChecked(projectDir, { names, base })
   const { createTargetReader } = await import('./target.ts')
   const readTarget = createTargetReader(projectDir, asked)
   const rules = await loadRules(
@@ -116,18 +216,11 @@ const check = async ({ lists, base, ...asked }: CheckParams) => {
   }
 
   if (refusals.length === 0) {
-    console.info(
-      base === undefined
-        ? `✓ ${printFollowed(dependencies.length)}`
-        : `✓ No new package breaks a rule since ${base}.`
-    )
+    console.info(describePass(dependencies, { names, base }))
+  } else if (names.length > 0) {
+    reportAskedNames(dependencies, refusals)
   } else {
-    console.error(describeAudit(refusals))
-    process.exitCode = 1
-
-    if (process.env.GITHUB_ACTIONS === 'true') {
-      console.info(describeAnnotations(refusals, projectDir))
-    }
+    reportProject(refusals, projectDir)
   }
 
   if (later.length > 0) {
@@ -153,16 +246,17 @@ export const runCommand = async () => {
         node: { type: 'string' }
       }
     })
-    const [command] = positionals
+    const [command, ...names] = positionals
 
     if (command === 'check' && !values.help) {
       await check({
+        names,
         base: values.base,
         lists: values.list,
         node: values.node,
         browsers: values.browsers
       })
-    } else if (command === 'init' && !values.help) {
+    } else if (command === 'init' && names.length === 0 && !values.help) {
       init(process.cwd())
     } else {
       console.info(HELP)

@@ -108,10 +108,12 @@ const describeGroup = (group: readonly Refusal[], ending: string) => {
   })
 }
 
-const describeGroups = (refusals: readonly Refusal[], ending = '') => {
-  return groupByName(refusals).flatMap((group) => {
-    return describeGroup(group, ending)
-  })
+export const describeGroups = (refusals: readonly Refusal[], ending = '') => {
+  return groupByName(refusals)
+    .flatMap((group) => {
+      return describeGroup(group, ending)
+    })
+    .join('\n\n')
 }
 
 const NEXT_STEP =
@@ -130,7 +132,7 @@ export const describeRefusals = (
   nextStep = NEXT_STEP
 ) => {
   return [
-    ...describeGroups(refusals, ' is not used in this project.'),
+    describeGroups(refusals, ' is not used in this project.'),
     [...new Set(describeLeftovers(refusals)), nextStep].join('\n').trim()
   ]
     .join('\n\n')
@@ -138,9 +140,7 @@ export const describeRefusals = (
 }
 
 export const describeAudit = (refusals: readonly Refusal[]) => {
-  const groups = describeGroups(refusals)
-
-  return [...groups, `${groups.length} to replace.`].join('\n\n')
+  return `${describeGroups(refusals)}\n\n${groupByName(refusals).length} to replace.`
 }
 
 export const describeLater = (later: readonly Refusal[]) => {

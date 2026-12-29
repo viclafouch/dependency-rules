@@ -7,20 +7,25 @@ const GIT_ENVIRONMENT = {
   GIT_COMMON_DIR: undefined,
   GIT_DIR: undefined,
   GIT_INDEX_FILE: undefined,
-  GIT_NO_LAZY_FETCH: '1',
   GIT_PREFIX: undefined,
   GIT_WORK_TREE: undefined
 }
 
+type GitOptions = { input?: string; canFetch?: boolean }
+
 export const git = async (
   projectDir: string,
   args: readonly string[],
-  input = ''
+  { input = '', canFetch = false }: GitOptions = {}
 ): Promise<Buffer> => {
   const child = spawn('git', args, {
     cwd: projectDir,
     stdio: ['pipe', 'pipe', 'ignore'],
-    env: { ...process.env, ...GIT_ENVIRONMENT }
+    env: {
+      ...process.env,
+      ...GIT_ENVIRONMENT,
+      GIT_NO_LAZY_FETCH: canFetch ? '0' : '1'
+    }
   })
 
   const [answer] = await Promise.allSettled([
@@ -38,15 +43,13 @@ export const readRevisions = async (
   projectDir: string,
   revisions: readonly string[]
 ) => {
-  const answer = await git(
-    projectDir,
-    ['cat-file', '--batch'],
-    revisions
+  const answer = await git(projectDir, ['cat-file', '--batch'], {
+    input: revisions
       .map((revision) => {
         return `${revision}\n`
       })
       .join('')
-  )
+  })
   let offset = 0
 
   return revisions.map((revision) => {

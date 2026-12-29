@@ -1,13 +1,13 @@
 import { existsSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { resolve } from 'node:path'
 import {
   type Dependency,
   readDependencies,
   type ReadCatalogVersion
 } from './dependencies.ts'
 import { git, readRevisions } from './git.ts'
-import { findRepositoryDir } from './load-rules.ts'
-import { parseManifest, readManifest } from './manifest.ts'
+import { parseTolerantly } from './manifest.ts'
+import { dropMoved } from './moved.ts'
 import {
   createCatalogReader,
   createSettings,
@@ -20,14 +20,6 @@ const OTHER_COMMITS = [
   'REBASE_HEAD'
 ] as const satisfies readonly string[]
 const CATALOG_PREFIX = 'catalog:'
-
-const parseCommitted = (text: string | null | undefined) => {
-  try {
-    return parseManifest(text ?? '{}', 'a committed package.json')
-  } catch {
-    return {}
-  }
-}
 
 const toManifestPath = (workspace: string) => {
   return `./${workspace}/package.json`
@@ -87,7 +79,7 @@ const readCommittedTexts = async (
 const readCommittedCatalogs = async ({ root, yamlTexts }: CommittedTexts) => {
   try {
     return createCatalogReader(
-      await createSettings(parseCommitted(root), yamlTexts)
+      await createSettings(parseTolerantly(root), yamlTexts)
     )
   } catch {
     return null
@@ -102,7 +94,7 @@ const parseDependencies = async (commit: CommittedTexts) => {
   const parse = (readCatalogVersion?: ReadCatalogVersion) => {
     return commit.manifests.flatMap(({ workspace, text }) => {
       return readDependencies(
-        parseCommitted(text),
+        parseTolerantly(text),
         workspace,
         readCatalogVersion
       )
@@ -153,6 +145,24 @@ const matchIsShallow = async (projectDir: string) => {
   return answer.toString().trim() === 'true'
 }
 
+const fetchChangedFiles = async (projectDir: string, commit: string) => {
+  await git(
+    projectDir,
+    [
+      'diff',
+      '--numstat',
+      '--no-ext-diff',
+      commit,
+      'HEAD',
+      '--',
+      ...['package.json', ...YAML_FILES].map((file) => {
+        return `:(top,glob)**/${file}`
+      })
+    ],
+    { canFetch: true }
+  )
+}
+
 export const readBase = async (
   projectDir: string,
   workspaces: readonly string[],
@@ -170,11 +180,9 @@ export const readBase = async (
     return null
   }
 
-  const base = await readCommitted(
-    projectDir,
-    workspaces,
-    mergeBase || `${asked}^{commit}`
-  )
+  const commit = mergeBase || `${asked}^{commit}`
+  await fetchChangedFiles(projectDir, commit)
+  const base = await readCommitted(projectDir, workspaces, commit)
 
   return base.hasCommit ? { ...base, otherCommits: [] } : null
 }
@@ -205,61 +213,6 @@ const dropKnown = (
   return dependencies.filter((dependency) => {
     return !names.has(toKey(dependency)) && !lines.has(toLineKey(dependency))
   })
-}
-
-const readName = (manifest: Readonly<Record<string, unknown>>) => {
-  return typeof manifest.name === 'string' ? manifest.name : null
-}
-
-const listGoneManifests = async (projectDir: string, commit: string) => {
-  const repositoryDir = findRepositoryDir(projectDir)
-  const files = await git(projectDir, [
-    'ls-tree',
-    '-rz',
-    '--full-tree',
-    '--name-only',
-    commit
-  ])
-  const gone = files
-    .toString()
-    .split('\0')
-    .filter((path) => {
-      return (
-        basename(path) === 'package.json' &&
-        !existsSync(join(repositoryDir, path))
-      )
-    })
-  const texts = await readRevisions(
-    projectDir,
-    gone.map((path) => {
-      return `${commit}:${path}`
-    })
-  )
-
-  return texts.map(({ text }) => {
-    return parseCommitted(text)
-  })
-}
-
-const createMovedMatcher = async (projectDir: string, commit: string) => {
-  const gone = await listGoneManifests(projectDir, commit)
-
-  return ({ workspace, alias, name }: Dependency) => {
-    const path = join(projectDir, workspace, 'package.json')
-    const ownName = existsSync(path) ? readName(readManifest(path)) : null
-
-    return (
-      ownName !== null &&
-      gone.some((manifest) => {
-        return (
-          readName(manifest) === ownName &&
-          readDependencies(manifest, workspace).some((dependency) => {
-            return dependency.alias === alias || dependency.name === name
-          })
-        )
-      })
-    )
-  }
 }
 
 const matchIsRebasing = async (projectDir: string) => {
@@ -349,13 +302,14 @@ export const keepNew = async (params: KeepNewParams) => {
     return committedWorkspaces.has(workspace)
   }
 
-  if (uncommitted.every(isInCommittedWorkspace)) {
-    return uncommitted
-  }
+  const { true: known = [], false: arrivals = [] } = Object.groupBy(
+    uncommitted,
+    (dependency) => {
+      return isInCommittedWorkspace(dependency) ? 'true' : 'false'
+    }
+  )
 
-  const matchIsMoved = await createMovedMatcher(projectDir, head.commit)
-
-  return uncommitted.filter((dependency) => {
-    return isInCommittedWorkspace(dependency) || !matchIsMoved(dependency)
-  })
+  return arrivals.length === 0
+    ? known
+    : [...known, ...(await dropMoved(arrivals, projectDir, head.commit))]
 }

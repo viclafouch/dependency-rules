@@ -10,16 +10,32 @@ Paste this to your agent. It looks, explains, and waits for your yes.
 
 <!-- prompt -->
 
+## Ask before you add
+
+An agent can ask about a package before it installs it. No setup is needed.
+
+```bash
+npx plutot check moment axios
+```
+
+It says which of them a rule refuses, and what to use instead.
+
 ## Install the skill
 
-A **skill** is a page of instructions that an agent opens when it needs them. This one teaches it to audit a project, to react to a refusal, and to write a rule.
+A **skill** is a page of instructions that an agent opens when it needs them. This one teaches it to ask before it adds a package, to react to a refusal, to audit a project, and to write a rule.
 
 ```bash
 npx skills add viclafouch/plutot
 ```
 
+plutot also ships it. In a project that already has plutot, pnpm 12.11 or later links it, and keeps it at the version that you use:
+
+```bash
+pnpm approve plutot
+```
+
 > [!CAUTION]
-> The skill tells the agent to never go around a refusal, and to ask you before it changes a rule. *You* stay in charge.
+> A refusal is *your* decision. The skill tells the agent to ask you before it lifts a rule or skips the check.
 
 ## Read these pages as an agent
 

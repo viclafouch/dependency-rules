@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process'
+import { mkdirSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { CLI } from './project.ts'
@@ -46,6 +47,15 @@ const check = (folder: string, args: readonly string[] = []) => {
   return run(folder, 'node', [CLI, 'check', ...args])
 }
 
+const createProject = () => {
+  return createTestFolder({
+    'package.json': '{ "workspaces": ["apps/*"], "engines": { "node": "24" } }',
+    'apps/legacy/package.json': '{}',
+    'plutot.config.mjs':
+      "export default { extends: ['recommended'], rules: { request: { allowIn: ['apps/legacy'] } } }"
+  })
+}
+
 describe('plutot check --base', () => {
   it('fails for what the branch adds, and leaves the old packages alone', () => {
     const folder = createBranch({ moment: '2', rimraf: '6' })
@@ -90,6 +100,69 @@ describe('plutot check --base', () => {
 
     expect(moved.status).toBe(0)
     expect(added.output).toContain('✗ request (apps/new)')
+  })
+
+  it.each([
+    { title: 'a workspace with no name', from: 'apps/old', to: 'apps/new' },
+    { title: 'a project that becomes a monorepo', from: '.', to: 'apps/site' }
+  ])('follows the packages of $title', ({ from, to }) => {
+    const folder = createTestFolder({
+      'package.json': '{ "workspaces": ["apps/*"] }',
+      [join(from, 'package.json')]: JSON.stringify({
+        workspaces: ['apps/*'],
+        dependencies: { request: '2' }
+      })
+    })
+    run(folder, 'git', ['init', '-q', '-b', 'main'])
+    commit(folder)
+    mkdirSync(join(folder, to), { recursive: true })
+    renameSync(
+      join(folder, from, 'package.json'),
+      join(folder, to, 'package.json')
+    )
+    writeFiles(folder, { 'package.json': '{ "workspaces": ["apps/*"] }' })
+    const moved = check(folder, ['--base', 'main'])
+    writeFiles(folder, {
+      'apps/other/package.json': '{ "dependencies": { "request": "2" } }'
+    })
+    const added = check(folder, ['--base', 'main'])
+
+    expect(moved.status).toBe(0)
+    expect(added.output).toMatch(/✗ request \(apps\/\w+\)/u)
+  })
+
+  it('sees another package behind the alias of a workspace that moved', () => {
+    const folder = createTestFolder({
+      'package.json': '{ "workspaces": ["apps/*"] }',
+      'apps/old/package.json':
+        '{ "name": "old", "dependencies": { "http": "npm:ky@1" } }'
+    })
+    run(folder, 'git', ['init', '-q', '-b', 'main'])
+    commit(folder)
+    run(folder, 'git', ['mv', 'apps/old', 'apps/new'])
+    writeFiles(folder, {
+      'apps/new/package.json':
+        '{ "name": "old", "dependencies": { "http": "npm:request@2" } }'
+    })
+
+    expect(check(folder, ['--base', 'main']).output).toContain(
+      '✗ request (apps/new)'
+    )
+  })
+
+  it('reads the old files that a partial clone left on the server', () => {
+    const folder = createBranch({ moment: '2', ms: '2' })
+    run(folder, 'git', ['config', 'uploadpack.allowFilter', 'true'])
+    const clone = join(folder, 'clone')
+    run(folder, 'git', [
+      'clone',
+      '-q',
+      '--filter=blob:none',
+      `file://${folder}`,
+      clone
+    ])
+
+    expect(check(clone, ['--base', 'origin/main']).status).toBe(0)
   })
 
   it('follows the whole project to another folder', () => {
@@ -174,5 +247,39 @@ describe('plutot check in GitHub Actions', () => {
     expect(
       output.match(/::error file=apps\/web\/package\.json,line=\d+/gu)
     ).toStrictEqual(['::error file=apps/web/package.json,line=6'])
+  })
+})
+
+describe('plutot check with the names of packages', () => {
+  it('says what to use instead of a package that nobody added yet', () => {
+    const { output, status } = check(createProject(), ['request@2', 'react'])
+
+    expect(output).toContain('✗ request\n  Use instead: fetch')
+    expect(output).toContain('✓ No rule refuses react.')
+    expect(status).toBe(1)
+  })
+
+  it('says that no rule is against the others', () => {
+    const { output, status } = check(createProject(), ['react', '@acme/ui'])
+
+    expect(output).toContain('✓ No rule refuses react and @acme/ui.')
+    expect(status).toBe(0)
+  })
+
+  it('answers for the workspace where it runs', () => {
+    const folder = join(createProject(), 'apps/legacy/src')
+    mkdirSync(folder)
+
+    expect(check(folder, ['request']).status).toBe(0)
+  })
+
+  it.each([
+    [['./request'], '"./request" is no name of a package'],
+    [['request', '--base', 'main'], 'not both at once']
+  ])('stops at %j', (args, message) => {
+    const { output, status } = check(createProject(), args)
+
+    expect(output).toContain(message)
+    expect(status).toBe(1)
   })
 })

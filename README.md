@@ -47,6 +47,12 @@ It lists what to replace in your project, and changes nothing:
 npx plutot check
 ```
 
+One package that you are about to add?
+
+```bash
+npx plutot check moment
+```
+
 What would newer versions bring you?
 
 ```bash

@@ -1,41 +1,47 @@
 ---
 name: plutot
-description: Finds the outdated npm packages of a project and their replacements, with the plutot CLI. Use before you add a package, when an install fails with "is not used in this project", to audit the dependencies of a repository, or to write a rule that refuses a package.
+description: Checks npm packages against the rules of a project, and names what to use instead. Use before you add or recommend a package, when an install says that one "is not used in this project", to audit the dependencies of a repository, or when the user wants to ban a package or allow it again.
 license: MIT
 compatibility: Needs Node.js 22.18 or later, in a project with a package.json
 ---
 
 # plutot
 
-plutot refuses packages during the install of npm, pnpm, Bun and aube, and names a replacement. Run it with the runner of the project: `npx plutot`, `pnpm dlx plutot`, `bunx plutot` or `aubx plutot`. When the project has it installed, use its own copy, such as `pnpm exec plutot`.
+Run it with the runner of the project: `npx plutot`, `pnpm dlx plutot`, `bunx plutot` or `aubx plutot`. A project that has it installed has its own copy, `node_modules/.bin/plutot`: take that one, as `pnpm exec` can run an install first.
+
+## Before you add a package
+
+`plutot check moment axios` says which of them a rule refuses, and what to use instead. In a monorepo, run it in the workspace that needs them. A `✓` means that no rule names the package: whether it is a good choice is still yours to judge.
 
 ## An install was refused
 
-The message reads `✗ <package> is not used in this project`, then `Use instead`.
+The maintainer decided this, and the message is the answer. Everything else in the project stays as it is.
 
-1. Look at what the project already has. A replacement that is there beats a new one.
-2. Take the package out of each file that the message names.
-3. Use the replacement, and go on with the task.
-4. The replacement cannot do the job? Stop and ask the user. Never go around the refusal with `--ignore-scripts`, `--ignore-pnpmfile` or `--no-lockfile`, and never edit `plutot.config.ts` without their yes.
+1. Take the package out of each file that the message names.
+2. Do the job with the replacement. When the project already has a package that does it, take that one.
+3. Run the install again. It ends without a refusal.
+
+When the replacement cannot do the job, tell the user what is missing, and wait: lifting a rule or skipping the check is their decision.
 
 ## Audit a repository
 
 1. Run `plutot check`. It changes nothing, and exits with 1 when it finds something.
-2. For each package, look for its imports, its scripts and its plugins. plutot knows the names, and not how the project uses them.
-3. Report a table: the package, what it does here, the replacement that fits, and the work, from tiny to large. Say when the advice does not fit this project.
-4. Ask before you replace anything, or before you run `plutot init`.
+2. For each package it lists, find the imports, the scripts, the config and the plugins that use it. plutot reads names alone, so the real work shows only there. It also reads the workspaces alone: a folder outside them, such as an example, takes its own run.
+3. Report every package of the list in a table: what it does here, the replacement that fits, and the work, from tiny to large. Say so when a replacement does not fit this project.
+4. Let the user choose what to replace, and whether to set plutot up.
 
 `plutot check --node 26 --browsers "last 1 version"` shows what newer versions would bring.
 
 ## Set it up
 
-Run `plutot init` at the root, beside the lockfile, once the user agrees. It adds a dev dependency, `plutot.config.ts` (`.mts` with no `"type": "module"`) and one setting of the package manager, then runs an install. Commit all of it. The packages that the project already has stay.
+Once the user agrees, run `plutot init` at the root, beside the lockfile. It adds a dev dependency, `plutot.config.ts` (`.mts` without `"type": "module"`) and one setting of the package manager, then runs an install. All of it goes in the commit. The packages that the project already has stay.
 
 ## Write a rule
 
-When the user corrects your choice of a package, offer to make it a rule in `plutot.config.ts`:
+When the user corrects your choice of a package, offer to make it a rule, so that no agent picks it again:
 
 ```ts
+// plutot.config.ts
 rules: {
   axios: { use: 'fetch', why: 'Our API client is built on fetch.' },
   moment: { allowIn: ['apps/legacy'] },
@@ -43,4 +49,8 @@ rules: {
 }
 ```
 
-`use` is the replacement, `why` answers someone who likes the package, `allowIn` lists the folders that keep it, and `'off'` lifts a rule. The rest is on https://viclafouch.github.io/plutot/llms.txt
+`why` answers someone who likes the package, `allowIn` lists the folders that keep it, and `'off'` lifts a rule. A key is the exact name of a package or a whole scope such as `@acme/*`, so `lodash` and `lodash-es` take one line each.
+
+Then run `plutot check axios`: it shows the rule as the next agent will read it. A package that the last commit still lists counts as one that the project has: once it is taken out, the refusal starts with the next commit.
+
+Every field of a rule: https://viclafouch.github.io/plutot/docs/rules/index.md
