@@ -2,6 +2,7 @@ import type { Needs } from './needs.ts'
 
 export type Rule = {
   use?: string
+  builtIn?: boolean
   needs?: Needs
   otherwise?: string
   why?: string

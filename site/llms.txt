@@ -1,10 +1,10 @@
 # plutot
 
-> Refuses outdated npm packages during the install of npm, pnpm, Bun and aube, and names what to use instead. Made for the agents that write code.
+> Refuses the npm packages that a project does not want, during the install of npm, pnpm, Bun and aube, and names what to use instead: another package, or what Node.js and the browsers now do by themselves. Made for the agents that write code.
 
-Run it with the runner of the project: `npx plutot`, `pnpm dlx plutot`, `bunx plutot` or `aubx plutot`. A project that has it installed has its own copy, `node_modules/.bin/plutot`: take that one, from the root, as `pnpm exec` can run an install first.
+Run it with the package manager of the project, which its lockfile names: `npx plutot`, `pnpm dlx plutot`, `bunx plutot`, `aubx plutot` or `yarn dlx plutot`. `npx` fails in a project whose `devEngines` asks for another one, and a hook can block it too. A project that has plutot installed has its own copy, `node_modules/.bin/plutot`: take that one, from the root, as `pnpm exec` can run an install first.
 
-- `plutot check` lists what to replace. It installs nothing, changes nothing, and exits with 1 when it finds something.
+- `plutot check` lists what to replace, and counts the packages that can go with nothing to install. It follows the Node.js and the browsers that the project supports. It installs nothing, changes nothing, and exits with 1 when it finds something.
 - `plutot check moment axios` says whether a rule refuses these packages at the root of the project, before you add them. `Allowed in` lists the folders where one may still go.
 - `plutot check --base origin/main` looks at what the branch adds, and nothing else.
 - `plutot check --node 26 --browsers "last 1 version"` shows what newer versions would bring.
@@ -14,11 +14,13 @@ Run it with the runner of the project: `npx plutot`, `pnpm dlx plutot`, `bunx pl
 
 When an install refuses a package, use the replacement that the message names. When it cannot do the job, tell the user what is missing, and wait: lifting a rule or skipping the check is their decision.
 
-`npx skills add viclafouch/plutot` installs all of this as a skill.
+A project can follow three kinds of lists in `extends`: `recommended` for the facts, `viclafouch/opinionated` for the opinion of the author, and the name of an installed package, such as `@acme/plutot-config`, for the choices of a company.
+
+`skills add viclafouch/plutot`, with the same runner, installs all of this as a skill.
 
 ## Pages
 
 <!-- pages -->
 - [Every rule as data: the facts](https://viclafouch.github.io/plutot/recommended.json): the list that a project follows by default
-- [Every rule as data: the taste of the author](https://viclafouch.github.io/plutot/opinionated.json): a second list, for the projects that ask for it
+- [Every rule as data: the opinion of viclafouch](https://viclafouch.github.io/plutot/viclafouch/opinionated.json): the choices of one person, for the projects that ask for them
 - [What it can do to a project](https://raw.githubusercontent.com/viclafouch/plutot/main/SECURITY.md): the files that it writes, the network that it uses, and its limits

@@ -1,11 +1,12 @@
 const COPIED_MS = 2000
+const TYPING_MS = 16
+const PAUSE_MS = 500
 
 const form = document.querySelector<HTMLFormElement>('.search')
 const status = document.querySelector<HTMLElement>('.count')
 const nothing = document.querySelector<HTMLElement>('.nothing')
 const showAll = document.querySelector<HTMLButtonElement>('.all')
-const pause = document.querySelector<HTMLButtonElement>('.pause')
-const lanes = document.querySelector<HTMLElement>('.lanes')
+const typing = document.querySelector<HTMLElement>('.typing')
 const canFindHidden = 'onbeforematch' in HTMLElement.prototype
 const rows = [...document.querySelectorAll<HTMLElement>('.rules > li')].map(
   (element) => {
@@ -138,11 +139,97 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
   })
 }
 
-if (pause !== null) {
-  pause.hidden = false
-  pause.addEventListener('click', () => {
-    const isPaused = pause.getAttribute('aria-pressed') !== 'true'
-    pause.setAttribute('aria-pressed', String(isPaused))
-    lanes?.toggleAttribute('data-paused', isPaused)
+const choices = [
+  ...document.querySelectorAll<HTMLButtonElement>('[data-manager-choice]')
+]
+
+const showManager = (manager: string | undefined) => {
+  document.documentElement.dataset.manager = manager
+
+  for (const choice of choices) {
+    choice.setAttribute(
+      'aria-pressed',
+      String(choice.dataset.managerChoice === manager)
+    )
+  }
+}
+
+const rememberManager = (manager: string) => {
+  try {
+    localStorage.setItem('manager', manager)
+  } catch (error) {
+    console.warn('The choice stays on this page alone', error)
+  }
+}
+
+showManager(document.documentElement.dataset.manager)
+
+for (const choice of choices) {
+  choice.addEventListener('click', () => {
+    const { managerChoice = 'npm' } = choice.dataset
+    const { top } = choice.getBoundingClientRect()
+    showManager(managerChoice)
+    rememberManager(managerChoice)
+    scrollBy({
+      top: choice.getBoundingClientRect().top - top,
+      behavior: 'instant'
+    })
   })
+}
+
+const wait = async (ms: number) => {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms)
+  })
+}
+
+const typePrompt = async (target: HTMLElement, stage: HTMLElement) => {
+  const text = target.textContent.trim().replaceAll(/\s+/gu, ' ')
+  const typed = document.createElement('span')
+  const rest = document.createElement('span')
+  rest.className = 'rest'
+  target.replaceChildren(typed, rest)
+  stage.dataset.state = 'typing'
+
+  const ends = Array.from({ length: text.length }, (_letter, index) => {
+    return index + 1
+  })
+  await ends.reduce(async (before, end) => {
+    await before
+    typed.textContent = text.slice(0, end)
+    rest.textContent = text.slice(end)
+    await wait(TYPING_MS)
+  }, Promise.resolve())
+
+  rest.remove()
+  await wait(PAUSE_MS)
+  stage.dataset.state = 'done'
+}
+
+const startTyping = (target: HTMLElement) => {
+  const stage = target.closest<HTMLElement>('.rewrite')
+
+  if (
+    stage === null ||
+    matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    stage.getBoundingClientRect().top < innerHeight
+  ) {
+    return
+  }
+
+  stage.dataset.state = 'waiting'
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (entry?.isIntersecting === true) {
+        observer.disconnect()
+        void typePrompt(target, stage)
+      }
+    },
+    { threshold: 0.6 }
+  )
+  observer.observe(target)
+}
+
+if (typing !== null) {
+  startTyping(typing)
 }

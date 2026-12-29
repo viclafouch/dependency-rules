@@ -32,6 +32,14 @@
         ]
       }
     </script>
+    <script>
+      try {
+        document.documentElement.dataset.manager =
+          localStorage.getItem('manager') ?? 'npm'
+      } catch {
+        document.documentElement.dataset.manager = 'npm'
+      }
+    </script>
     <!-- assets -->
   </head>
   <body class="<!-- look -->" data-accent="<!-- accent -->">

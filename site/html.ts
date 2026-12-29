@@ -1,5 +1,6 @@
 import { createHighlighter } from '@tanstack/highlight/core'
 import { dockerfile } from '@tanstack/highlight/languages/dockerfile'
+import { json } from '@tanstack/highlight/languages/json'
 import { shell } from '@tanstack/highlight/languages/shell'
 import { ts } from '@tanstack/highlight/languages/ts'
 import { yaml } from '@tanstack/highlight/languages/yaml'
@@ -10,7 +11,7 @@ import { drawLogos } from './logos.ts'
 type Parts = Readonly<Record<string, string>>
 
 const { highlight } = createHighlighter({
-  languages: [dockerfile, shell, ts, yaml]
+  languages: [dockerfile, json, shell, ts, yaml]
 })
 
 export const escapeHtml = (text: string) => {
@@ -49,18 +50,15 @@ const CODE_BLOCK =
   /<pre class="tm-code[^"]*"[^>]*><code[^>]*>(?<html>.*?)<\/code><\/pre>/gsu
 
 export const fill = (template: string, parts: Parts) => {
-  return template.replaceAll(
-    /<!-- ([\w:-]+) -->/gu,
-    (_comment, name: string) => {
-      const part = parts[name]
+  return template.replaceAll(/<!-- (.+?) -->/gu, (_comment, name: string) => {
+    const part = parts[name]
 
-      if (part === undefined) {
-        throw new Error(`A page asks for "${name}", and nothing makes it`)
-      }
-
-      return part
+    if (part === undefined) {
+      throw new Error(`A page asks for "${name}", and nothing makes it`)
     }
-  )
+
+    return part
+  })
 }
 
 export const renderPage = (markdown: string, blocks: Parts) => {

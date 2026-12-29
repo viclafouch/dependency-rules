@@ -11,7 +11,7 @@ export const refuseNew = async (params: Parameters<typeof keepNew>[0]) => {
   }
 
   const { projectDir } = params
-  const rules = await loadRules(projectDir)
+  const rules = await loadRules(projectDir, { isInstall: true })
   const ruled = added.filter((dependency) => {
     return findRule(dependency, rules) !== undefined
   })

@@ -62,6 +62,7 @@
     },
     "@js-temporal/polyfill": {
       "use": "Temporal",
+      "builtIn": true,
       "needs": {
         "node": "26",
         "browsers": {
@@ -156,6 +157,7 @@
     },
     "ansi-colors": {
       "use": "styleText from node:util",
+      "builtIn": true,
       "needs": {
         "node": "22.13 || 23.5"
       },
@@ -164,6 +166,7 @@
     },
     "aos": {
       "use": "CSS scroll-driven animations",
+      "builtIn": true,
       "needs": {
         "browsers": {
           "chrome": "115",
@@ -181,6 +184,7 @@
     },
     "arg": {
       "use": "parseArgs from node:util",
+      "builtIn": true,
       "needs": {
         "node": "20"
       },
@@ -204,6 +208,7 @@
     },
     "axios": {
       "use": "fetch",
+      "builtIn": true,
       "why": "It is built in everywhere, with AbortSignal.timeout() for the time limit. Check response.ok yourself, since it does not reject on a 404. TanStack Query adds the cache and the retries.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
@@ -224,6 +229,7 @@
     },
     "cac": {
       "use": "parseArgs from node:util",
+      "builtIn": true,
       "needs": {
         "node": "20"
       },
@@ -237,6 +243,7 @@
     },
     "chalk": {
       "use": "styleText from node:util",
+      "builtIn": true,
       "needs": {
         "node": "22.13 || 23.5"
       },
@@ -265,6 +272,7 @@
     },
     "colors": {
       "use": "styleText from node:util",
+      "builtIn": true,
       "needs": {
         "node": "22.13 || 23.5"
       },
@@ -274,6 +282,7 @@
     },
     "commander": {
       "use": "parseArgs from node:util",
+      "builtIn": true,
       "needs": {
         "node": "20"
       },
@@ -292,6 +301,7 @@
     },
     "date-fns": {
       "use": "Temporal",
+      "builtIn": true,
       "needs": {
         "node": "26",
         "browsers": {
@@ -306,6 +316,7 @@
     },
     "dayjs": {
       "use": "Temporal",
+      "builtIn": true,
       "needs": {
         "node": "26",
         "browsers": {
@@ -320,6 +331,7 @@
     },
     "del": {
       "use": "node:fs",
+      "builtIn": true,
       "needs": {
         "node": "22.17 || 24.0"
       },
@@ -343,6 +355,7 @@
     },
     "dotenv": {
       "use": "node --env-file, or parseEnv from node:util",
+      "builtIn": true,
       "needs": {
         "node": "22.21 || 24.10"
       },
@@ -351,6 +364,7 @@
     },
     "dotenv-cli": {
       "use": "node --env-file, or parseEnv from node:util",
+      "builtIn": true,
       "needs": {
         "node": "22.21 || 24.10"
       },
@@ -364,6 +378,7 @@
     },
     "env-cmd": {
       "use": "node --env-file, or parseEnv from node:util",
+      "builtIn": true,
       "needs": {
         "node": "22.21 || 24.10"
       },
@@ -397,6 +412,7 @@
     },
     "fast-glob": {
       "use": "node:fs",
+      "builtIn": true,
       "needs": {
         "node": "22.17 || 24.0"
       },
@@ -420,6 +436,7 @@
     },
     "fs-extra": {
       "use": "node:fs",
+      "builtIn": true,
       "needs": {
         "node": "22.17 || 24.0"
       },
@@ -433,6 +450,7 @@
     },
     "glob": {
       "use": "node:fs",
+      "builtIn": true,
       "needs": {
         "node": "22.17 || 24.0"
       },
@@ -441,6 +459,7 @@
     },
     "globby": {
       "use": "node:fs",
+      "builtIn": true,
       "needs": {
         "node": "22.17 || 24.0"
       },
@@ -454,6 +473,7 @@
     },
     "got": {
       "use": "fetch",
+      "builtIn": true,
       "why": "It is built in everywhere, with AbortSignal.timeout() for the time limit. Check response.ok yourself, since it does not reject on a 404. TanStack Query adds the cache and the retries.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
@@ -529,6 +549,7 @@
     },
     "kleur": {
       "use": "styleText from node:util",
+      "builtIn": true,
       "needs": {
         "node": "22.13 || 23.5"
       },
@@ -552,6 +573,7 @@
     },
     "ky": {
       "use": "fetch",
+      "builtIn": true,
       "why": "It is built in everywhere, with AbortSignal.timeout() for the time limit. Check response.ok yourself, since it does not reject on a 404. TanStack Query adds the cache and the retries.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
@@ -572,6 +594,7 @@
     },
     "less": {
       "use": "native CSS",
+      "builtIn": true,
       "needs": {
         "browsers": {
           "chrome": "120",
@@ -614,6 +637,7 @@
     },
     "luxon": {
       "use": "Temporal",
+      "builtIn": true,
       "needs": {
         "node": "26",
         "browsers": {
@@ -643,6 +667,7 @@
     },
     "meow": {
       "use": "parseArgs from node:util",
+      "builtIn": true,
       "needs": {
         "node": "20"
       },
@@ -656,6 +681,7 @@
     },
     "minimist": {
       "use": "parseArgs from node:util",
+      "builtIn": true,
       "needs": {
         "node": "20"
       },
@@ -679,6 +705,7 @@
     },
     "moment": {
       "use": "Temporal",
+      "builtIn": true,
       "needs": {
         "node": "26",
         "browsers": {
@@ -698,6 +725,7 @@
     },
     "nanoid": {
       "use": "crypto.randomUUID()",
+      "builtIn": true,
       "needs": {
         "node": "19",
         "browsers": {
@@ -731,6 +759,7 @@
     },
     "node-sass": {
       "use": "native CSS",
+      "builtIn": true,
       "needs": {
         "browsers": {
           "chrome": "120",
@@ -744,6 +773,7 @@
     },
     "node-uuid": {
       "use": "crypto.randomUUID()",
+      "builtIn": true,
       "needs": {
         "node": "19",
         "browsers": {
@@ -758,6 +788,7 @@
     },
     "nodemon": {
       "use": "node --watch",
+      "builtIn": true,
       "needs": {
         "node": "22"
       },
@@ -816,6 +847,7 @@
     },
     "picocolors": {
       "use": "styleText from node:util",
+      "builtIn": true,
       "needs": {
         "node": "22.13 || 23.5"
       },
@@ -1014,6 +1046,7 @@
     },
     "redaxios": {
       "use": "fetch",
+      "builtIn": true,
       "why": "It is built in everywhere, with AbortSignal.timeout() for the time limit. Check response.ok yourself, since it does not reject on a 404. TanStack Query adds the cache and the retries.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
@@ -1044,6 +1077,7 @@
     },
     "sass": {
       "use": "native CSS",
+      "builtIn": true,
       "needs": {
         "browsers": {
           "chrome": "120",
@@ -1096,6 +1130,7 @@
     },
     "stylus": {
       "use": "native CSS",
+      "builtIn": true,
       "needs": {
         "browsers": {
           "chrome": "120",
@@ -1108,6 +1143,7 @@
     },
     "superagent": {
       "use": "fetch",
+      "builtIn": true,
       "why": "It is built in everywhere, with AbortSignal.timeout() for the time limit. Check response.ok yourself, since it does not reject on a 404. TanStack Query adds the cache and the retries.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
@@ -1165,6 +1201,7 @@
     },
     "ts-node": {
       "use": "node, or vite-node when the script uses the aliases of the app",
+      "builtIn": true,
       "needs": {
         "node": "22.18 || 24.3"
       },
@@ -1189,6 +1226,7 @@
     },
     "tsx": {
       "use": "node, or vite-node when the script uses the aliases of the app",
+      "builtIn": true,
       "needs": {
         "node": "22.18 || 24.3"
       },
@@ -1237,6 +1275,7 @@
     },
     "uuid": {
       "use": "crypto.randomUUID()",
+      "builtIn": true,
       "needs": {
         "node": "19",
         "browsers": {
@@ -1300,6 +1339,7 @@
     },
     "yargs": {
       "use": "parseArgs from node:util",
+      "builtIn": true,
       "needs": {
         "node": "20"
       },

@@ -60,6 +60,45 @@ const createManifest = (name: string) => {
   return JSON.stringify({ name, dependencies: { request: '2' } })
 }
 
+describe('what plutot check prints', () => {
+  it('gives one advice for the packages that share it, and counts those that need no other', () => {
+    const folder = createTestFolder({
+      'package.json':
+        '{ "dependencies": { "@a/one": "1", "@a/two": "1", "request": "2" } }',
+      'plutot.config.mjs':
+        "export default { rules: { '@a/*': { use: 'b' }, request: { use: 'fetch', builtIn: true } } }"
+    })
+
+    expect(check(folder).output).toContain(
+      `✗ @a/one
+✗ @a/two
+  Use instead: b
+
+✗ request
+  Use instead: fetch
+
+3 to replace. 1 of them can go with nothing to install`
+    )
+  })
+
+  it.each([
+    ['package-lock.json', 'npx plutot init'],
+    ['pnpm-lock.yaml', 'pnpm dlx plutot init'],
+    ['bun.lock', 'bunx plutot init'],
+    ['aube-lock.yaml', 'aubx plutot init']
+  ])('names the command of a project with %s', (lockfile, command) => {
+    const folder = createTestFolder({ 'package.json': '{}', [lockfile]: '' })
+
+    expect(check(folder).output).toContain(`install follow it: ${command}\n`)
+  })
+
+  it('names no set up that Yarn cannot do', () => {
+    const folder = createTestFolder({ 'package.json': '{}', 'yarn.lock': '' })
+
+    expect(check(folder).output).not.toContain('install follow it')
+  })
+})
+
 describe('plutot check --base', () => {
   it('fails for what the branch adds, and leaves the old packages alone', () => {
     const folder = createBranch({ moment: '2', rimraf: '6' })

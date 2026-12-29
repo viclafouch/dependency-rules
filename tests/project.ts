@@ -13,7 +13,7 @@ export const CLI = join(import.meta.dirname, '../dist/cli.mjs').replaceAll(
 export const RULES = `import { defineConfig } from 'plutot'
 
 export default defineConfig({
-  extends: ['recommended', 'opinionated'],
+  extends: ['recommended', 'viclafouch/opinionated'],
   rules: {
     'tailwind-merge': { allowIn: ['apps/mobile'] }
   }

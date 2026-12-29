@@ -8,6 +8,14 @@ export const DOCS = [
       'Look at your project first, then set plutot up in one command.'
   },
   {
+    folder: 'docs/clean/',
+    file: 'clean.md',
+    name: 'Clean your project',
+    accent: 'green',
+    description:
+      'Remove the packages that your Node.js and your browsers made useless.'
+  },
+  {
     folder: 'docs/rules/',
     file: 'rules.md',
     name: 'Write your rules',
@@ -15,17 +23,25 @@ export const DOCS = [
     description: 'Refuse a package, keep it in one folder, or lift a rule.'
   },
   {
+    folder: 'docs/share/',
+    file: 'share.md',
+    name: 'Share one list',
+    accent: 'rose',
+    description:
+      'One package holds the choices of a team, for every repository.'
+  },
+  {
     folder: 'docs/ci/',
     file: 'ci.md',
     name: 'Check pull requests',
-    accent: 'green',
+    accent: 'amber',
     description: 'Fail a pull request that adds a refused package.'
   },
   {
     folder: 'docs/questions/',
     file: 'questions.md',
     name: 'Questions',
-    accent: 'amber',
+    accent: 'teal',
     description: 'Safety, versions, Docker, and why it is not in Rust.'
   },
   {
@@ -40,7 +56,7 @@ export const DOCS = [
 const PACKAGES = {
   folder: 'packages/',
   name: 'Find a package',
-  accent: 'teal'
+  accent: 'blue'
 } as const
 
 export const readAccent = (folder: string) => {

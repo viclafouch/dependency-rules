@@ -24,6 +24,7 @@ type ExtraFile = { name: string; content: string; mark: string }
 
 type Manager = {
   lockfile: string
+  runner: string
   commands: readonly [Command, ...Command[]]
   extraFile?: ExtraFile
   settings?: Settings
@@ -71,6 +72,7 @@ const OLDEST_PNPM_12 = { major: 12, minor: 16 }
 const MANAGERS: readonly Manager[] = [
   {
     lockfile: 'aube-lock.yaml',
+    runner: 'aubx',
     commands: [
       ['aube', 'add', '-D', '--ignore-workspace-root-check', 'plutot']
     ],
@@ -84,12 +86,14 @@ const MANAGERS: readonly Manager[] = [
   },
   {
     lockfile: 'bun.lock',
+    runner: 'bunx',
     commands: [['bun', 'add', '-d', 'plutot']],
     settings: bunSettings,
     lastCommand: ['bun', 'install']
   },
   {
     lockfile: 'pnpm-lock.yaml',
+    runner: 'pnpm dlx',
     commands: [
       [
         'pnpm',
@@ -111,6 +115,7 @@ const MANAGERS: readonly Manager[] = [
   },
   {
     lockfile: 'package-lock.json',
+    runner: 'npx',
     commands: [['npm', 'install', '-D', 'plutot']],
     extraFile: {
       name: '.npm-extension.mjs',
@@ -252,6 +257,12 @@ const listLockfiles = (folder: string) => {
   return MANAGERS.filter(({ lockfile }) => {
     return existsSync(join(folder, lockfile))
   })
+}
+
+export const readInitCommand = (projectDir: string) => {
+  const [manager] = listLockfiles(projectDir)
+
+  return manager === undefined ? null : `${manager.runner} plutot init`
 }
 
 const findRootAbove = (folder: string): string | null => {

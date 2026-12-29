@@ -6,11 +6,10 @@ import {
   writeFileSync
 } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
-import { basename, dirname, join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import opinionated from './opinionated.json' with { type: 'json' }
+import { AUDIT, colorLog, REFUSAL, SESSION, VERSIONS } from './build-logs.ts'
 import recommended from './recommended.json' with { type: 'json' }
-import { LANES, PAIRS, PHONE_PAIRS, printSwap } from './site/boxes.ts'
 import { DOCS, printSidebar, readAccent } from './site/docs.ts'
 import { FONT_FILES } from './site/fonts.ts'
 import {
@@ -22,10 +21,18 @@ import {
   renderPage
 } from './site/html.ts'
 import { dropLogos, printLogos, readLogo } from './site/logos.ts'
+import {
+  printCommand,
+  printCommandInMarkdown,
+  printHeroCommand,
+  printJob,
+  printJobInMarkdown
+} from './site/managers.ts'
+import { printSwap, printSwaps } from './site/swaps.ts'
+import { printTerminal } from './site/terminal.ts'
 import type { Rule } from './src/config.ts'
-import { describeRefusals, judge } from './src/find-refusals.ts'
 import { printNeeds } from './src/needs.ts'
-import { createTargetReader } from './src/target.ts'
+import opinionated from './viclafouch/opinionated.json' with { type: 'json' }
 
 type Entry = { list: string; name: string; rule: Rule }
 
@@ -48,12 +55,28 @@ const AGENTS = {
   Copilot: 'copilot',
   'Gemini CLI': 'gemini'
 } as const
-const MANAGERS = [
-  { name: 'npm', logo: 'npm', runner: 'npx' },
-  { name: 'pnpm', logo: 'pnpm', runner: 'pnpm dlx' },
-  { name: 'Bun', logo: 'bun', runner: 'bunx' },
-  { name: 'aube', logo: 'aube', runner: 'aubx' }
-] as const
+const FAMOUS = new Set([
+  'axios',
+  'chalk',
+  'dotenv',
+  'eslint',
+  'express',
+  'jest',
+  'left-pad',
+  'lodash',
+  'moment',
+  'node-fetch',
+  'node-sass',
+  'nodemon',
+  'prettier',
+  'react-scripts',
+  'request',
+  'rimraf',
+  'ts-node',
+  'uuid',
+  'webpack',
+  'xlsx'
+])
 const readSite = (file: string) => {
   return readFileSync(join(SITE, file), 'utf8')
 }
@@ -66,12 +89,7 @@ const write = (file: string, content: string) => {
 
 const PROMPT = readSite('prompt.txt').trim()
 const CONFIG = readSite('config.txt').trim()
-
-const FAMOUS = new Set(
-  PAIRS.map(({ before }) => {
-    return before
-  })
-)
+const SHORT_CONFIG = readSite('config-short.txt').trim()
 
 const listEntries = (list: string, rules: Readonly<Record<string, Rule>>) => {
   return Object.entries(rules).map(([name, rule]): Entry => {
@@ -81,7 +99,7 @@ const listEntries = (list: string, rules: Readonly<Record<string, Rule>>) => {
 
 const entries = [
   ...listEntries('recommended', recommended.rules),
-  ...listEntries('opinionated', opinionated.rules)
+  ...listEntries('viclafouch/opinionated', opinionated.rules)
 ].toSorted((first, second) => {
   return first.name.localeCompare(second.name, 'en')
 })
@@ -93,22 +111,11 @@ const COUNT = String(
   ).size
 )
 
-const wrongPair = PAIRS.find(({ before, after }) => {
-  return !entries.some(({ name, rule }) => {
-    return name === before && rule.use?.includes(after)
-  })
-})
-if (wrongPair !== undefined) {
-  throw new Error(
-    `No rule replaces ${wrongPair.before} with ${wrongPair.after}: change site/lanes.json`
-  )
-}
-
 const createId = ({ list, name }: Entry) => {
   const isSecond =
-    list === 'opinionated' && Object.hasOwn(recommended.rules, name)
+    list !== 'recommended' && Object.hasOwn(recommended.rules, name)
 
-  return isSecond ? `${name}--taste` : name
+  return isSecond ? `${name}--opinion` : name
 }
 
 const describeUntil = ({ needs, otherwise }: Rule) => {
@@ -123,7 +130,9 @@ const describeUntil = ({ needs, otherwise }: Rule) => {
 }
 
 const describeKind = ({ list }: Entry) => {
-  return list === 'opinionated' ? 'The taste of the author.' : ''
+  return list === 'recommended'
+    ? ''
+    : 'An opinion of viclafouch, off by default.'
 }
 
 const printEntry = (entry: Entry) => {
@@ -134,7 +143,7 @@ const printEntry = (entry: Entry) => {
 
   return `<li id="${escapeHtml(id)}" data-name="${escapeHtml(name.toLowerCase())}"${FAMOUS.has(name) ? ' data-famous' : ''}>
 <h2><a href="#${encodeURIComponent(id)}">${escapeHtml(name)}</a></h2>
-<p class="use">${escapeHtml(use)}</p>
+<p class="use">${escapeHtml(use)}</p>${rule.builtIn ? '\n<p class="native">Built in: nothing to install</p>' : ''}
 <p>${escapeHtml(why)} <a href="${escapeHtml(source)}">Source</a></p>
 ${more === '' ? '' : `<p class="more">${escapeHtml(more)}</p>`}</li>`
 }
@@ -146,62 +155,57 @@ const printEntryInMarkdown = (entry: Entry) => {
   return `- \`${entry.name}\`: rather ${use}. ${more.filter(Boolean).join(' ')} [Source](${source})`
 }
 
-const createRefusal = () => {
-  const { refusals } = judge(
-    [{ alias: 'request', name: 'request', workspace: '.', specifier: '' }],
-    new Map(Object.entries(recommended.rules)),
-    createTargetReader(SITE, { node: '26', browsers: 'chrome 125' })
-  )
+const BLOCKS = {
+  agents: { html: printLogos(AGENTS), text: Object.keys(AGENTS).join(', ') },
+  audit: {
+    html: printTerminal('What plutot check prints', colorLog(AUDIT)),
+    text: `\`\`\`text\n${AUDIT}\n\`\`\``
+  },
+  config: {
+    html: printCode(CONFIG, 'ts'),
+    text: `\`\`\`ts\n${CONFIG}\n\`\`\``
+  },
+  github: { html: printJob('github'), text: printJobInMarkdown('github') },
+  gitlab: { html: printJob('gitlab'), text: printJobInMarkdown('gitlab') },
+  prompt: {
+    html: `<pre class="wrap" tabindex="0" aria-label="The prompt">${escapeHtml(PROMPT)}</pre>${printCopyButton(PROMPT, 'Copy the audit prompt')}`,
+    text: `\`\`\`text\n${PROMPT}\n\`\`\``
+  },
+  refusal: {
+    html: printTerminal('What your agent reads', colorLog(REFUSAL)),
+    text: `\`\`\`text\n${REFUSAL}\n\`\`\``
+  },
+  swap: {
+    html: printSwap('request', 'fetch'),
+    text: 'For example, `request` becomes `fetch`.'
+  },
+  versions: {
+    html: VERSIONS,
+    text: '`plutot check --node 26 --browsers "baseline 2026"` shows what a project could remove on these versions.'
+  }
+} as const
 
-  return `$ npm install request\n\n${describeRefusals(refusals)}`
-}
+const COMMAND = /<!-- run (?<command>.+?) -->/gu
 
-const REFUSAL = createRefusal()
+const createBlocks = (text: string, kind: 'html' | 'text') => {
+  const print = kind === 'html' ? printCommand : printCommandInMarkdown
+  const commands = [...text.matchAll(COMMAND)].map(({ groups }) => {
+    const command = groups?.command ?? ''
 
-const printCommands = (command: string) => {
-  const rows = MANAGERS.map(({ name, logo, runner }) => {
-    const text = `${runner} plutot ${command}`
-
-    return `<li>${readLogo(logo)}<span>${name}</span><code>${text}</code>${printCopyButton(text, 'Copy', 'copy')}</li>`
+    return [`run ${command}`, print(command)] as const
+  })
+  const blocks = Object.entries(BLOCKS).map(([name, block]) => {
+    return [name, block[kind]] as const
   })
 
-  return `<ul class="commands" role="list">${rows.join('')}</ul>`
-}
-
-const printCommandsInMarkdown = (command: string) => {
-  return MANAGERS.map(({ name, runner }) => {
-    return `- ${name}: \`${runner} plutot ${command}\``
-  }).join('\n')
-}
-
-const BLOCKS = {
-  agents: printLogos(AGENTS),
-  'commands:check': printCommands('check'),
-  'commands:init': printCommands('init'),
-  config: printCode(CONFIG, 'ts'),
-  prompt: `<pre class="wrap" tabindex="0" aria-label="The prompt">${escapeHtml(PROMPT)}</pre>${printCopyButton(PROMPT, 'Copy the audit prompt')}`,
-  'swap:request:fetch': printSwap('request', 'fetch'),
-  refusal: `<pre class="wrap" tabindex="0" aria-label="A refusal">${escapeHtml(
-    REFUSAL
-  )
-    .replace(/^✗ .*$/mu, '<b>$&</b>')
-    .replace(/Use instead: .*$/mu, '<strong>$&</strong>')}</pre>`
-}
-const BLOCKS_IN_MARKDOWN = {
-  agents: Object.keys(AGENTS).join(', '),
-  'commands:check': printCommandsInMarkdown('check'),
-  'commands:init': printCommandsInMarkdown('init'),
-  config: `\`\`\`ts\n${CONFIG}\n\`\`\``,
-  prompt: `\`\`\`text\n${PROMPT}\n\`\`\``,
-  'swap:request:fetch': 'For example, `request` becomes `fetch`.',
-  refusal: `\`\`\`text\n${REFUSAL}\n\`\`\``
+  return Object.fromEntries([...blocks, ...commands])
 }
 
 const wrapInDocs = (folder: string, markdown: string, content: string) => {
   return `<div class="docs">
 ${printSidebar(folder)}
 <main class="sheet">
-<p class="about"><b>plutot</b> stops your AI from installing old packages, and tells it what to use instead. <a href="/plutot/">See how</a></p>
+<p class="about"><b>plutot</b> refuses the packages that you do not want during the install, and names the ones to use instead. <a href="/plutot/">See how</a></p>
 <div class="page-tools">${printCopyButton(markdown, 'Copy page', 'quiet')}<a href="index.md">${readLogo('markdown')} View as Markdown</a></div>
 ${content}
 </main>
@@ -212,14 +216,18 @@ ${printContents(content)}
 const createDocsPages = () => {
   return DOCS.map(({ folder, file, name, description }): Page => {
     const text = readSite(`docs/${file}`)
-    const markdown = dropLogos(fill(text, BLOCKS_IN_MARKDOWN))
+    const markdown = dropLogos(fill(text, createBlocks(text, 'text')))
 
     return {
       folder,
       title: `${name} | plutot`,
       description,
       markdown,
-      html: wrapInDocs(folder, markdown, renderPage(text, BLOCKS))
+      html: wrapInDocs(
+        folder,
+        markdown,
+        renderPage(text, createBlocks(text, 'html'))
+      )
     }
   })
 }
@@ -254,17 +262,24 @@ const guide = fill(readSite('llms.txt'), {
 })
 const home: Page = {
   folder: '',
-  title: 'plutot: stop your AI from installing old packages',
+  title: 'plutot: decide which packages your AI can install',
   description:
-    'Your AI learned from years of old code, so it often adds packages that nobody maintains. plutot refuses them during the install, and tells it what to use instead. With npm, pnpm, Bun and aube.',
+    'Write the rule once. When your AI adds a package that you refused, the install fails and names the one to use instead. With npm, pnpm, Bun and aube.',
   markdown: guide,
   html: fill(readSite('pages/home.html'), {
     agents: printLogos(AGENTS),
-    copyCommand: printCopyButton('npx plutot check', 'Copy', 'copy'),
-    copyPrompt: printCopyButton(PROMPT, 'Copy the audit prompt'),
+    copyPrompt: printCopyButton(PROMPT, 'Copy the audit prompt', 'main'),
     count: COUNT,
-    lanes: LANES,
-    phonePairs: PHONE_PAIRS,
+    heroCommand: printHeroCommand(),
+    audit: printTerminal('What plutot check prints', colorLog(AUDIT)),
+    checkCommand: printCommand('plutot check'),
+    initCommand: printCommand('plutot init'),
+    opinionatedCount: String(Object.keys(opinionated.rules).length),
+    recommendedCount: String(Object.keys(recommended.rules).length),
+    session: SESSION,
+    shortConfig: printCode(SHORT_CONFIG, 'ts'),
+    swaps: printSwaps(recommended.rules),
+    versions: VERSIONS,
     managers: printLogos({
       npm: 'npm',
       pnpm: 'pnpm',
@@ -275,12 +290,7 @@ const home: Page = {
       'GitHub Actions': 'githubactions',
       'GitLab CI': 'gitlab',
       Docker: 'docker'
-    }),
-    sceneText: escapeHtml(
-      PAIRS.map(({ before, after }) => {
-        return `${before} becomes ${after}`
-      }).join(', ')
-    )
+    })
   })
 }
 
@@ -323,14 +333,16 @@ write(
   )
 )
 
+mkdirSync(join(OUT, 'viclafouch'))
+
 for (const file of [
   'site/style.css',
   'site/icon.svg',
   'site/card.png',
   'recommended.json',
-  'opinionated.json'
+  'viclafouch/opinionated.json'
 ]) {
-  copyFileSync(join(ROOT, file), join(OUT, basename(file)))
+  copyFileSync(join(ROOT, file), join(OUT, file.replace(/^site\//u, '')))
 }
 
 for (const [file, url] of Object.entries(FONT_FILES)) {

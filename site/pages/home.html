@@ -1,90 +1,83 @@
 <main>
-  <div class="sky">
-    <section class="hero">
-      <h1>Stop your AI from installing old packages</h1>
+  <section class="hero">
+    <div class="pitch">
+      <h1>Decide which packages your AI can install</h1>
       <p class="lede">
-        It learned from years of old code, so it often adds packages that nobody
-        maintains. plutot <em>refuses them</em> during the install, and tells
-        your AI what to use instead.
+        You write the rule once. When your AI adds a package that you refused,
+        the install fails, and the error names the one to use instead.
       </p>
-      <div class="actions">
+      <div class="start">
         <!-- copyPrompt -->
-        <span class="command"
-          ><code>npx plutot check</code><!-- copyCommand --></span
-        >
+        <p class="hint">
+          Paste it to your agent. It tells you what to replace in your project,
+          and changes nothing.
+        </p>
       </div>
-      <p class="hint">
-        Paste the prompt to your AI. It audits your repository, and changes
-        nothing without your yes.
+      <p class="or">Or look yourself:</p>
+      <!-- heroCommand -->
+    </div>
+    <!-- session -->
+  </section>
+
+  <section class="band">
+    <div class="intro">
+      <h2>A prompt can be forgotten. A failed install cannot.</h2>
+      <p>
+        You repeat the same sentences in each chat and in each
+        <code>AGENTS.md</code>. Your agent follows them, until the day it does
+        not, and you find out in review.
       </p>
-      <!-- agents -->
-    </section>
+    </div>
+    <div class="rewrite">
+      <figure class="chat">
+        <figcaption>What you keep typing</figcaption>
+        <p class="typing">
+          Use fetch, not axios. For dates, no dayjs: we have Temporal. Never add
+          lodash again. And please, check that somebody still maintains a
+          package before you install it.
+        </p>
+      </figure>
+      <figure class="script">
+        <figcaption>
+          What you write once, in <code>plutot.config.ts</code>
+        </figcaption>
+        <!-- shortConfig -->
+      </figure>
+    </div>
+    <div class="holds">
+      <h3>You already do this for the rest of your code</h3>
+      <dl>
+        <div>
+          <dt>How the code is written</dt>
+          <dd>your linter</dd>
+        </div>
+        <div>
+          <dt>The code that nobody uses</dt>
+          <dd>Fallow, or Knip</dd>
+        </div>
+        <div>
+          <dt>What the app does</dt>
+          <dd>your tests</dd>
+        </div>
+        <div class="ours">
+          <dt>The packages that come in</dt>
+          <dd>plutot</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
 
-    <section class="belt" aria-label="Old packages and their replacements">
-      <div class="pairs">
-        <p>Your AI asks for</p>
-        <p>plutot answers</p>
-        <ul role="list">
-          <!-- phonePairs -->
-        </ul>
-      </div>
-      <div
-        class="lanes"
-        role="img"
-        aria-label="Old packages in brown boxes go through a gate named plutôt, and come out as better ones in blue boxes. <!-- sceneText -->"
-      >
-        <!-- lanes -->
-        <div class="gate"><span>plutôt</span></div>
-      </div>
-      <div class="caption">
-        <p>What your project <strong>gets</strong></p>
-        <button class="pause" type="button" aria-pressed="false" hidden>
-          Pause
-        </button>
-        <p>What your AI <strong>asks for</strong></p>
-      </div>
-    </section>
-  </div>
-
-  <section class="story">
-    <h2>In plain words</h2>
-    <ol>
-      <li data-accent="blue">
-        <div class="drawing" aria-hidden="true">
-          <div class="box new"><b>dates</b></div>
-          <div class="box new"><b>buttons</b></div>
-        </div>
-        <h3>A package is a box of ready-made code</h3>
-        <p>
-          Nobody writes everything by hand. To show a date or a button, a
-          project <em>orders a box</em> that someone else filled.
-        </p>
-      </li>
-      <li data-accent="amber">
-        <div class="drawing" aria-hidden="true">
-          <div class="box old"><b>request</b></div>
-          <div class="box old"><b>node-sass</b></div>
-        </div>
-        <h3>Your AI orders from memory</h3>
-        <p>
-          It learned from years of old code. So it asks for boxes that were
-          <em>famous back then</em>. Some of them are abandoned.
-        </p>
-      </li>
-      <li data-accent="green">
-        <div class="drawing" aria-hidden="true">
-          <div class="box old refused"><b>request</b></div>
-          <div class="box new"><b>fetch</b></div>
-        </div>
-        <h3>plutot stands at the door</h3>
-        <p>
-          It reads the label. An old box stays outside, and the AI hears
-          <em>which one to take instead</em>.
-        </p>
-      </li>
-    </ol>
-    <p class="next">
-      <a class="button" href="/plutot/docs/">Set it up in one command</a>
+  <section class="band">
+    <div class="intro">
+      <h2>Not this one, rather that one</h2>
+      <p>
+        That is what <em lang="fr">plutôt</em> means in French. Each refusal
+        comes with a replacement, a reason and a source, so your agent goes on
+        by itself.
+      </p>
+    </div>
+    <!-- swaps -->
+    <p class="more-link">
       <a href="/plutot/packages/"
         >See the
         <!-- count -->
@@ -93,21 +86,95 @@
     </p>
   </section>
 
-  <section class="works">
+  <section class="band">
+    <div class="intro">
+      <h2>The best replacement is often no package at all</h2>
+      <p>
+        Node.js, the browsers and JavaScript now do what you once had to
+        install. plutot reads which versions your project supports, and tells
+        you what you can remove. It never advises something that your users
+        cannot run.
+      </p>
+    </div>
+    <!-- versions -->
+    <p class="more-link">
+      <a href="/plutot/docs/clean/">Clean your project</a>
+    </p>
+  </section>
+
+  <section class="band">
+    <div class="intro">
+      <h2>Facts for everyone. Opinions carry a name.</h2>
+      <p>
+        You choose the lists that your project follows, and your own rules
+        always win.
+      </p>
+    </div>
+    <div class="lists">
+      <article>
+        <h3><code>recommended</code></h3>
+        <p class="whose">Facts, on by default</p>
+        <p>
+          <!-- recommendedCount -->
+          packages that are deprecated, abandoned, renamed, or built into the
+          platform. Each one has a source that says so.
+        </p>
+      </article>
+      <article>
+        <h3><code>viclafouch/opinionated</code></h3>
+        <p class="whose">My opinion, off by default</p>
+        <p>
+          I am Victor, and this is what I pick for my own projects: TanStack
+          first, then tools written in Rust. Many of the
+          <!-- opinionatedCount -->
+          packages that I replace are excellent. Take my list, or leave it.
+        </p>
+      </article>
+      <article class="yours">
+        <h3><code>@your-team/plutot-config</code></h3>
+        <p class="whose">Your opinion</p>
+        <p>
+          One source of truth for all your repositories: a small package holds
+          the choices of your team, and each project follows it. You change a
+          rule in one place.
+        </p>
+        <p><a href="/plutot/docs/share/">Share one list</a></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="band works">
     <div>
-      <h2>Inside your package manager</h2>
+      <h2>It runs inside your package manager</h2>
       <!-- managers -->
     </div>
     <div>
-      <h2>And in your pipeline</h2>
+      <h2>Any agent can read it</h2>
+      <!-- agents -->
+    </div>
+    <div>
+      <h2>Your pipeline has the last word</h2>
       <!-- pipelines -->
     </div>
   </section>
 
-  <ul class="facts" role="list">
-    <li>MIT license</li>
-    <li>Runs on your machine</li>
-    <li>No account</li>
-    <li>No other package inside</li>
-  </ul>
+  <section class="band last">
+    <div class="steps">
+      <h2>See where your project stands</h2>
+      <p>This lists what to replace and what to remove. It changes nothing.</p>
+      <!-- checkCommand -->
+      <p>
+        Then this makes each install follow your rules. The packages that you
+        already have stay: only a new one can be refused.
+      </p>
+      <!-- initCommand -->
+      <ul class="facts" role="list">
+        <li>Free, MIT license</li>
+        <li>Runs on your machine</li>
+        <li>No account</li>
+        <li>No other package inside</li>
+      </ul>
+    </div>
+    <!-- audit -->
+  </section>
 </main>

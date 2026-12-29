@@ -6,24 +6,30 @@ Your rules live in `plutot.config.ts`, at the root of the project.
 
 ## Start from a list
 
-- `recommended` holds **facts**: a package that is abandoned, renamed, or built into the platform.
-- `opinionated` is the **taste of the author**: TanStack first, then tools written in :rust: Rust.
+| List | What is in it |
+| ---- | ------------- |
+| `recommended` | **Facts.** A package that is deprecated, abandoned, renamed, or built into the platform. `init` turns it on |
+| `viclafouch/opinionated` | **The opinion of one person**, the author of plutot: TanStack first, then tools written in :rust: Rust. Off until you ask for it |
+| `@your-team/plutot-config` | **Your opinion**, in a package that all your repositories follow. [Share one list](https://viclafouch.github.io/plutot/docs/share/) |
 
-You can extend both, and your own rules win. [See every package](https://viclafouch.github.io/plutot/packages/).
+A list wins over the one before it, and your own rules win over them all. [See every package](https://viclafouch.github.io/plutot/packages/).
 
 > [!NOTE]
-> Add `@latest`, as in `recommended@latest`, to download the list again each time a new package comes in.
+> Many packages that `viclafouch/opinionated` replaces are excellent. It says what the author picks, and not what is good or bad.
+
+The two lists of plutot change when you update it. Add `@latest`, as in `recommended@latest`, to download one again each time a new package comes in.
 
 ## What a rule can say
 
-| Field       | What it does                                            |
-| ----------- | ------------------------------------------------------- |
-| `use`       | The replacement                                         |
-| `why`       | The reason, in one or two sentences                     |
-| `source`    | The page that says it                                   |
-| `allowIn`   | The folders that keep the package, such as `apps/*`     |
-| `needs`     | The Node.js and the browsers that the replacement needs |
-| `otherwise` | The advice until the project has them                   |
+| Field       | What it does                                              |
+| ----------- | --------------------------------------------------------- |
+| `use`       | The replacement                                           |
+| `why`       | The reason, in one or two sentences                       |
+| `source`    | The page that says it                                     |
+| `allowIn`   | The folders that keep the package, such as `apps/*`       |
+| `builtIn`   | `true` when the replacement needs no package              |
+| `needs`     | The Node.js and the browsers that the replacement needs   |
+| `otherwise` | The advice until the project has them                     |
 
 Write `'off'` in place of a rule to lift it. A rule names one package, or a whole scope such as `@acme/*`.
 
@@ -37,6 +43,7 @@ Write `'off'` in place of a rule to lift it. A rule names one package, or a whol
 ```ts
 moment: {
   use: 'Temporal',
+  builtIn: true,
   needs: {
     node: '26',
     browsers: { chrome: '144', firefox: '139', safari: '27.3' }
@@ -45,4 +52,4 @@ moment: {
 }
 ```
 
-plutot reads what your project supports: :node: `engines` and `.nvmrc`, :chrome: :firefox: :safari: your browserslist.
+plutot compares it with the versions of your project. [Clean your project](https://viclafouch.github.io/plutot/docs/clean/) says where it reads them.

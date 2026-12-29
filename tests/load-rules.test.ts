@@ -2,20 +2,22 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import opinionated from '../opinionated.json' with { type: 'json' }
 import recommended from '../recommended.json' with { type: 'json' }
 import type { Config, Rule } from '../src/config.ts'
 import { describeRefusals, judge, type Refusal } from '../src/find-refusals.ts'
 import { loadRules } from '../src/load-rules.ts'
 import { createTargetReader } from '../src/target.ts'
-import { createTestFolder } from './temporary-folder.ts'
+import opinionated from '../viclafouch/opinionated.json' with { type: 'json' }
+import { createTestFolder, writeFiles } from './temporary-folder.ts'
 
-const LIST = 'opinionated@latest'
+const LIST = 'viclafouch/opinionated@latest'
+const COMPANY_LIST = '@acme/plutot-config'
 
 const SHORTEST_REASON = 20
 const TEXT_SCHEMA = z.string().min(1)
 const RULE_SCHEMA = z.strictObject({
   use: TEXT_SCHEMA,
+  builtIn: z.literal(true).optional(),
   needs: z
     .strictObject({
       node: TEXT_SCHEMA.optional(),
@@ -68,10 +70,17 @@ const createProject = (config: unknown) => {
   return project
 }
 
+const createCompanyProject = () => {
+  return createProject({
+    extends: ['recommended', COMPANY_LIST],
+    rules: { ky: 'off' }
+  } satisfies Config)
+}
+
 describe(loadRules, () => {
   it('completes one field of an extended rule, and lifts another rule', async () => {
     const project = createProject({
-      extends: ['recommended', 'opinionated'],
+      extends: ['recommended', 'viclafouch/opinionated'],
       rules: { moment: { allowIn: ['apps/old'] }, sass: 'off' }
     } satisfies Config)
     const rules = await loadRules(project)
@@ -112,7 +121,7 @@ describe(loadRules, () => {
     expect(online.get('moment')).toStrictEqual({ use: 'A' })
     expect(offline).toStrictEqual(online)
     expect(fetchList).toHaveBeenCalledWith(
-      'https://raw.githubusercontent.com/viclafouch/plutot/main/opinionated.json',
+      'https://raw.githubusercontent.com/viclafouch/plutot/main/viclafouch/opinionated.json',
       expect.objectContaining({ redirect: 'error' })
     )
   })
@@ -121,12 +130,14 @@ describe(loadRules, () => {
     [{ rules: { moment: { uses: 'Temporal' } } }, 'the rule of "moment"'],
     [{ rules: { moment: 'Temporal' } }, 'the rule of "moment"'],
     [{ rule: {} }, 'has no field "rule": it takes extends and rules'],
-    [{ extends: ['strict'] }, 'cannot extend "strict"'],
+    [{ extends: ['strict'] }, 'cannot find the list "strict"'],
+    [{ extends: ['acme/rules'] }, "such as '@acme/plutot-config'"],
     [{ extends: ['https://a.com/list.json'] }, 'cannot extend "https:'],
     [{ extends: 'recommended' }, '"extends" must be a list'],
     [{ rules: { 'eslint-*': 'off' } }, '"eslint-*" is no package'],
     [{ rules: { ms: { allowIn: 'apps/web' } } }, 'a list of folders'],
     [{ rules: { ms: { use: 1 } } }, 'needs a text in "use"'],
+    [{ rules: { ms: { builtIn: 'yes' } } }, 'needs true or false'],
     [
       { rules: { moment: { needs: { node: 'latest' } } } },
       'the rule of "moment"'
@@ -137,6 +148,37 @@ describe(loadRules, () => {
     ]
   ])('says what is wrong in %j', async (config, message) => {
     await expect(loadRules(createProject(config))).rejects.toThrow(message)
+  })
+})
+
+describe('the list of a company', () => {
+  it('comes from a package, over the lists before it and under the rules of the project', async () => {
+    const project = createCompanyProject()
+    writeFiles(project, {
+      [`node_modules/${COMPANY_LIST}/package.json`]:
+        '{ "exports": "./rules.json" }',
+      [`node_modules/${COMPANY_LIST}/rules.json`]: JSON.stringify({
+        rules: { moment: { use: '@acme/dates' }, rimraf: 'off', ky: {} }
+      })
+    })
+    const rules = await loadRules(project)
+
+    expect(rules.get('moment')).toMatchObject({ use: '@acme/dates' })
+    expect(rules.get('rimraf')).toBe('off')
+    expect(rules.get('ky')).toBe('off')
+    expect(rules.get('request')).toStrictEqual(recommended.rules.request)
+  })
+
+  it('blocks no install before it is there, and says so', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue()
+    const project = createCompanyProject()
+    const rules = await loadRules(project, { isInstall: true })
+
+    expect(rules.get('request')).toStrictEqual(recommended.rules.request)
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(`did not follow "${COMPANY_LIST}"`)
+    )
+    await expect(loadRules(project)).rejects.toThrow('Install this package')
   })
 })
 
@@ -154,6 +196,14 @@ describe('the latest list', () => {
     }
   )
 })
+
+const judgeAddress = (specifier: string) => {
+  return judge(
+    [{ alias: 'xlsx', name: 'xlsx', workspace: '.', specifier }],
+    new Map(Object.entries<Rule>(recommended.rules)),
+    readNewest
+  ).refusals
+}
 
 describe(judge, () => {
   it('lets one package of a refused scope in', () => {
@@ -194,6 +244,14 @@ describe(judge, () => {
       { name: 'dotenv', rule: { use: 'node --env-file' } },
       { name: 'moment', rule: { use: 'Temporal' } }
     ])
+  })
+
+  it('accepts the package from the address that the advice names', () => {
+    expect(
+      judgeAddress('https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz')
+    ).toHaveLength(0)
+    expect(judgeAddress('https://a.com/xlsx.tgz')).toHaveLength(1)
+    expect(judgeAddress('^0.18.5')).toHaveLength(1)
   })
 
   it.each([
@@ -266,7 +324,7 @@ describe('the lists of the package', () => {
     'never advise a package that they refuse, on %s platforms',
     async (_title, readTarget) => {
       const rules = await loadRules(
-        createProject({ extends: ['recommended', 'opinionated'] })
+        createProject({ extends: ['recommended', 'viclafouch/opinionated'] })
       )
       const { refusals } = judge(
         createDependencies(rules.keys()),

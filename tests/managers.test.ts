@@ -303,6 +303,28 @@ describe.each(managers)('an install with $name', ({ name, ciInstall, it }) => {
   })
 })
 
+describe.each(managers)('the list of a company with $name', ({ name, it }) => {
+  it('comes in from a package, and refuses the next one', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('company')
+    project.write({
+      'plutot.config.ts':
+        "export default { extends: ['recommended', '@acme/plutot-config'] }"
+    })
+    const early = await project.run(
+      `npm pkg set 'devDependencies[@acme/plutot-config]=^2.0.0' && ${name} install && echo installed`
+    )
+    const refused = await project.run(`${name} add optional-peer`, {
+      cwd: 'apps/web'
+    })
+
+    expect(early.output).toMatch(/installed\n$/u)
+    expect(refused.output).toContain('Use instead: our own peer')
+    expect(refused.hasSucceeded).toBe(false)
+  })
+})
+
 describe.each(managers)('a config that $name cannot read', ({ name, it }) => {
   it('says which file is wrong when it cannot read the config', async ({
     sandbox

@@ -5,13 +5,14 @@
 Most contributions are one entry in a JSON file.
 
 - [`recommended.json`](recommended.json) holds facts alone: the package is deprecated, abandoned, renamed, or built into the platform. A package that is only worse than another one has no place there.
-- [`opinionated.json`](opinionated.json) is the taste of the author. Open an issue before a pull request.
+- [`viclafouch/opinionated.json`](viclafouch/opinionated.json) is the opinion of one person, and carries their name. Open an issue before a pull request, or [make your own list](https://viclafouch.github.io/plutot/docs/share/): it takes two files.
 
-Projects on `recommended@latest` and `opinionated@latest` read these files straight from `main`: a merged rule reaches them at once, before any release.
+Projects on `recommended@latest` and `viclafouch/opinionated@latest` read these files straight from `main`: a merged rule reaches them at once, before any release.
 
 ```json
 "left-pad": {
   "use": "String.prototype.padStart()",
+  "builtIn": true,
   "why": "JavaScript does it with one built-in method.",
   "source": "https://www.npmjs.com/package/left-pad"
 }
@@ -19,6 +20,7 @@ Projects on `recommended@latest` and `opinionated@latest` read these files strai
 
 - `why` answers “why not?” to someone who likes the package, in one or two plain sentences with a fact.
 - `source` is a page that says it: the author, the official docs, a measure.
+- `builtIn` says that the replacement needs no package: Node.js, the browsers or JavaScript do it.
 - `needs` names the Node.js and the browsers that have the replacement, when Node.js 18 or the browsers of 2020 lack it.
 - The names stay in alphabetical order. The tests check all of this.
 

@@ -7,7 +7,7 @@ compatibility: Needs Node.js 22.18 or later, in a project with a package.json
 
 # plutot
 
-Run it with the runner of the project: `npx plutot`, `pnpm dlx plutot`, `bunx plutot` or `aubx plutot`. A project that has it installed has its own copy, `node_modules/.bin/plutot`: take that one, from the root, as `pnpm exec` can run an install first.
+Run it with the package manager of the project, which its lockfile names: `npx plutot`, `pnpm dlx plutot`, `bunx plutot`, `aubx plutot` or `yarn dlx plutot`. `npx` fails when `devEngines` asks for another one, and a hook can block it too. A project that has it installed has its own copy, `node_modules/.bin/plutot`: take that one, from the root, as `pnpm exec` can run an install first.
 
 ## Before you add a package
 
@@ -27,7 +27,7 @@ When the replacement cannot do the job, tell the user what is missing, and wait:
 
 1. Run `plutot check`. It changes nothing, and exits with 1 when it finds something.
 2. For each package it lists, find the imports, the scripts, the config and the plugins that use it. plutot reads names alone, so the real work shows only there. It also reads the workspaces alone: a folder outside them, such as an example, takes its own run.
-3. Report every package of the list in a table: what it does here, the replacement that fits, and the work, from tiny to large. Say so when a replacement does not fit this project.
+3. Report every package of the list in a table: what it does here, the replacement that fits, and the work, from tiny to large. Start with those that can go with nothing to install. Say so when a replacement does not fit this project.
 4. Let the user choose what to replace, and whether to set plutot up.
 
 `plutot check --node 26 --browsers "last 1 version"` shows what newer versions would bring.
@@ -50,6 +50,8 @@ rules: {
 ```
 
 `why` answers someone who likes the package, `allowIn` lists the folders that keep it, and `'off'` lifts a rule. A key is the exact name of a package or a whole scope such as `@acme/*`, so `lodash` and `lodash-es` take one line each.
+
+When several repositories need the same rule, offer a shared list: a package with one JSON file, named in `extends`. https://viclafouch.github.io/plutot/docs/share/index.md
 
 Then run `plutot check axios`: it shows the rule as the next agent will read it. A package that the last commit still lists counts as one that the project has: once it is taken out, the refusal starts with the next commit.
 

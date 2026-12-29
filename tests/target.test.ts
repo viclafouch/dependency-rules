@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import opinionated from '../opinionated.json' with { type: 'json' }
 import recommended from '../recommended.json' with { type: 'json' }
 import type { Rule } from '../src/config.ts'
 import { BROWSER_NAMES, type BrowserName } from '../src/needs.ts'
@@ -11,6 +10,7 @@ import {
   OLDEST_VERSION,
   parseVersion
 } from '../src/version.ts'
+import opinionated from '../viclafouch/opinionated.json' with { type: 'json' }
 import { createTestFolder } from './temporary-folder.ts'
 
 const DAY = new Date('2026-12-29')

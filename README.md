@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://viclafouch.github.io/plutot/">
-    <img alt="Old packages go through a gate named plutôt, and come out as better ones" src="https://raw.githubusercontent.com/viclafouch/plutot/main/.github/assets/banner.png">
+    <img alt="Decide which packages your AI can install: request is refused, use fetch instead" src="https://raw.githubusercontent.com/viclafouch/plutot/main/.github/assets/banner.png">
   </a>
 </p>
 
@@ -10,7 +10,7 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/npm/l/plutot?color=1f2650"></a>
 </p>
 
-When an AI writes code for you, it adds ready-made pieces called packages. It learned from years of old code, so it often picks old ones. **plutot refuses them during the install, and names a better one:**
+**Decide which packages your AI can install.** You write the rule once. When your AI adds a package that you refused, the install fails, and the error names the one to use instead:
 
 ```diff
 $ npm install request
@@ -21,6 +21,10 @@ $ npm install request
     Source: https://github.com/request/request/issues/3142
 ```
 
+A prompt can be forgotten, *a failed install cannot*. Your linter holds how the code is written, your tests hold what it does, and plutot holds which packages come in.
+
+It also **cleans**: it reads which Node.js and which browsers you support, and tells you the packages that they made useless.
+
 It works with **npm**, **pnpm**, **Bun** and **aube**. _Plutôt_ is French for “rather”: not this one, rather that one.
 
 ## 🤖 For your agent
@@ -28,7 +32,7 @@ It works with **npm**, **pnpm**, **Bun** and **aube**. _Plutôt_ is French for �
 Paste this to Claude Code, Codex, Cursor, Copilot or Gemini CLI. It looks, explains, and waits for your yes:
 
 ```text
-Audit the packages of this repository with plutot. Read https://viclafouch.github.io/plutot/llms.txt, then run its check: it changes nothing. Tell me in plain words what it found, what replaces each package here, and how much work each change is. Ask me before you set it up or replace anything.
+Audit the packages of this repository with plutot. Read https://viclafouch.github.io/plutot/llms.txt, then run its check with the package manager of this repository: it changes nothing. Tell me in plain words what it found, which packages can go with nothing to install, what replaces the others, and how much work each change is. Ask me before you set it up or replace anything.
 ```
 
 Or teach it for good, with the [skill](skills/plutot/SKILL.md):
@@ -41,11 +45,18 @@ npx skills add viclafouch/plutot
 
 ## 👀 Or try it yourself
 
-It lists what to replace in your project, and changes nothing:
+Run it with the package manager of your project. It lists what to replace and what to remove, and changes nothing:
 
 ```bash
-npx plutot check
+npx plutot check        # npm
+pnpm dlx plutot check   # pnpm
+bunx plutot check       # Bun
+aubx plutot check       # aube
+yarn dlx plutot check   # Yarn
 ```
+
+> [!TIP]
+> `npx` fails when your project asks for another package manager in `devEngines`. Every command below works with each of the five.
 
 One package that you are about to add?
 
@@ -53,14 +64,19 @@ One package that you are about to add?
 npx plutot check moment
 ```
 
-What would newer versions bring you?
+## 🧹 Remove what you no longer need
+
+The best replacement is often no package at all. At the end, `check` counts those that can go with nothing to install:
+
+```text
+5 to replace. 3 of them can go with nothing to install: what your project runs on does the job.
+```
+
+The advice fits your project: plutot reads `engines`, `.nvmrc` and your browserslist, and waits when the replacement is too recent. What would an upgrade let you remove?
 
 ```bash
 npx plutot check --node 26 --browsers "last 1 version"
 ```
-
-> [!TIP]
-> Your project asks for one package manager in `devEngines`? `npx` stops there: use `pnpm dlx plutot`, `bunx plutot` or `aubx plutot`.
 
 ## 🚀 Set it up
 
@@ -102,13 +118,14 @@ export default defineConfig({
 
 | List | What is in it |
 | --- | --- |
-| [`recommended`](recommended.json) | Facts: deprecated, abandoned, renamed, or built into the platform |
-| [`opinionated`](opinionated.json) | The taste of the author: TanStack first, then tools written in Rust |
+| [`recommended`](recommended.json) | **Facts**: deprecated, abandoned, renamed, or built into the platform. On by default |
+| [`viclafouch/opinionated`](viclafouch/opinionated.json) | **My opinion**, off by default: TanStack first, then tools written in Rust. Many packages that it replaces are excellent |
+| `@acme/plutot-config` | **Yours**: a small package that every repository of your team follows. [Share one list](https://viclafouch.github.io/plutot/docs/share/) |
 
-Every rule has a reason and a source. A rule waits until your Node.js and your browsers have the replacement: plutot reads `engines`, `.nvmrc` and your browserslist.
+The last list wins, and your own rules win over them all. Every rule of the first two has a reason and a source.
 
 > [!NOTE]
-> `recommended@latest` and `opinionated@latest` download the list from GitHub each time a new package comes in.
+> `recommended@latest` and `viclafouch/opinionated@latest` download the list from GitHub each time a new package comes in.
 
 ## ✅ In CI
 
@@ -154,7 +171,7 @@ jobs:
 | `--base origin/main` | Only what is new since the branch left this one |
 | `--node 26` | As if the project ran on this Node.js |
 | `--browsers "last 2 years"` | As if it supported these browsers, such as `"chrome 120"` or `"baseline 2024"` |
-| `--list opinionated` | This list, instead of those of the config. It can be repeated |
+| `--list recommended` | This list, instead of those of the config. It can be repeated |
 
 ## 🦀 Why not in Rust?
 
@@ -190,7 +207,7 @@ Median of 11 runs in a repository of 52 workspaces, on an Apple M3 Pro, with not
 - Node.js 22.18 or later, to run plutot. Your project can target an older one.
 - macOS or Linux. On Windows an install goes on, but some refusals are missing, those of `bun add` among them.
 
-`plutot check` works everywhere else, Yarn included.
+`plutot check` works everywhere else, Yarn included. With your own shared list, run an install before it.
 
 </details>
 
@@ -211,7 +228,7 @@ An image that copies `package.json` and the lockfile alone needs one more file i
 <details>
 <summary>knip or fallow says that the config is unused</summary>
 
-Add `plutot.config.ts` to their `entry`.
+Add `plutot.config.ts` to their `entry`, and the package of your shared list to the dependencies that they ignore.
 
 </details>
 

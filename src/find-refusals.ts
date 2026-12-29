@@ -22,6 +22,15 @@ const readUse = ({ use, needs = {}, otherwise = '' }: Rule) => {
     : `${otherwise}, as ${use} needs ${printNeeds(needs)}`
 }
 
+const matchComesFromAdvisedAddress = (
+  { specifier }: Dependency,
+  { use = '' }: Rule
+) => {
+  const { host = '' } = URL.parse(specifier) ?? {}
+
+  return host !== '' && use.includes(host)
+}
+
 type RuleOfName = ReadonlyMap<string, Rule | 'off'>
 
 export const findRule = ({ name }: Dependency, rules: RuleOfName) => {
@@ -42,6 +51,7 @@ export const judge = (
     const isAllowed =
       rule === undefined ||
       rule === 'off' ||
+      matchComesFromAdvisedAddress(dependency, rule) ||
       rule.allowIn?.some((pattern) => {
         return matchWorkspace(pattern, workspace)
       })
@@ -58,7 +68,10 @@ export const judge = (
     } else if (rule.otherwise === undefined) {
       later.push({ ...dependency, rule })
     } else {
-      refusals.push({ ...dependency, rule: { ...rule, use: readUse(rule) } })
+      refusals.push({
+        ...dependency,
+        rule: { ...rule, use: readUse(rule), builtIn: false }
+      })
     }
   }
 
@@ -91,28 +104,37 @@ const groupByName = (refusals: readonly Refusal[]) => {
   ]
 }
 
-const describeGroup = (group: readonly Refusal[], ending: string) => {
-  return group.slice(0, 1).map(({ name, rule }) => {
-    return [
-      `✗ ${removeInvisible(name)}${printPlaces(group)}${ending}`,
-      ...[
-        ['Use instead', rule.use] as const,
-        ['Why', rule.why] as const,
-        ['Source', rule.source] as const,
-        ['Allowed in', rule.allowIn?.join(', ') || undefined] as const
-      ].flatMap(([title, text]) => {
-        return text === undefined
-          ? []
-          : [`  ${title}: ${removeInvisible(text)}`]
-      })
-    ].join('\n')
+const describeName = (group: readonly Refusal[], ending: string) => {
+  return group.slice(0, 1).map(({ name }) => {
+    return `✗ ${removeInvisible(name)}${printPlaces(group)}${ending}`
   })
 }
 
+const describeRule = ({ use, why, source, allowIn }: Rule) => {
+  return [
+    ['Use instead', use] as const,
+    ['Why', why] as const,
+    ['Source', source] as const,
+    ['Allowed in', allowIn?.join(', ') || undefined] as const
+  ]
+    .flatMap(([title, text]) => {
+      return text === undefined ? [] : [`  ${title}: ${removeInvisible(text)}`]
+    })
+    .join('\n')
+}
+
 export const describeGroups = (refusals: readonly Refusal[], ending = '') => {
-  return groupByName(refusals)
-    .flatMap((group) => {
-      return describeGroup(group, ending)
+  const byAdvice = Map.groupBy(refusals, ({ rule }) => {
+    return describeRule(rule)
+  })
+
+  return [...byAdvice]
+    .map(([advice, group]) => {
+      const names = groupByName(group).flatMap((places) => {
+        return describeName(places, ending)
+      })
+
+      return [...names, advice].filter(Boolean).join('\n')
     })
     .join('\n\n')
 }
@@ -141,7 +163,17 @@ export const describeRefusals = (
 }
 
 export const describeAudit = (refusals: readonly Refusal[]) => {
-  return `${describeGroups(refusals)}\n\n${groupByName(refusals).length} to replace.`
+  const builtIn = refusals.filter(({ rule }) => {
+    return rule.builtIn
+  })
+  const count = groupByName(builtIn).length
+  const total = `${groupByName(refusals).length} to replace.`
+  const cleaning = `${count} of them can go with nothing to install: what your project runs on does the job.`
+
+  return [
+    describeGroups(refusals),
+    count === 0 ? total : `${total} ${cleaning}`
+  ].join('\n\n')
 }
 
 export const describeLater = (later: readonly Refusal[]) => {

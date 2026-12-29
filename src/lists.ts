@@ -1,0 +1,147 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
+import { parseList } from './parse-config.ts'
+import { matchIsPackageName } from './specifier.ts'
+
+export type LoadOptions = {
+  lists?: readonly string[]
+  isInstall?: boolean
+}
+
+const CACHE_FOLDER = 'node_modules/.cache/plutot'
+const FETCH_TIMEOUT_MS = 3000
+const createFetchOptions = (): RequestInit => {
+  return { redirect: 'error', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }
+}
+
+const LATEST_LISTS = new Map([
+  [
+    'recommended@latest',
+    async () => {
+      return fetch(
+        'https://raw.githubusercontent.com/viclafouch/plutot/main/recommended.json',
+        createFetchOptions()
+      )
+    }
+  ],
+  [
+    'viclafouch/opinionated@latest',
+    async () => {
+      return fetch(
+        'https://raw.githubusercontent.com/viclafouch/plutot/main/viclafouch/opinionated.json',
+        createFetchOptions()
+      )
+    }
+  ]
+])
+
+const keepLastAnswer = (file: string, json: string, projectDir: string) => {
+  if (!existsSync(join(projectDir, 'node_modules'))) {
+    return
+  }
+
+  try {
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, json)
+  } catch {
+    console.warn(`plutot cannot write ${file}`)
+  }
+}
+
+const readBundledList = (name: string) => {
+  const file = join(import.meta.dirname, `../${name}.json`)
+
+  return parseList(readFileSync(file, 'utf8'), name)
+}
+
+const readLastAnswer = (file: string, name: string) => {
+  try {
+    return parseList(readFileSync(file, 'utf8'), name)
+  } catch {
+    return null
+  }
+}
+
+const readLatestList = async (
+  name: string,
+  fetchList: () => Promise<Response>,
+  projectDir: string
+) => {
+  const lastAnswerFile = join(projectDir, CACHE_FOLDER, `${name}.json`)
+
+  try {
+    const response = await fetchList()
+
+    if (!response.ok) {
+      throw new Error(`GitHub answered ${response.status}`)
+    }
+
+    const json = await response.text()
+    const list = parseList(json, name)
+    keepLastAnswer(lastAnswerFile, json, projectDir)
+
+    return list
+  } catch {
+    return (
+      readLastAnswer(lastAnswerFile, name) ??
+      readBundledList(name.replace('@latest', ''))
+    )
+  }
+}
+
+const findInstalledList = (name: string, projectDir: string) => {
+  try {
+    return createRequire(join(projectDir, 'package.json')).resolve(name)
+  } catch {
+    return null
+  }
+}
+
+const readInstalledList = (
+  name: string,
+  projectDir: string,
+  { isInstall }: LoadOptions
+) => {
+  const file = findInstalledList(name, projectDir)
+
+  if (file !== null) {
+    return parseList(readFileSync(file, 'utf8'), name)
+  }
+
+  if (!isInstall) {
+    throw new Error(
+      `plutot cannot find the list "${name}". Install this package first, and have its "exports" name a JSON file.`
+    )
+  }
+
+  console.warn(
+    `plutot did not follow "${name}": it is not installed yet. Run \`plutot check\` after this install.`
+  )
+
+  return { lists: [], rules: [] }
+}
+
+export const readList = async (
+  name: string,
+  projectDir: string,
+  options: LoadOptions
+) => {
+  if (name === 'recommended' || name === 'viclafouch/opinionated') {
+    return readBundledList(name)
+  }
+
+  const fetchList = LATEST_LISTS.get(name)
+
+  if (fetchList !== undefined) {
+    return readLatestList(name, fetchList, projectDir)
+  }
+
+  if (!matchIsPackageName(name)) {
+    throw new Error(
+      `plutot cannot extend "${name}": use 'recommended', 'viclafouch/opinionated', or the name of a package that holds your list, such as '@acme/plutot-config'`
+    )
+  }
+
+  return readInstalledList(name, projectDir, options)
+}

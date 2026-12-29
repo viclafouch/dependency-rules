@@ -32,6 +32,7 @@
     },
     "@formatjs/intl-segmenter": {
       "use": "Intl.Segmenter",
+      "builtIn": true,
       "needs": {
         "browsers": {
           "chrome": "87",
@@ -49,6 +50,7 @@
     },
     "@js-temporal/polyfill": {
       "use": "Temporal",
+      "builtIn": true,
       "needs": {
         "node": "26",
         "browsers": {
@@ -77,6 +79,7 @@
     },
     "@oddbird/css-anchor-positioning": {
       "use": "anchor-name and position-anchor",
+      "builtIn": true,
       "needs": {
         "browsers": {
           "chrome": "157",
@@ -89,6 +92,7 @@
     },
     "@oddbird/popover-polyfill": {
       "use": "the popover attribute",
+      "builtIn": true,
       "needs": {
         "browsers": {
           "chrome": "116",
@@ -136,6 +140,7 @@
     },
     "@ungap/structured-clone": {
       "use": "structuredClone()",
+      "builtIn": true,
       "needs": {
         "browsers": {
           "chrome": "98",
@@ -163,11 +168,13 @@
     },
     "abort-controller": {
       "use": "AbortController",
+      "builtIn": true,
       "why": "It is built into every browser and into Node.js, so the polyfill has nothing left to do.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
     },
     "abortcontroller-polyfill": {
       "use": "AbortController",
+      "builtIn": true,
       "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
     },
@@ -228,6 +235,7 @@
     },
     "broadcastchannel-polyfill": {
       "use": "BroadcastChannel",
+      "builtIn": true,
       "needs": {
         "browsers": {
           "chrome": "79",
@@ -240,6 +248,7 @@
     },
     "colors": {
       "use": "styleText from node:util",
+      "builtIn": true,
       "needs": {
         "node": "22.13 || 23.5"
       },
@@ -249,6 +258,7 @@
     },
     "container-query-polyfill": {
       "use": "@container",
+      "builtIn": true,
       "needs": {
         "browsers": {
           "chrome": "105",
@@ -271,21 +281,25 @@
     },
     "cross-fetch": {
       "use": "fetch",
+      "builtIn": true,
       "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
     "crypto": {
       "use": "node:crypto",
+      "builtIn": true,
       "why": "It is a module of Node.js. This package of the same name is empty and no longer supported.",
       "source": "https://www.npmjs.com/package/crypto"
     },
     "crypto-js": {
       "use": "the Web Crypto API, or node:crypto",
+      "builtIn": true,
       "why": "Its development has stopped. Browsers and Node.js have their own cryptography.",
       "source": "https://www.npmjs.com/package/crypto-js"
     },
     "dialog-polyfill": {
       "use": "the <dialog> element",
+      "builtIn": true,
       "needs": {
         "browsers": {
           "chrome": "79",
@@ -298,6 +312,7 @@
     },
     "domexception": {
       "use": "DOMException",
+      "builtIn": true,
       "why": "It is built into every browser and into Node.js, and both packages point to it.",
       "source": "https://www.npmjs.com/package/domexception"
     },
@@ -318,6 +333,7 @@
     },
     "es6-promise": {
       "use": "Promise",
+      "builtIn": true,
       "why": "It is part of JavaScript, and every browser has it.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise"
     },
@@ -343,6 +359,7 @@
     },
     "esm": {
       "use": "import and export, with \"type\": \"module\"",
+      "builtIn": true,
       "why": "Node.js runs ES modules itself. The repository of this loader is archived, and its last release dates from 2019.",
       "source": "https://nodejs.org/api/esm.html"
     },
@@ -363,6 +380,7 @@
     },
     "fibers": {
       "use": "async and await",
+      "builtIn": true,
       "why": "It does not work with Node.js 16 and later, and its author advises to avoid it.",
       "source": "https://github.com/laverdet/node-fibers"
     },
@@ -378,6 +396,7 @@
     },
     "focus-visible": {
       "use": ":focus-visible",
+      "builtIn": true,
       "needs": {
         "browsers": {
           "chrome": "86",
@@ -390,6 +409,7 @@
     },
     "formdata-polyfill": {
       "use": "FormData",
+      "builtIn": true,
       "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/FormData"
     },
@@ -415,11 +435,13 @@
     },
     "intersection-observer": {
       "use": "IntersectionObserver",
+      "builtIn": true,
       "why": "It is built into every browser, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API"
     },
     "isomorphic-fetch": {
       "use": "fetch",
+      "builtIn": true,
       "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
@@ -440,6 +462,7 @@
     },
     "left-pad": {
       "use": "String.prototype.padStart()",
+      "builtIn": true,
       "why": "JavaScript does it with one built-in method.",
       "source": "https://www.npmjs.com/package/left-pad"
     },
@@ -450,11 +473,13 @@
     },
     "mkdirp": {
       "use": "mkdir from node:fs/promises, with { recursive: true }",
+      "builtIn": true,
       "why": "Node.js creates the parent folders itself since version 10.",
       "source": "https://nodejs.org/api/fs.html#fspromisesmkdirpath-options"
     },
     "moment": {
       "use": "Temporal",
+      "builtIn": true,
       "needs": {
         "node": "26",
         "browsers": {
@@ -469,16 +494,19 @@
     },
     "node-abort-controller": {
       "use": "AbortController",
+      "builtIn": true,
       "why": "It is built into every browser and into Node.js, so the polyfill has nothing left to do.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
     },
     "node-domexception": {
       "use": "DOMException",
+      "builtIn": true,
       "why": "It is built into every browser and into Node.js, and both packages point to it.",
       "source": "https://www.npmjs.com/package/node-domexception"
     },
     "node-fetch": {
       "use": "fetch",
+      "builtIn": true,
       "why": "Node.js has shipped fetch since version 18, with the same API as the browser: the body of a response is a web stream, and no longer a stream of Node.js.",
       "source": "https://nodejs.org/api/globals.html#fetch"
     },
@@ -499,6 +527,7 @@
     },
     "object-assign": {
       "use": "Object.assign()",
+      "builtIn": true,
       "why": "JavaScript has it built in, and every browser supports it.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/assign"
     },
@@ -549,11 +578,13 @@
     },
     "q": {
       "use": "Promise",
+      "builtIn": true,
       "why": "Promises are part of JavaScript, and the author of Q advises to move to them.",
       "source": "https://www.npmjs.com/package/q"
     },
     "querystring": {
       "use": "URLSearchParams",
+      "builtIn": true,
       "why": "The API is legacy. The standard one works the same in browsers and in Node.js.",
       "source": "https://www.npmjs.com/package/querystring"
     },
@@ -629,21 +660,25 @@
     },
     "request": {
       "use": "fetch",
+      "builtIn": true,
       "why": "It is in maintenance mode and takes no new feature. Its author wants people to move to newer modules.",
       "source": "https://github.com/request/request/issues/3142"
     },
     "request-promise": {
       "use": "fetch",
+      "builtIn": true,
       "why": "The request package under it is in maintenance mode and takes no new feature. Its author wants people to move to newer modules.",
       "source": "https://github.com/request/request/issues/3142"
     },
     "resize-observer-polyfill": {
       "use": "ResizeObserver",
+      "builtIn": true,
       "why": "It is built into every browser, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver"
     },
     "rimraf": {
       "use": "rm from node:fs/promises, with { recursive: true, force: true }, or node -e \"fs.rmSync('dist', { recursive: true, force: true })\" in a script",
+      "builtIn": true,
       "why": "Node.js deletes a folder and its content itself since version 14.",
       "source": "https://nodejs.org/api/fs.html#fspromisesrmpath-options"
     },
@@ -679,6 +714,7 @@
     },
     "smoothscroll-polyfill": {
       "use": "scroll-behavior: smooth",
+      "builtIn": true,
       "needs": {
         "browsers": {
           "chrome": "79",
@@ -716,6 +752,7 @@
     },
     "temporal-polyfill": {
       "use": "Temporal",
+      "builtIn": true,
       "needs": {
         "node": "26",
         "browsers": {
@@ -734,6 +771,7 @@
     },
     "ts-node": {
       "use": "node",
+      "builtIn": true,
       "needs": {
         "node": "22.18 || 24.3"
       },
@@ -773,11 +811,13 @@
     },
     "url-polyfill": {
       "use": "URL and URLSearchParams",
+      "builtIn": true,
       "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/URL"
     },
     "urlpattern-polyfill": {
       "use": "URLPattern",
+      "builtIn": true,
       "needs": {
         "node": "24",
         "browsers": {
@@ -806,6 +846,7 @@
     },
     "web-streams-polyfill": {
       "use": "ReadableStream and WritableStream",
+      "builtIn": true,
       "needs": {
         "browsers": {
           "chrome": "79",
@@ -818,11 +859,13 @@
     },
     "whatwg-fetch": {
       "use": "fetch",
+      "builtIn": true,
       "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
     "wicg-inert": {
       "use": "the inert attribute",
+      "builtIn": true,
       "needs": {
         "browsers": {
           "chrome": "102",

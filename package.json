@@ -1,7 +1,7 @@
 {
   "name": "plutot",
   "version": "0.0.0",
-  "description": "Decide which packages your project uses. npm, pnpm, Bun and aube refuse the others at install time, and tell the person or the agent what to use instead.",
+  "description": "Decide which packages your AI can install. npm, pnpm, Bun and aube refuse the others at install time, and name what to use instead, or what to remove.",
   "keywords": [
     "agents",
     "aube",
@@ -27,9 +27,9 @@
   "files": [
     "THIRD_PARTY_LICENSES",
     "dist",
-    "opinionated.json",
     "recommended.json",
-    "skills"
+    "skills",
+    "viclafouch"
   ],
   "type": "module",
   "sideEffects": false,
@@ -38,7 +38,7 @@
     "./recommended.json": "./recommended.json",
     "./package.json": "./package.json",
     "./npm": "./dist/npm.mjs",
-    "./opinionated.json": "./opinionated.json"
+    "./viclafouch/opinionated.json": "./viclafouch/opinionated.json"
   },
   "scripts": {
     "build": "tsdown",
