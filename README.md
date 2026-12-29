@@ -1,77 +1,79 @@
-# plutot
+<p align="center">
+  <a href="https://viclafouch.github.io/plutot/">
+    <img alt="Old packages go through a gate named plutôt, and come out as better ones" src="https://raw.githubusercontent.com/viclafouch/plutot/main/.github/assets/banner.png">
+  </a>
+</p>
 
-_Plutôt_ is French for “rather”: not `moment`, rather `Temporal`.
+<p align="center">
+  <a href="https://www.npmjs.com/package/plutot"><img alt="npm" src="https://img.shields.io/npm/v/plutot?color=c4122f&label=npm"></a>
+  <a href="https://github.com/viclafouch/plutot/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/viclafouch/plutot/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/npm/l/plutot?color=1f2650"></a>
+</p>
 
-**Your AI agent installs `moment`. It reads why not, and what to use instead, 0.2 seconds later.**
+When an AI writes code for you, it adds ready-made pieces called packages. It learned from years of old code, so it often picks old ones. **plutot refuses them during the install, and names a better one:**
 
+```diff
+$ npm install request
+
+- ✗ request is not used in this project.
++   Use instead: fetch
+    Why: It is in maintenance mode and takes no new feature. Its author wants people to move to newer modules.
+    Source: https://github.com/request/request/issues/3142
 ```
-$ pnpm add moment
 
-✗ moment is not used in this project.
-  Use instead: date-fns, as Temporal needs Node.js 26, Chrome 144, Firefox 139 and Safari 27.3
-  Why: Moment is in maintenance mode and takes no new feature. Its own team advises new projects to pick something else.
-  Source: https://momentjs.com/news/
+It works with **npm**, **pnpm**, **Bun** and **aube**. _Plutôt_ is French for “rather”: not this one, rather that one.
+
+## 🤖 For your agent
+
+Paste this to Claude Code, Codex, Cursor, Copilot or Gemini CLI. It looks, explains, and waits for your yes:
+
+```text
+Audit the packages of this repository with plutot. Read https://viclafouch.github.io/plutot/llms.txt, then run its check: it changes nothing. Tell me in plain words what it found, what replaces each package here, and how much work each change is. Ask me before you set it up or replace anything.
 ```
 
-You decide which packages your project uses. The install itself refuses the others, before anyone writes code on top of them.
-
-## Try it on any project
-
-It installs nothing in the project, and changes nothing:
+Or teach it for good, with the [skill](skills/plutot/SKILL.md):
 
 ```bash
-npx plutot check       # or: pnpm dlx plutot check, bunx plutot check, aubx plutot check
+npx skills add viclafouch/plutot
 ```
 
-`npx` stops in a project whose `devEngines` asks for another package manager: use the command of that one.
+📖 [Docs](https://viclafouch.github.io/plutot/docs/) · [Every package](https://viclafouch.github.io/plutot/packages/) · [llms.txt](https://viclafouch.github.io/plutot/llms.txt)
 
-It works with every package manager, Yarn included. The list follows your project: with Node.js 22, it never advises something that needs Node.js 26. It reads `engines`, `devEngines`, `.nvmrc` and your [browserslist](https://browsersl.ist).
+## 👀 Or try it yourself
 
-What would you gain with newer versions?
-
-```
-$ npx plutot check --node 26 --browsers "last 1 version"
-
-✗ temporal-polyfill
-  Use instead: Temporal
-```
-
-- `--node 26`: as if you were on this Node.js.
-- `--browsers`: any query of browserslist, such as `"chrome 120, firefox 121, safari 17.2"`, `"last 2 years"` or `"baseline 2024"`. The usage in a country and `supports` need browserslist in your project.
-- `--list opinionated`: another list. It can be repeated.
-
-## Requirements
-
-- npm 12, pnpm 10.20 (12.16 for pnpm 12), Bun 1.3.14 or aube 2, or later, for the whole team and the CI. The standalone pnpm 10 brings a Node.js that is too old.
-- Node.js 22.18 or later, to run this package. The project that you check can target an older one.
-- macOS or Linux. On Windows an install goes on, but some refusals are missing, those of `bun add` among them: run `plutot check` there
-
-With another package manager, or an older one, only `check` works.
-
-## Setup
-
-At the root of a project that has its lockfile:
+It lists what to replace in your project, and changes nothing:
 
 ```bash
-npx plutot init        # or: pnpm dlx plutot init, bunx plutot init, aubx plutot init
+npx plutot check
 ```
 
-It checks that everything fits before it changes a file. Then commit what it wrote.
+One package that you are about to add?
 
-A tool that looks for unused files, such as knip or fallow, needs `plutot.config.ts` in its `entry`.
+```bash
+npx plutot check moment
+```
 
-A Dockerfile that copies `package.json` and the lockfile alone needs one more file in the same `COPY`: `.npm-extension.mjs` for npm, `pnpm-workspace.yaml` for pnpm.
+What would newer versions bring you?
 
-To take plutot out, remove the package, `plutot.config.ts`, and what `init` wrote:
+```bash
+npx plutot check --node 26 --browsers "last 1 version"
+```
 
-| | |
-| ---- | --- |
-| npm | `.npm-extension.mjs` |
-| pnpm | `plutot` in `configDependencies` and `pnpmfile`, in `pnpm-workspace.yaml` |
-| Bun | `[install.security]` in `bunfig.toml` |
-| aube | `plutot.scanner.mjs`, and `securityScanner` in the workspace file |
+> [!TIP]
+> Your project asks for one package manager in `devEngines`? `npx` stops there: use `pnpm dlx plutot`, `bunx plutot` or `aubx plutot`.
 
-## Config
+## 🚀 Set it up
+
+At the root of the project, beside the lockfile:
+
+```bash
+npx plutot init
+git add --all && git commit -m "chore: add plutot"
+```
+
+From now on, each install follows `plutot.config.ts` (`.mts` in a project with no `"type": "module"`). The packages that you already have stay.
+
+## ✍️ Write your rules
 
 ```ts
 // plutot.config.ts
@@ -80,52 +82,151 @@ import { defineConfig } from 'plutot'
 export default defineConfig({
   extends: ['recommended'],
   rules: {
+    // Refuse a package, and say why
     axios: { use: 'fetch', why: 'Our API client is built on fetch.' },
+
+    // Refuse a whole scope
+    '@radix-ui/*': { use: '@base-ui/react' },
+
+    // Keep a package in some workspaces
     moment: { allowIn: ['apps/legacy'] },
+
+    // Lift a rule
     rimraf: 'off',
+
+    // Wait until the project can run the replacement
     glob: { use: 'node:fs', needs: { node: '22.17' }, otherwise: 'tinyglobby' }
   }
 })
 ```
 
-- [`recommended`](recommended.json): packages that are deprecated, abandoned, renamed, or that the platform replaces.
-- [`opinionated`](opinionated.json): the choices of the author, on top. TanStack first, then tools written in Rust.
-- `recommended@latest` and `opinionated@latest` read the list again on GitHub each time a new package comes in.
+| List | What is in it |
+| --- | --- |
+| [`recommended`](recommended.json) | Facts: deprecated, abandoned, renamed, or built into the platform |
+| [`opinionated`](opinionated.json) | The taste of the author: TanStack first, then tools written in Rust |
 
-Every rule says why, and links its source. A rule with `needs` waits until your Node.js and your browsers have the replacement. Until then, it advises `otherwise`, or says nothing.
+Every rule has a reason and a source. A rule waits until your Node.js and your browsers have the replacement: plutot reads `engines`, `.nvmrc` and your browserslist.
 
-`allowIn` takes the folders of workspaces, such as `apps/legacy` or `apps/*`. A rule names one package, or a whole scope such as `@acme/*`.
+> [!NOTE]
+> `recommended@latest` and `opinionated@latest` download the list from GitHub each time a new package comes in.
 
-## Security
+## ✅ In CI
 
-This package runs inside your installs, so here is all that it can do.
+Fail a pull request that adds a refused package, and leave the old ones alone:
 
-- **Nothing changes by itself.** Your lockfile pins one version and its hash. A new one comes in when you update it, in a diff that you review.
-- **It only says no.** It has no install script and no dependency. The hooks that it gives to pnpm read the lockfile and leave it as it is, and a test keeps it so.
-- **It starts two programs**: `git`, to read your last commit, and `ps`, to read the command that you typed.
-- **It is offline**, unless you extend a list with `@latest`. That one downloads a JSON file from this repository. It is data, never code: it can refuse a package or word an advice, and nothing else. An agent reads that advice, so stay on `recommended` and `opinionated` if you want to review each change.
-- **It deletes one thing**: the refused package that the same install has just put in `node_modules`.
-- **You can check where it comes from.** Since 1.0.0, GitHub Actions builds and publishes each version, with a [provenance](https://docs.npmjs.com/generating-provenance-statements) that `npm audit signatures` verifies.
+```bash
+npx plutot check --base origin/main
+```
 
-`plutot.config.ts` is code of your project, like the config of a linter: `plutot check` runs it. Read it first in a repository that you do not trust.
-
-## Benchmark
-
-|      | A refusal | An install, without the rules | With the rules |
-| ---- | --------: | ----------------------------: | -------------: |
-| Bun  |     83 ms |                         17 ms |          61 ms |
-| aube |    146 ms |                         15 ms |          15 ms |
-| pnpm |    155 ms |                         19 ms |          71 ms |
-| npm  |    244 ms |                        212 ms |         240 ms |
-
-Median of 11 runs in a repository of 52 workspaces, on an Apple M3 Pro. The install has nothing new to add. Run it with `pnpm benchmark`.
-
-Most of the difference is the package manager that starts JavaScript, the only language that it takes here. On a small project, an empty hook brings pnpm to 67 ms, and plutot to 69 ms.
-
-## CI
-
-An install checks what is new since the last commit. This command checks everything:
+Or fail as long as one is left:
 
 ```bash
 npx plutot check
 ```
+
+In GitHub Actions, the refusals also show on their lines of the `package.json`.
+
+<details>
+<summary>A complete job</summary>
+
+```yaml
+name: plutot
+on: pull_request
+
+jobs:
+  plutot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: npx --yes plutot check --base "origin/${{ github.base_ref }}"
+```
+
+[The one for GitLab](https://viclafouch.github.io/plutot/docs/ci/) is in the docs.
+
+</details>
+
+## 🧰 Options of `check`
+
+| Option | |
+| --- | --- |
+| `--base origin/main` | Only what is new since the branch left this one |
+| `--node 26` | As if the project ran on this Node.js |
+| `--browsers "last 2 years"` | As if it supported these browsers, such as `"chrome 120"` or `"baseline 2024"` |
+| `--list opinionated` | This list, instead of those of the config. It can be repeated |
+
+## 🦀 Why not in Rust?
+
+Because a pnpm install would gain **2 ms**. The package managers take a hook in JavaScript alone, and starting it is what costs:
+
+| `pnpm install`, small project | |
+| --- | ---: |
+| With an empty hook | 67 ms |
+| With plutot | 69 ms |
+
+npm and Bun would gain about 20 ms at most, and half of it is Git. In exchange, you can read all of its code, and there is no binary to trust.
+
+<details>
+<summary>The whole benchmark</summary>
+
+| | A refusal | An install, without the rules | With the rules |
+| --- | ---: | ---: | ---: |
+| Bun | 83 ms | 17 ms | 61 ms |
+| aube | 146 ms | 15 ms | 15 ms |
+| pnpm | 155 ms | 19 ms | 71 ms |
+| npm | 244 ms | 212 ms | 240 ms |
+
+Median of 11 runs in a repository of 52 workspaces, on an Apple M3 Pro, with nothing new to install. Run it with `pnpm benchmark`.
+
+</details>
+
+## 📋 Good to know
+
+<details>
+<summary>Which versions does it need?</summary>
+
+- npm 12, pnpm 10.20 (12.16 for pnpm 12), Bun 1.3.14 or aube 2, or later, for the whole team and the CI. The standalone pnpm 10 brings a Node.js that is too old.
+- Node.js 22.18 or later, to run plutot. Your project can target an older one.
+- macOS or Linux. On Windows an install goes on, but some refusals are missing, those of `bun add` among them.
+
+`plutot check` works everywhere else, Yarn included.
+
+</details>
+
+<details>
+<summary>A refused package came in on a fresh clone</summary>
+
+npm and aube call plutot once it is in `node_modules`. After `git clone`, run a plain install before you add a package. pnpm and Bun check from the first command.
+
+</details>
+
+<details>
+<summary>My Docker image stops building</summary>
+
+An image that copies `package.json` and the lockfile alone needs one more file in the same `COPY`: `.npm-extension.mjs` for npm, `pnpm-workspace.yaml` for pnpm. `init` names the Dockerfiles to change.
+
+</details>
+
+<details>
+<summary>knip or fallow says that the config is unused</summary>
+
+Add `plutot.config.ts` to their `entry`.
+
+</details>
+
+<details>
+<summary>How do I take it out?</summary>
+
+Remove the package, `plutot.config.ts`, and what `init` wrote:
+
+- npm: `.npm-extension.mjs`
+- pnpm: `plutot` in `configDependencies` and in `pnpmfile`, in `pnpm-workspace.yaml`
+- Bun: `[install.security]` in `bunfig.toml`
+- aube: `plutot.scanner.mjs`, and `securityScanner` in the workspace file
+
+</details>
+
+🔒 It runs inside your installs: [here is all that it can do](SECURITY.md).
+
+💬 A rule is missing or wrong? [Suggest it](https://github.com/viclafouch/plutot/issues/new?template=rule.yml), or read [how to contribute](CONTRIBUTING.md).

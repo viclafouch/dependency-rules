@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect } from 'vitest'
-import { parseManifest } from '../src/manifest.ts'
+import { parseTolerantly } from '../src/manifest.ts'
 import { createSandboxTest, createWebManifest, MANAGERS } from './project.ts'
 
 const NO_RULES = 'export default { rules: {} }'
@@ -10,7 +10,7 @@ const RULES = "export default { rules: { moment: { use: 'Temporal' } } }"
 const writeInFile = (text: string, file: string, specifier: string) => {
   if (file === 'package.json') {
     return JSON.stringify({
-      ...parseManifest(text, file),
+      ...parseTolerantly(text),
       catalog: { dates: specifier }
     })
   }

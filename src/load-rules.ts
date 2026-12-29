@@ -293,6 +293,14 @@ const listFoldersOfRepository = (folder: string): string[] => {
     : [folder, ...listFoldersOfRepository(parent)]
 }
 
+export const findRepositoryDir = (start: string) => {
+  return (
+    listFoldersOfRepository(start).find((folder) => {
+      return existsSync(join(folder, '.git'))
+    }) ?? start
+  )
+}
+
 export const findProjectDir = (start: string) => {
   return (
     listFoldersOfRepository(start).find((folder) => {

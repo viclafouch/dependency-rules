@@ -6,13 +6,21 @@ export const matchIsRecord = (
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-export const parseManifest = (json: string, source: string) => {
+const parseManifest = (json: string, source: string) => {
   try {
     const manifest: unknown = JSON.parse(json.replace(/^\uFEFF/u, ''))
 
     return matchIsRecord(manifest) ? manifest : {}
   } catch (error) {
     throw new Error(`plutot cannot read ${source}`, { cause: error })
+  }
+}
+
+export const parseTolerantly = (json: string | null | undefined) => {
+  try {
+    return parseManifest(json ?? '{}', 'a package.json')
+  } catch {
+    return {}
   }
 }
 

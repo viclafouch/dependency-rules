@@ -1,0 +1,43 @@
+name: Report a bug
+description: An install that fails, a refused package that came in, a message that is wrong
+labels: [bug]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What happens
+      options:
+        - plutot stops an install that should work
+        - A refused package comes in
+        - The advice does not fit my project
+        - '`plutot init` or `plutot check` fails'
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The command and its whole output
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: Your system, and the versions of plutot, of Node.js and of your package manager.
+      placeholder: |
+        macOS 27, plutot 1.0.0
+        Node.js 26.15, pnpm 12.31
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: plutot.config.ts
+      render: ts
+  - type: input
+    id: repository
+    attributes:
+      label: A repository that shows it
+      description: The fastest way to a fix.

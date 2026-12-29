@@ -1,0 +1,118 @@
+[
+  {
+    "seconds": 44,
+    "pairs": [
+      {
+        "before": "lodash",
+        "after": "es-toolkit"
+      },
+      {
+        "before": "request",
+        "after": "fetch"
+      },
+      {
+        "before": "jest",
+        "after": "vitest"
+      },
+      {
+        "before": "uuid",
+        "after": "randomUUID()"
+      },
+      {
+        "before": "webpack",
+        "after": "vite"
+      },
+      {
+        "before": "faker",
+        "after": "@faker-js/faker"
+      }
+    ]
+  },
+  {
+    "seconds": 56,
+    "pairs": [
+      {
+        "before": "eslint",
+        "after": "oxlint"
+      },
+      {
+        "before": "left-pad",
+        "after": "padStart()"
+      },
+      {
+        "before": "express",
+        "after": "hono"
+      },
+      {
+        "before": "node-sass",
+        "after": "sass"
+      },
+      {
+        "before": "nodemon",
+        "after": "node --watch"
+      },
+      {
+        "before": "husky",
+        "after": "lefthook"
+      }
+    ]
+  },
+  {
+    "seconds": 38,
+    "pairs": [
+      {
+        "before": "axios",
+        "after": "fetch"
+      },
+      {
+        "before": "prettier",
+        "after": "oxfmt"
+      },
+      {
+        "before": "react-scripts",
+        "after": "Vite"
+      },
+      {
+        "before": "chalk",
+        "after": "styleText"
+      },
+      {
+        "before": "passport",
+        "after": "better-auth"
+      },
+      {
+        "before": "winston",
+        "after": "pino"
+      }
+    ]
+  },
+  {
+    "seconds": 50,
+    "pairs": [
+      {
+        "before": "dotenv",
+        "after": "node --env-file"
+      },
+      {
+        "before": "tsup",
+        "after": "tsdown"
+      },
+      {
+        "before": "cypress",
+        "after": "playwright"
+      },
+      {
+        "before": "rimraf",
+        "after": "node:fs"
+      },
+      {
+        "before": "yup",
+        "after": "zod"
+      },
+      {
+        "before": "sqlite3",
+        "after": "better-sqlite3"
+      }
+    ]
+  }
+]
