@@ -20,11 +20,11 @@ describe(init, () => {
         'bun.lock': '{}',
         'bunfig.toml': '[install.security]\nscanner = "other"\n'
       },
-      'bunfig.toml already names a security scanner'
+      'bunfig.toml already has a security setting'
     ],
     [
       { 'aube-lock.yaml': '', 'aube-workspace.yaml': 'securityScanner: other' },
-      'aube-workspace.yaml already names a security scanner'
+      'aube-workspace.yaml already has a security setting'
     ],
     [
       { 'package-lock.json': '{}', '.npm-extension.cjs': '' },
@@ -75,6 +75,7 @@ describe(listDockerfilesWithout, () => {
       Dockerfile: 'FROM node\nCOPY package*.json ./\nRUN npm ci\n',
       'apps/api/Dockerfile': 'COPY --chown=node package.json pnpm-lock.yaml ./',
       'apps/web/Dockerfile': 'COPY package.json .npm-extension.mjs ./',
+      'lines.Dockerfile': 'COPY \\\n  package.json \\\n  ./',
       'all.Dockerfile': 'COPY . .',
       'deploy/Dockerfile/notes.txt': 'a folder',
       'node_modules/x/Dockerfile': 'COPY package.json ./'
@@ -82,6 +83,6 @@ describe(listDockerfilesWithout, () => {
 
     expect(
       listDockerfilesWithout(folder, '.npm-extension.mjs').toSorted()
-    ).toStrictEqual(['Dockerfile', 'apps/api/Dockerfile'])
+    ).toStrictEqual(['Dockerfile', 'apps/api/Dockerfile', 'lines.Dockerfile'])
   })
 })

@@ -11,6 +11,7 @@ import { type Committed, readCommitted } from './history.ts'
 import { findProjectDir } from './load-rules.ts'
 import { matchIsRecord, readManifest } from './manifest.ts'
 import { resolveOwnName } from './own-name.ts'
+import { leaveProof } from './proof.ts'
 import { refuseNew } from './refuse.ts'
 import { matchIsPackageName } from './specifier.ts'
 
@@ -162,6 +163,7 @@ export const rememberInstall = ({
   lockfileDir,
   wantedLockfile
 }: PreResolutionParams) => {
+  leaveProof()
   const importers = ['.', ...Object.keys(wantedLockfile?.importers ?? {})]
   const projectDir = findProjectDir(lockfileDir)
   const workspaces = importers.map((importer) => {

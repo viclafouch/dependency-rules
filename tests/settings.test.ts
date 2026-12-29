@@ -33,6 +33,7 @@ describe('the pnpmfile setting', () => {
     ['pnpmfile:\n  mine.cjs\n', ['mine.cjs']],
     ['"pnpmfile": "mine.cjs" # ours\n', ['mine.cjs']],
     ['pnpmfile: []\n', []],
+    ['pnpmfile:\n', []],
     ['pnpmfile: [a.cjs, b.cjs,]\n', ['a.cjs', 'b.cjs']],
     ['pnpmfile: [\n  a.cjs,\n  b.cjs\n]\n', ['a.cjs', 'b.cjs']],
     ['pnpmfile:\n  - a.cjs\n  - b.cjs\n', ['a.cjs', 'b.cjs']],
@@ -63,7 +64,12 @@ describe('the pnpmfile setting', () => {
   it.each([
     ['12.31.0', { '.pnpmfile.mjs': '', '.pnpmfile.cjs': '' }, '.pnpmfile.mjs'],
     ['10.34.10', { '.pnpmfile.mjs': '', '.pnpmfile.cjs': '' }, '.pnpmfile.cjs'],
-    ['10.34.10', { '.npmrc': 'pnpmfile=./hooks.cjs\n' }, './hooks.cjs']
+    ['10.34.10', { '.npmrc': 'pnpmfile=./hooks.cjs\n' }, './hooks.cjs'],
+    [
+      '10.34.10',
+      { '.npmrc': '  pnpmfile = "my hooks.cjs" ; ours\n' },
+      'my hooks.cjs'
+    ]
   ])('keeps the file that pnpm %s reads in %j', (version, files, used) => {
     expect(parse(writePnpmfile(files, version))).toStrictEqual({
       pnpmfile: [ENTRY, used]
@@ -72,6 +78,31 @@ describe('the pnpmfile setting', () => {
 })
 
 describe('the scanner setting', () => {
+  it('keeps the workspaces that aube read in package.json', () => {
+    const folder = createTestFolder({
+      'package.json': '{ "workspaces": ["apps/*"] }'
+    })
+    aubeSettings.write(folder, String)
+
+    expect(
+      parse(readFileSync(join(folder, 'aube-workspace.yaml'), 'utf8'))
+    ).toStrictEqual({
+      packages: ['apps/*'],
+      securityScanner: './plutot.scanner.mjs'
+    })
+  })
+
+  it.each([
+    '[install]\nsecurity.scanner = "x"\n',
+    '[ install.security ]\nscanner = "x"\n',
+    '[install."security"]\nscanner = "x"\n',
+    '[install]\nsecurity = { scanner = "x" }\n'
+  ])('sees the other scanner in %j', (text) => {
+    expect(
+      bunSettings.findConflict(createTestFolder({ 'bunfig.toml': text }))
+    ).toContain('one scanner alone')
+  })
+
   it.each([
     [aubeSettings, 'aube-workspace.yaml', '{ packages: [apps/*] }\n'],
     [bunSettings, 'bunfig.toml', '[install]\nexact = true']

@@ -9,6 +9,7 @@ import { describeRefusals } from './find-refusals.ts'
 import { readCommitted } from './history.ts'
 import { findProjectDir } from './load-rules.ts'
 import { readLockedDependencies } from './locked.ts'
+import { leaveProof } from './proof.ts'
 import { refuseNew } from './refuse.ts'
 
 type ScannedPackage = { name: string; requestedRange?: string }
@@ -46,6 +47,7 @@ const listAskedOfBun = (params: ReadAskedParams): Dependency[] => {
 export const scanner = {
   version: '1',
   scan: async ({ packages }: { packages: readonly ScannedPackage[] }) => {
+    leaveProof()
     const projectDir = findProjectDir(process.cwd())
     const { dependencies, workspaces } = await listDependencies(projectDir)
     const committed = readCommitted(projectDir, workspaces)

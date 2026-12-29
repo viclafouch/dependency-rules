@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { matchIsRecord, readManifest } from './manifest.ts'
 import { readYaml, setYamlField } from './yaml-setting.ts'
 
 export type ReadOutput = (args: readonly string[]) => string
@@ -15,15 +16,17 @@ const PNPM_FILE = 'pnpm-workspace.yaml'
 const BUN_FILE = 'bunfig.toml'
 const BUN_LINES = '[install.security]\nscanner = "plutot"\n'
 const SCANNER_OF_BUN =
-  /^\[install\.security\][^[]*?^\s*scanner\s*=\s*["'](?<name>[^"']+)["']/mu
-const TABLE_OF_BUN = /^\s*\[install\.security\]/mu
+  /^\[install\.security\][^[]*?^\s*scanner\s*=\s*["']plutot["']/mu
+const SECURITY_OF_BUN = /^[^#\n]*\bsecurity\b/mu
+
+const PNPMFILE_OF_NPMRC = /^\s*pnpmfile\s*=\s*([^;#\r\n]+)/mu
 
 export const readText = (path: string) => {
   return existsSync(path) ? readFileSync(path, 'utf8') : ''
 }
 
 const describeOtherScanner = (file: string) => {
-  return `${file} already names a security scanner, and there is room for one alone.`
+  return `${file} already has a security setting, and there is room for one scanner alone.`
 }
 
 const findAubeFile = (projectDir: string) => {
@@ -31,6 +34,23 @@ const findAubeFile = (projectDir: string) => {
     existsSync(join(projectDir, PNPM_FILE))
     ? PNPM_FILE
     : 'aube-workspace.yaml'
+}
+
+const listTexts = (value: unknown) => {
+  return [value].flat().filter((item) => {
+    return typeof item === 'string'
+  })
+}
+
+const keepWorkspaces = (text: string, projectDir: string) => {
+  const path = join(projectDir, 'package.json')
+  const { workspaces } = existsSync(path) ? readManifest(path) : {}
+  const packages = matchIsRecord(workspaces) ? workspaces.packages : workspaces
+  const patterns = listTexts(packages)
+
+  return text === '' && patterns.length > 0
+    ? setYamlField(text, 'packages', patterns)
+    : text
 }
 
 export const aubeSettings: Settings = {
@@ -49,7 +69,11 @@ export const aubeSettings: Settings = {
     if (readYaml(text).securityScanner !== `./${AUBE_SCANNER_FILE}`) {
       writeFileSync(
         path,
-        setYamlField(text, 'securityScanner', `./${AUBE_SCANNER_FILE}`)
+        setYamlField(
+          keepWorkspaces(text, projectDir),
+          'securityScanner',
+          `./${AUBE_SCANNER_FILE}`
+        )
       )
     }
   }
@@ -58,9 +82,8 @@ export const aubeSettings: Settings = {
 export const bunSettings: Settings = {
   findConflict: (projectDir) => {
     const text = readText(join(projectDir, BUN_FILE))
-    const name = SCANNER_OF_BUN.exec(text)?.groups?.name
 
-    return name === 'plutot' || !TABLE_OF_BUN.test(text)
+    return SCANNER_OF_BUN.test(text) || !SECURITY_OF_BUN.test(text)
       ? null
       : describeOtherScanner(BUN_FILE)
   },
@@ -69,28 +92,20 @@ export const bunSettings: Settings = {
     const text = readText(path)
     const gap = text === '' || text.endsWith('\n') ? '' : '\n'
 
-    if (!TABLE_OF_BUN.test(text)) {
+    if (!SCANNER_OF_BUN.test(text)) {
       writeFileSync(path, `${text}${gap}\n${BUN_LINES}`)
     }
   }
 }
 
-const listTexts = (value: unknown) => {
-  return [value].flat().filter((item) => {
-    return typeof item === 'string'
-  })
-}
-
 const listPnpmfilesInUse = (projectDir: string, readOutput: ReadOutput) => {
   const isPnpm10 = readOutput(['--version']).startsWith('10.')
   const [, fromNpmrc] = isPnpm10
-    ? (/^pnpmfile\s*=\s*(\S+)\s*$/mu.exec(
-        readText(join(projectDir, '.npmrc'))
-      ) ?? [])
+    ? (PNPMFILE_OF_NPMRC.exec(readText(join(projectDir, '.npmrc'))) ?? [])
     : []
 
   if (fromNpmrc !== undefined) {
-    return [fromNpmrc]
+    return [fromNpmrc.trim().replaceAll(/^["']|["']$/gu, '')]
   }
 
   const names = isPnpm10
@@ -119,7 +134,7 @@ export const pnpmSettings: Settings = {
     }
 
     const files =
-      pnpmfile === undefined
+      pnpmfile === undefined || pnpmfile === null
         ? listPnpmfilesInUse(projectDir, readOutput)
         : known
     writeFileSync(path, setYamlField(text, 'pnpmfile', [PNPM_ENTRY, ...files]))

@@ -20,8 +20,15 @@ export default defineConfig({
       }
     },
     {
-      // `npm_command` and `PWD` tell what was typed and where, Git takes `GIT_NO_LAZY_FETCH`, and the tests hand a throwaway home to each package manager.
-      files: ['src/history.ts', 'src/npm.ts', 'src/scanner.ts', 'tests/run.ts'],
+      // `npm_command` and `PWD` tell what was typed and where, Git takes `GIT_NO_LAZY_FETCH`, `init` asks for a proof that the rules run, and the tests hand a throwaway home to each package manager.
+      files: [
+        'src/history.ts',
+        'src/init.ts',
+        'src/npm.ts',
+        'src/proof.ts',
+        'src/scanner.ts',
+        'tests/run.ts'
+      ],
       rules: { 'node/no-process-env': 'off' }
     }
   ]

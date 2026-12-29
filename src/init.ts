@@ -1,11 +1,13 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative } from 'node:path'
 import { listDockerfilesWithout } from './dockerfiles.ts'
 import { findConfigFile } from './load-rules.ts'
 import { readManifest } from './manifest.ts'
 import { describeOldNode } from './oldest-node.ts'
 import { printList } from './print-list.ts'
+import { PROOF_VARIABLE } from './proof.ts'
 import {
   AUBE_SCANNER_FILE,
   aubeSettings,
@@ -25,7 +27,7 @@ type Manager = {
   commands: readonly [Command, ...Command[]]
   extraFile?: ExtraFile
   settings?: Settings
-  lastCommand?: Command
+  lastCommand: Command
   fileForFrozenInstalls?: string
 }
 
@@ -77,12 +79,14 @@ const MANAGERS: readonly Manager[] = [
       content: AUBE_SCANNER,
       mark: "import('plutot')"
     },
-    settings: aubeSettings
+    settings: aubeSettings,
+    lastCommand: ['aube', 'install', '--no-frozen-lockfile']
   },
   {
     lockfile: 'bun.lock',
     commands: [['bun', 'add', '-d', 'plutot']],
-    settings: bunSettings
+    settings: bunSettings,
+    lastCommand: ['bun', 'install']
   },
   {
     lockfile: 'pnpm-lock.yaml',
@@ -97,7 +101,12 @@ const MANAGERS: readonly Manager[] = [
       ['pnpm', 'add', '--config', 'plutot']
     ],
     settings: pnpmSettings,
-    lastCommand: ['pnpm', 'install', '--no-frozen-lockfile'],
+    lastCommand: [
+      'pnpm',
+      'install',
+      '--no-frozen-lockfile',
+      '--config.optimistic-repeat-install=false'
+    ],
     fileForFrozenInstalls: 'pnpm-workspace.yaml'
   },
   {
@@ -190,10 +199,31 @@ const toProgram = ([program, ...args]: Command) => {
     : ([program, args] as const)
 }
 
-const runAll = (commands: readonly Command[], projectDir: string) => {
+const runAll = (
+  commands: readonly Command[],
+  projectDir: string,
+  proof: Readonly<Record<string, string>> = {}
+) => {
   for (const command of commands) {
     const [program, args] = toProgram(command)
-    execFileSync(program, args, { cwd: projectDir, stdio: 'inherit' })
+    execFileSync(program, args, {
+      cwd: projectDir,
+      stdio: 'inherit',
+      env: { ...process.env, ...proof }
+    })
+  }
+}
+
+const matchCallsPlutot = (command: Command, projectDir: string) => {
+  const folder = mkdtempSync(join(tmpdir(), 'plutot-'))
+  const file = join(folder, 'proof')
+
+  try {
+    runAll([command], projectDir, { [PROOF_VARIABLE]: file })
+
+    return existsSync(file)
+  } finally {
+    rmSync(folder, { recursive: true })
   }
 }
 
@@ -320,8 +350,10 @@ export const init = (projectDir: string) => {
 
   settings?.write(projectDir, readOutput)
 
-  if (lastCommand !== undefined) {
-    runAll([lastCommand], projectDir)
+  if (!matchCallsPlutot(lastCommand, projectDir)) {
+    throw new Error(
+      `${command} installed the project and never called plutot, so nothing is refused yet. A setting of the project turns it off, such as another scanner, another pnpmfile or an ignored extension. ${ONLY_CHECK_WORKS}`
+    )
   }
 
   console.info(
