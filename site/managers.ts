@@ -5,27 +5,32 @@ const MANAGERS = [
   {
     id: 'pnpm',
     name: 'pnpm',
-    runner: 'pnpm dlx'
+    runner: 'pnpm dlx',
+    add: 'pnpm add'
   },
   {
     id: 'npm',
     name: 'npm',
-    runner: 'npx'
+    runner: 'npx',
+    add: 'npm install'
   },
   {
     id: 'bun',
     name: 'Bun',
-    runner: 'bunx'
+    runner: 'bunx',
+    add: 'bun add'
   },
   {
     id: 'aube',
     name: 'aube',
-    runner: 'aubx'
+    runner: 'aubx',
+    add: 'aube add'
   },
   {
     id: 'yarn',
     name: 'Yarn',
-    runner: 'yarn dlx'
+    runner: 'yarn dlx',
+    add: 'yarn dlx plutot check'
   }
 ] as const
 
@@ -49,6 +54,14 @@ const printPicker = (content: string) => {
 
 const matchIsSetup = (command: string) => {
   return command.startsWith('plutot init')
+}
+
+export const printTyped = (kind: 'add' | 'runner', rest: string) => {
+  const variants = MANAGERS.map((manager) => {
+    return `<span class="variant" data-for="${manager.id}">(${escapeHtml(`${manager[kind]} ${rest}`)})</span>`
+  })
+
+  return `<span class="variants">${variants.join('')}</span>`
 }
 
 export const printCommand = (command: string) => {

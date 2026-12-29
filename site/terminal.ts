@@ -1,4 +1,5 @@
 import { escapeHtml } from './html.ts'
+import { printTyped } from './managers.ts'
 
 export const colorLine = (line: string, kind: string) => {
   const colored = line.replace(
@@ -24,24 +25,22 @@ type Case = {
   steps: readonly string[]
 }
 
+const DELAYS_MS = { asked: 0, call: 550, say: 450, first: 500, result: 70 }
+const WORD_MS = 32
+const LINE = /^<p class="(?<kind>\w+)(?: (?<place>first))?">(?<html>.*)<\/p>$/su
+
 export const say = (text: string) => {
-  return `<p class="say">${escapeHtml(text)}</p>`
+  return [`<p class="say">${escapeHtml(text)}</p>`]
 }
 
-const printCall = (tool: string, input: string) => {
-  return `<p class="call"><b>${tool}</b>(${input})</p>`
-}
-
-export const runCommand = (command: string) => {
-  return printCall('Bash', escapeHtml(command))
+export const run = (kind: 'add' | 'runner', rest: string) => {
+  return [`<p class="call"><b>Bash</b>${printTyped(kind, rest)}</p>`]
 }
 
 export const printResult = (lines: readonly string[]) => {
-  return lines
-    .map((line, index) => {
-      return `<p class="result${index === 0 ? ' first' : ''}">${line}</p>`
-    })
-    .join('')
+  return lines.map((line, index) => {
+    return `<p class="result${index === 0 ? ' first' : ''}">${line}</p>`
+  })
 }
 
 export const write = (file: string, lines: readonly string[]) => {
@@ -49,11 +48,46 @@ export const write = (file: string, lines: readonly string[]) => {
     return `<span class="added">+ ${escapeHtml(line)}</span>`
   })
 
-  return `${printCall('Write', file)}${printResult(added)}`
+  return [`<p class="call"><b>Write</b>(${file})</p>`, ...printResult(added)]
+}
+
+const readDelay = (kind = '', place = '') => {
+  return (
+    Object.entries(DELAYS_MS).find(([name]) => {
+      return name === (place || kind)
+    })?.[1] ?? 0
+  )
+}
+
+const streamSteps = (steps: readonly string[]) => {
+  let clock = 0
+
+  return steps.map((step) => {
+    const { kind, place, html = '' } = LINE.exec(step)?.groups ?? {}
+    clock += readDelay(kind, place)
+    const start = clock
+
+    if (kind !== 'say') {
+      return step.replace('<p ', `<p style="--at:${start}" `)
+    }
+
+    const words = html.split(' ').map((word) => {
+      clock += WORD_MS
+
+      return `<span style="--at:${clock}">${word}</span>`
+    })
+
+    return `<p class="say" style="--at:${start}">${words.join(' ')}</p>`
+  })
 }
 
 const printCase = ({ id, prompt, steps }: Case, index: number) => {
-  return `<div class="case" data-case="${id}"${index === 0 ? ' data-shown' : ''}><p class="asked">${escapeHtml(prompt)}</p>${steps.join('')}</div>`
+  const lines = [
+    `<p class="asked prompt">${escapeHtml(prompt)}</p>`,
+    ...streamSteps(steps)
+  ]
+
+  return `<div class="case" data-case="${id}"${index === 0 ? ' data-shown' : ''}>${lines.join('')}</div>`
 }
 
 export const printSession = (cases: readonly Case[]) => {

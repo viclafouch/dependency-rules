@@ -30,6 +30,19 @@
       "why": "It uses the video encoder of the browser: 804 frames per second against 12 for ffmpeg.wasm, in its own benchmark.",
       "source": "https://mediabunny.dev"
     },
+    "@floating-ui/react": {
+      "use": "the popover attribute and CSS anchor positioning",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "157",
+          "firefox": "162",
+          "safari": "27"
+        }
+      },
+      "why": "The browser opens the box above the page, closes it, and keeps it beside its button.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Anchor_positioning"
+    },
     "@fortawesome/*": {
       "use": "lucide-react",
       "why": "This rule is about one family of icons for the whole app, more than about a better one. Lucide ships only the icons that you import. Simple Icons has the logos of brands.",
@@ -90,6 +103,20 @@
       "why": "One typed definition draws SVG or Canvas, and grows from a standard chart to one of your own, without a change of library.",
       "source": "https://tanstack.com/charts/latest/docs/comparison"
     },
+    "@popperjs/core": {
+      "use": "the popover attribute and CSS anchor positioning",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "157",
+          "firefox": "162",
+          "safari": "27"
+        }
+      },
+      "otherwise": "@floating-ui/dom",
+      "why": "The browser opens the box above the page, closes it, and keeps it beside its button.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Anchor_positioning"
+    },
     "@prisma/client": {
       "use": "drizzle-orm",
       "why": "Your schema is plain TypeScript, so there is no client to generate after each change. On npm it weighs 11 MB with no dependency, against 74 MB for @prisma/client.",
@@ -120,15 +147,46 @@
       "why": "They are good too. zod/mini weighs 1.9 kB gzipped for the core, so the size is no longer a reason to leave the schema library that the others support first.",
       "source": "https://zod.dev/v4"
     },
+    "@splidejs/splide": {
+      "use": "CSS scroll snap",
+      "builtIn": true,
+      "why": "The browser handles the swipe and the snap. The arrows still take a few lines of JavaScript, as ::scroll-button is in Chrome alone.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap"
+    },
     "@tabler/icons-react": {
       "use": "lucide-react",
       "why": "This rule is about one family of icons for the whole app, more than about a better one. Lucide ships only the icons that you import. Simple Icons has the logos of brands.",
       "source": "https://lucide.dev/guide/packages/lucide-react"
     },
+    "@testing-library/dom": {
+      "use": "the browser mode of Vitest",
+      "why": "The tests run in a real browser, so the layout, the focus and the events are true. Vitest recommends it for components.",
+      "source": "https://vitest.dev/guide/browser/component-testing"
+    },
+    "@testing-library/jest-dom": {
+      "use": "the browser mode of Vitest",
+      "why": "The tests run in a real browser, so the layout, the focus and the events are true. Vitest recommends it for components.",
+      "source": "https://vitest.dev/guide/browser/component-testing"
+    },
+    "@testing-library/react": {
+      "use": "the browser mode of Vitest, with vitest-browser-react",
+      "why": "The tests run in a real browser, so the layout, the focus and the events are true. Vitest recommends it for components.",
+      "source": "https://vitest.dev/guide/browser/component-testing"
+    },
     "@testing-library/react-hooks": {
-      "use": "renderHook from @testing-library/react",
-      "why": "The main package has had renderHook since React 18, and the page of this one asks you to uninstall it.",
-      "source": "https://github.com/testing-library/react-hooks-testing-library"
+      "use": "the browser mode of Vitest, with vitest-browser-react",
+      "why": "The tests run in a real browser, so the layout, the focus and the events are true. Vitest recommends it for components.",
+      "source": "https://vitest.dev/guide/browser/component-testing"
+    },
+    "@testing-library/user-event": {
+      "use": "the browser mode of Vitest",
+      "why": "The tests run in a real browser, so the layout, the focus and the events are true. Vitest recommends it for components.",
+      "source": "https://vitest.dev/guide/browser/component-testing"
+    },
+    "@testing-library/vue": {
+      "use": "the browser mode of Vitest",
+      "why": "The tests run in a real browser, so the layout, the focus and the events are true. Vitest recommends it for components.",
+      "source": "https://vitest.dev/guide/browser/component-testing"
     },
     "@typescript-eslint/*": {
       "use": "oxlint",
@@ -268,6 +326,32 @@
       "why": "clsx takes the same arguments, and weighs 239 bytes.",
       "source": "https://github.com/lukeed/clsx"
     },
+    "clone": {
+      "use": "structuredClone()",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "98",
+          "firefox": "94",
+          "safari": "15.4"
+        }
+      },
+      "why": "Every browser and Node.js clone an object by themselves, dates and maps included.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
+    },
+    "clone-deep": {
+      "use": "structuredClone()",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "98",
+          "firefox": "94",
+          "safari": "15.4"
+        }
+      },
+      "why": "Every browser and Node.js clone an object by themselves, dates and maps included.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
+    },
     "cmdk": {
       "use": "the Autocomplete of @base-ui/react",
       "why": "cmdk is built on the dialog of Radix, so it brings a second set of components into the app.",
@@ -296,6 +380,20 @@
       "use": "turbo, or pnpm run \"/^(lint|test)$/\"",
       "why": "Turborepo runs the scripts in parallel and skips those that already passed. pnpm 12 runs every script that matches a pattern at once.",
       "source": "https://pnpm.io/cli/run"
+    },
+    "cuid": {
+      "use": "crypto.randomUUID()",
+      "builtIn": true,
+      "needs": {
+        "node": "19",
+        "browsers": {
+          "chrome": "92",
+          "firefox": "95",
+          "safari": "15.4"
+        }
+      },
+      "why": "One call gives a random v4 id from a secure source. In a browser, the page has to be on HTTPS.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID"
     },
     "cypress": {
       "use": "@playwright/test",
@@ -331,6 +429,19 @@
       "otherwise": "temporal-polyfill",
       "why": "It is the date API of JavaScript: time zones, durations and calendars, with no plugin. The polyfill weighs less than 20 kB, and goes away on its own day.",
       "source": "https://github.com/fullcalendar/temporal-polyfill"
+    },
+    "deepcopy": {
+      "use": "structuredClone()",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "98",
+          "firefox": "94",
+          "safari": "15.4"
+        }
+      },
+      "why": "Every browser and Node.js clone an object by themselves, dates and maps included.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
     },
     "del": {
       "use": "node:fs",
@@ -379,6 +490,12 @@
       "why": "Each feature is an extension that you add, and the interface stays yours. It runs on ProseMirror, and its core is open source.",
       "source": "https://tiptap.dev"
     },
+    "embla-carousel-react": {
+      "use": "CSS scroll snap",
+      "builtIn": true,
+      "why": "The browser handles the swipe and the snap. The arrows still take a few lines of JavaScript, as ::scroll-button is in Chrome alone.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap"
+    },
     "env-cmd": {
       "use": "node --env-file, or parseEnv from node:util",
       "builtIn": true,
@@ -388,7 +505,22 @@
       "why": "Node.js reads a .env file by itself, and the flag is stable since version 22.21. Vite, Next.js and Bun do it too.",
       "source": "https://nodejs.org/api/cli.html#--env-filefile"
     },
+    "enzyme": {
+      "use": "the browser mode of Vitest, with vitest-browser-react",
+      "why": "The tests run in a real browser, so the layout, the focus and the events are true. Vitest recommends it for components.",
+      "source": "https://vitest.dev/guide/browser/component-testing"
+    },
     "eslint": {
+      "use": "oxlint",
+      "why": "Written in Rust, it is 50 to 100 times faster than ESLint in the benchmarks of Oxc. It also runs ESLint plugins, in alpha.",
+      "source": "https://oxc.rs/docs/guide/usage/linter.html"
+    },
+    "eslint-config-airbnb": {
+      "use": "oxlint",
+      "why": "Written in Rust, it is 50 to 100 times faster than ESLint in the benchmarks of Oxc. It also runs ESLint plugins, in alpha.",
+      "source": "https://oxc.rs/docs/guide/usage/linter.html"
+    },
+    "eslint-config-airbnb-base": {
       "use": "oxlint",
       "why": "Written in Rust, it is 50 to 100 times faster than ESLint in the benchmarks of Oxc. It also runs ESLint plugins, in alpha.",
       "source": "https://oxc.rs/docs/guide/usage/linter.html"
@@ -431,6 +563,38 @@
       "use": "msw",
       "why": "It answers the request itself, so your code runs unchanged. The same handlers serve the tests and the browser, which nock cannot do.",
       "source": "https://mswjs.io/docs/comparison"
+    },
+    "flickity": {
+      "use": "CSS scroll snap",
+      "builtIn": true,
+      "why": "The browser handles the swipe and the snap. The arrows still take a few lines of JavaScript, as ::scroll-button is in Chrome alone.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap"
+    },
+    "focus-trap": {
+      "use": "<dialog>, opened with showModal()",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "98",
+          "safari": "15.4"
+        }
+      },
+      "why": "The browser keeps the focus inside, closes on Escape, and gives the focus back.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog"
+    },
+    "focus-trap-react": {
+      "use": "<dialog>, opened with showModal()",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "98",
+          "safari": "15.4"
+        }
+      },
+      "why": "The browser keeps the focus inside, closes on Escape, and gives the focus back.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog"
     },
     "formik": {
       "use": "@tanstack/react-form",
@@ -493,6 +657,11 @@
       "why": "Vite bundles and minifies the files with no task to write.",
       "source": "https://vite.dev/config/build-options"
     },
+    "happy-dom": {
+      "use": "the browser mode of Vitest",
+      "why": "The tests run in a real browser, so the layout, the focus and the events are true. Vitest recommends it for components.",
+      "source": "https://vitest.dev/guide/browser/component-testing"
+    },
     "highlight.js": {
       "use": "@tanstack/highlight, or @pierre/highlights for many languages",
       "why": "It is small and synchronous, so a page of docs needs no loading state. Choose @pierre/highlights when you need many languages.",
@@ -502,6 +671,20 @@
       "use": "@tanstack/react-hotkeys",
       "why": "The key names are typed, and a shortcut waits while someone composes Japanese, Chinese or Korean text.",
       "source": "https://tanstack.com/hotkeys/latest/docs/overview"
+    },
+    "humanize-duration": {
+      "use": "Intl.DurationFormat",
+      "builtIn": true,
+      "needs": {
+        "node": "23",
+        "browsers": {
+          "chrome": "129",
+          "firefox": "136",
+          "safari": "16.4"
+        }
+      },
+      "why": "JavaScript writes a duration in every language.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DurationFormat"
     },
     "husky": {
       "use": "lefthook",
@@ -523,10 +706,21 @@
       "why": "Runner, assertions, mocks and coverage come in one tool, which reads the config of your app.",
       "source": "https://vitest.dev/guide/features"
     },
+    "javascript-time-ago": {
+      "use": "Intl.RelativeTimeFormat",
+      "builtIn": true,
+      "why": "JavaScript says “3 days ago” in every language. You choose the unit, in a few lines.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/RelativeTimeFormat"
+    },
     "jest": {
       "use": "vitest",
       "why": "ES modules and TypeScript work with no setup, while Jest still calls its support of ES modules experimental. The API is almost the same.",
       "source": "https://jestjs.io/docs/ecmascript-modules"
+    },
+    "jest-environment-jsdom": {
+      "use": "the browser mode of Vitest",
+      "why": "The tests run in a real browser, so the layout, the focus and the events are true. Vitest recommends it for components.",
+      "source": "https://vitest.dev/guide/browser/component-testing"
     },
     "jest-fetch-mock": {
       "use": "msw",
@@ -552,6 +746,22 @@
       "use": "fallow",
       "why": "Dead code, copies, import loops and unused packages in one pass, from one binary written in Rust, instead of three or four tools.",
       "source": "https://fallow.tools/docs/migration/from-knip.md"
+    },
+    "jsdom": {
+      "use": "the browser mode of Vitest",
+      "why": "The tests run in a real browser, so the layout, the focus and the events are true. Vitest recommends it for components.",
+      "source": "https://vitest.dev/guide/browser/component-testing"
+    },
+    "jsonwebtoken": {
+      "use": "jose",
+      "why": "It runs on Web Crypto, so the same code works on Node.js, Bun, Deno and the edge. It has no dependency.",
+      "source": "https://github.com/panva/jose#readme"
+    },
+    "keen-slider": {
+      "use": "CSS scroll snap",
+      "builtIn": true,
+      "why": "The browser handles the swipe and the snap. The arrows still take a few lines of JavaScript, as ::scroll-button is in Chrome alone.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap"
     },
     "kleur": {
       "use": "styleText from node:util",
@@ -809,6 +1019,12 @@
       "why": "One toast() call works from any file, with promises, actions and a swipe to close.",
       "source": "https://sonner.emilkowal.ski"
     },
+    "nouislider": {
+      "use": "<input type=\"range\">",
+      "builtIn": true,
+      "why": "The browser brings the keyboard, the touch and the screen readers. Keep the package for a range with two thumbs.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/range"
+    },
     "npm-run-all": {
       "use": "turbo, or pnpm run \"/^(lint|test)$/\"",
       "why": "Turborepo runs the scripts in parallel and skips those that already passed. pnpm 12 runs every script that matches a pattern at once.",
@@ -833,6 +1049,11 @@
       "use": "vitest",
       "why": "Runner, assertions, mocks and coverage come in one tool, which reads the config of your app.",
       "source": "https://vitest.dev/guide/features"
+    },
+    "oxlint-tsgolint": {
+      "use": "tsrs",
+      "why": "Oxlint advises this backend, written in Rust, for the rules that need types.",
+      "source": "https://oxc.rs/docs/guide/usage/linter/type-aware"
     },
     "p-limit": {
       "use": "limitAsync or Semaphore from es-toolkit",
@@ -863,10 +1084,50 @@
       "why": "Node.js colors the terminal itself, and turns the colors off when the output goes to a file. Stable since version 22.13.",
       "source": "https://nodejs.org/api/util.html#utilstyletextformat-text-options"
     },
+    "popper.js": {
+      "use": "the popover attribute and CSS anchor positioning",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "157",
+          "firefox": "162",
+          "safari": "27"
+        }
+      },
+      "otherwise": "@floating-ui/dom",
+      "why": "The browser opens the box above the page, closes it, and keeps it beside its button.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Anchor_positioning"
+    },
     "postcss-import": {
       "use": "Lightning CSS in Vite",
       "why": "It joins the files of an @import into one, so the PostCSS plugin can go.",
       "source": "https://lightningcss.dev/bundling.html"
+    },
+    "postcss-nested": {
+      "use": "CSS nesting",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "120",
+          "firefox": "117",
+          "safari": "17.2"
+        }
+      },
+      "why": "The browser reads nested rules as they are.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Nesting"
+    },
+    "postcss-nesting": {
+      "use": "CSS nesting",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "120",
+          "firefox": "117",
+          "safari": "17.2"
+        }
+      },
+      "why": "The browser reads nested rules as they are.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Nesting"
     },
     "prettier": {
       "use": "oxfmt",
@@ -888,6 +1149,12 @@
       "why": "Puppeteer drives Chrome and Firefox. Playwright adds the engine of Safari, a test runner and tests in parallel.",
       "source": "https://playwright.dev"
     },
+    "query-string": {
+      "use": "URLSearchParams",
+      "builtIn": true,
+      "why": "It is built into every browser and into Node.js. Validate the values with your schema library.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams"
+    },
     "quill": {
       "use": "@tiptap/react",
       "why": "Each feature is an extension that you add, and the interface stays yours. It runs on ProseMirror, and its core is open source.",
@@ -902,6 +1169,12 @@
       "use": "JavaScript itself, then es-toolkit",
       "why": "groupBy, structuredClone, flat and toSorted are in the language now. For the rest, es-toolkit is about 2 times faster, and its debounce weighs 0.5 kB against 2.9 kB for lodash-es.",
       "source": "https://es-toolkit.dev/performance.html"
+    },
+    "rc-slider": {
+      "use": "<input type=\"range\">",
+      "builtIn": true,
+      "why": "The browser brings the keyboard, the touch and the screen readers. Keep the package for a range with two thumbs.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/range"
     },
     "react-apexcharts": {
       "use": "@tanstack/charts",
@@ -938,10 +1211,25 @@
       "why": "It handles the mouse, touch and the keyboard, for lists and for free positions. The last release of react-dnd dates from 2022.",
       "source": "https://dndkit.com"
     },
+    "react-feather": {
+      "use": "lucide-react",
+      "why": "This rule is about one family of icons for the whole app, more than about a better one. Lucide ships only the icons that you import. Simple Icons has the logos of brands.",
+      "source": "https://lucide.dev"
+    },
     "react-final-form": {
       "use": "@tanstack/react-form",
       "why": "Every field is typed from your default values, nested lists included. It also waits before it runs an async check, with no code of yours.",
       "source": "https://tanstack.com/form/latest/docs/comparison"
+    },
+    "react-helmet": {
+      "use": "<title> and <meta> in your components, with React 19",
+      "why": "React puts them in the head by itself since version 19.",
+      "source": "https://react.dev/reference/react-dom/components/title"
+    },
+    "react-helmet-async": {
+      "use": "<title> and <meta> in your components, with React 19",
+      "why": "React puts them in the head by itself since version 19.",
+      "source": "https://react.dev/reference/react-dom/components/title"
     },
     "react-hook-form": {
       "use": "@tanstack/react-form",
@@ -973,6 +1261,32 @@
       "why": "It compiles each message to a typed function, so a page ships its own messages alone, and a missing one is a type error.",
       "source": "https://paraglidejs.com"
     },
+    "react-lazy-load-image-component": {
+      "use": "loading=\"lazy\"",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "121",
+          "safari": "16.4"
+        }
+      },
+      "why": "The browser waits to load an image by itself.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img#loading"
+    },
+    "react-lazyload": {
+      "use": "loading=\"lazy\"",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "121",
+          "safari": "16.4"
+        }
+      },
+      "why": "The browser waits to load an image by itself.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img#loading"
+    },
     "react-markdown": {
       "use": "@tanstack/markdown, or @pierre/words for a long streamed answer",
       "why": "7 kB gzipped, against 12 kB for marked and 52 kB for markdown-it, as TanStack measured. It skips the rare corners of CommonMark.",
@@ -982,6 +1296,20 @@
       "use": "@base-ui/react",
       "why": "It comes from the creators of Radix, Floating UI and Material UI. One package holds the dialog, the drawer, the autocomplete and the toast, with no style to undo.",
       "source": "https://base-ui.com/react/overview/about"
+    },
+    "react-popper": {
+      "use": "the popover attribute and CSS anchor positioning",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "157",
+          "firefox": "162",
+          "safari": "27"
+        }
+      },
+      "otherwise": "@floating-ui/dom",
+      "why": "The browser opens the box above the page, closes it, and keeps it beside its button.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Anchor_positioning"
     },
     "react-quill": {
       "use": "@tiptap/react",
@@ -993,6 +1321,25 @@
       "why": "Most of a global store is server data, which belongs in TanStack Query. TanStack Store covers the little that is left, and the other TanStack libraries already run on it.",
       "source": "https://tanstack.com/store/latest/docs/overview"
     },
+    "react-responsive-carousel": {
+      "use": "CSS scroll snap",
+      "builtIn": true,
+      "why": "The browser handles the swipe and the snap. The arrows still take a few lines of JavaScript, as ::scroll-button is in Chrome alone.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap"
+    },
+    "react-reveal": {
+      "use": "CSS scroll-driven animations",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "115",
+          "firefox": "159",
+          "safari": "26"
+        }
+      },
+      "why": "CSS plays an animation as the page scrolls, with no script.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations"
+    },
     "react-router": {
       "use": "@tanstack/react-router",
       "why": "Search params are validated and typed, so a filter in the URL is as safe as a prop. React Router leaves that to you.",
@@ -1002,6 +1349,18 @@
       "use": "@tanstack/react-router",
       "why": "Search params are validated and typed, so a filter in the URL is as safe as a prop. React Router leaves that to you.",
       "source": "https://tanstack.com/router/latest/docs/framework/react/comparison"
+    },
+    "react-slick": {
+      "use": "CSS scroll snap",
+      "builtIn": true,
+      "why": "The browser handles the swipe and the snap. The arrows still take a few lines of JavaScript, as ::scroll-button is in Chrome alone.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap"
+    },
+    "react-slider": {
+      "use": "<input type=\"range\">",
+      "builtIn": true,
+      "why": "The browser brings the keyboard, the touch and the screen readers. Keep the package for a range with two thumbs.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/range"
     },
     "react-spring": {
       "use": "CSS first, then motion",
@@ -1014,14 +1373,33 @@
       "source": "https://tanstack.com/highlight/latest/docs/overview"
     },
     "react-test-renderer": {
-      "use": "@testing-library/react, or @testing-library/react-native 14",
-      "why": "React 19 deprecated it, because it does not test what a browser shows.",
-      "source": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide"
+      "use": "the browser mode of Vitest, with vitest-browser-react",
+      "why": "The tests run in a real browser, so the layout, the focus and the events are true. Vitest recommends it for components.",
+      "source": "https://vitest.dev/guide/browser/component-testing"
+    },
+    "react-timeago": {
+      "use": "Intl.RelativeTimeFormat",
+      "builtIn": true,
+      "why": "JavaScript says “3 days ago” in every language. You choose the unit, in a few lines.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/RelativeTimeFormat"
     },
     "react-toastify": {
       "use": "sonner",
       "why": "One toast() call works from any file, with promises, actions and a swipe to close.",
       "source": "https://sonner.emilkowal.ski"
+    },
+    "react-tooltip": {
+      "use": "the popover attribute and CSS anchor positioning",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "157",
+          "firefox": "162",
+          "safari": "27"
+        }
+      },
+      "why": "The browser opens the box above the page, closes it, and keeps it beside its button.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Anchor_positioning"
     },
     "react-transition-group": {
       "use": "CSS first, then motion",
@@ -1072,6 +1450,19 @@
       "why": "It opens a pull request with the next version, so you see the release before it leaves.",
       "source": "https://github.com/googleapis/release-please"
     },
+    "rfdc": {
+      "use": "structuredClone()",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "98",
+          "firefox": "94",
+          "safari": "15.4"
+        }
+      },
+      "why": "Every browser and Node.js clone an object by themselves, dates and maps included.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
+    },
     "rollup": {
       "use": "vite, or tsdown for a library",
       "why": "Both run on Rolldown, which takes the plugins of Rollup: 1.6 s against 40 s to bundle 19,000 modules, in its own benchmark.",
@@ -1105,6 +1496,19 @@
       "why": "It draws JSX straight to a PNG, tables and animations included, in Rust. Satori stops at an SVG, and needs a second tool.",
       "source": "https://takumi.kane.tw/docs/migration/satori"
     },
+    "scrollreveal": {
+      "use": "CSS scroll-driven animations",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "115",
+          "firefox": "159",
+          "safari": "26"
+        }
+      },
+      "why": "CSS plays an animation as the page scrolls, with no script.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations"
+    },
     "semantic-release": {
       "use": "release-please",
       "why": "It opens a pull request with the next version, so you see the release before it leaves.",
@@ -1120,6 +1524,20 @@
       "why": "It is small and synchronous, so a page of docs needs no loading state. Choose @pierre/highlights when you need many languages.",
       "source": "https://tanstack.com/highlight/latest/docs/overview"
     },
+    "shortid": {
+      "use": "crypto.randomUUID()",
+      "builtIn": true,
+      "needs": {
+        "node": "19",
+        "browsers": {
+          "chrome": "92",
+          "firefox": "95",
+          "safari": "15.4"
+        }
+      },
+      "why": "One call gives a random v4 id from a secure source. In a browser, the page has to be on HTTPS.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID"
+    },
     "simple-git-hooks": {
       "use": "lefthook",
       "why": "One Go binary runs the checks in parallel and picks the staged files, so one config replaces two tools.",
@@ -1134,6 +1552,12 @@
       "use": "@tiptap/react",
       "why": "Each feature is an extension that you add, and the interface stays yours. It runs on ProseMirror, and its core is open source.",
       "source": "https://tiptap.dev"
+    },
+    "slick-carousel": {
+      "use": "CSS scroll snap",
+      "builtIn": true,
+      "why": "The browser handles the swipe and the snap. The arrows still take a few lines of JavaScript, as ::scroll-button is in Chrome alone.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap"
     },
     "streamdown": {
       "use": "@pierre/words",
@@ -1167,6 +1591,12 @@
       "why": "The type comes from the schema, so you write it once. Form, router, database and AI libraries accept a Zod schema as it is.",
       "source": "https://zod.dev/ecosystem"
     },
+    "swiper": {
+      "use": "CSS scroll snap",
+      "builtIn": true,
+      "why": "The browser handles the swipe and the snap. The arrows still take a few lines of JavaScript, as ::scroll-button is in Chrome alone.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap"
+    },
     "swr": {
       "use": "@tanstack/react-query",
       "why": "It has a stale time per query, and cancels a request that nobody waits for. SWR has neither.",
@@ -1198,6 +1628,12 @@
       "use": "@tanstack/pacer, or @tanstack/react-pacer in React",
       "why": "Debounce, throttle, rate limit, queue and batch share one typed API and one set of React hooks. It is still in beta.",
       "source": "https://tanstack.com/pacer/latest/docs/overview"
+    },
+    "timeago.js": {
+      "use": "Intl.RelativeTimeFormat",
+      "builtIn": true,
+      "why": "JavaScript says “3 days ago” in every language. You choose the unit, in a few lines.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/RelativeTimeFormat"
     },
     "tinykeys": {
       "use": "@tanstack/react-hotkeys",
@@ -1321,6 +1757,11 @@
       "use": "@tanstack/charts",
       "why": "One typed definition draws SVG or Canvas, and grows from a standard chart to one of your own, without a change of library.",
       "source": "https://tanstack.com/charts/latest/docs/comparison"
+    },
+    "vite-tsconfig-paths": {
+      "use": "resolve.tsconfigPaths in the Vite config",
+      "why": "Vite reads the aliases of tsconfig.json by itself since version 8.",
+      "source": "https://vite.dev/config/shared-options#resolve-tsconfigpaths"
     },
     "vuex": {
       "use": "pinia",

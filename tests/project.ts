@@ -15,6 +15,7 @@ export const RULES = `import { defineConfig } from 'plutot'
 export default defineConfig({
   extends: ['recommended', 'viclafouch/opinionated'],
   rules: {
+    '@types/moment': 'off',
     'tailwind-merge': { allowIn: ['apps/mobile'] }
   }
 })

@@ -2,25 +2,34 @@ import { escapeHtml } from './html.ts'
 
 type Rules = Readonly<Record<string, { use?: string; why?: string }>>
 
-type Swap = { before: readonly string[]; after: string }
+type Swap = { before: readonly string[]; after: string; found?: string }
 
 const SWAPS: readonly Swap[] = [
   { before: ['moment', 'date-fns', 'dayjs'], after: 'Temporal' },
-  { before: ['axios', 'request', 'node-fetch'], after: 'fetch' },
-  { before: ['sass', 'node-sass'], after: 'CSS' },
-  { before: ['uuid', 'nanoid'], after: 'randomUUID()' },
-  { before: ['dotenv'], after: 'node --env-file' },
-  { before: ['react-scripts', 'webpack'], after: 'Vite' }
+  { before: ['axios', 'ky', 'node-fetch'], after: 'fetch' },
+  { before: ['tsx', 'dotenv', 'nodemon'], after: 'node' },
+  {
+    before: ['@testing-library/react', 'jsdom'],
+    after: 'Vitest in a browser',
+    found: 'browser mode of Vitest'
+  },
+  { before: ['swiper', 'embla-carousel-react'], after: 'CSS scroll snap' },
+  {
+    before: ['@floating-ui/react', 'react-tooltip'],
+    after: 'CSS anchors',
+    found: 'CSS anchor positioning'
+  },
+  { before: ['react-textarea-autosize'], after: 'field-sizing' }
 ]
 const KNOWN_TO_ALL = 2
 
-const readReason = ({ before, after }: Swap, rules: Rules) => {
+const readReason = ({ before, after, found = after }: Swap, rules: Rules) => {
   const wrong = before.find((name) => {
-    return !rules[name]?.use?.toLowerCase().includes(after.toLowerCase())
+    return !rules[name]?.use?.includes(found)
   })
 
   if (wrong !== undefined) {
-    throw new Error(`No rule replaces ${wrong} with ${after}`)
+    throw new Error(`No rule replaces ${wrong} with ${found}`)
   }
 
   const [first = ''] = before

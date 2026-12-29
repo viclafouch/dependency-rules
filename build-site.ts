@@ -19,6 +19,7 @@ import {
 import recommended from './recommended.json' with { type: 'json' }
 import { DOCS, printSidebar, readAccent } from './site/docs.ts'
 import { FONT_FILES } from './site/fonts.ts'
+import { printHolds, printShelf } from './site/home.ts'
 import {
   escapeHtml,
   fill,
@@ -61,25 +62,27 @@ const AGENTS = {
   'Gemini CLI': 'gemini'
 } as const
 const FAMOUS = new Set([
+  '@testing-library/react',
   'axios',
   'chalk',
+  'classnames',
+  'date-fns',
   'dotenv',
   'eslint',
   'express',
+  'framer-motion',
   'jest',
-  'left-pad',
+  'jsdom',
+  'jsonwebtoken',
   'lodash',
   'moment',
-  'node-fetch',
-  'node-sass',
+  'next-auth',
   'nodemon',
   'prettier',
-  'react-scripts',
-  'request',
-  'rimraf',
-  'ts-node',
+  'react-textarea-autosize',
+  'swiper',
+  'tsx',
   'uuid',
-  'webpack',
   'xlsx'
 ])
 const readSite = (file: string) => {
@@ -174,7 +177,7 @@ const BLOCKS = {
     text: `\`\`\`ts\n${CONFIG}\n\`\`\``
   },
   prompt: {
-    html: `<pre class="wrap" tabindex="0" aria-label="The prompt">${escapeHtml(PROMPT)}</pre>${printCopyButton(PROMPT, 'Copy the audit prompt')}`,
+    html: `<pre class="wrap prompt" tabindex="0" aria-label="The prompt">${escapeHtml(PROMPT)}</pre>${printCopyButton(PROMPT, 'Copy the audit prompt')}`,
     text: `\`\`\`text\n${PROMPT}\n\`\`\``
   },
   refusal: {
@@ -270,29 +273,24 @@ const home: Page = {
     'Write the rule once. When your AI adds a package that you refused, the install fails and names the one to use instead. With npm, pnpm, Bun and aube.',
   markdown: guide,
   html: fill(readSite('pages/home.html'), {
-    agents: printLogos(AGENTS),
     copyPrompt: printCopyButton(PROMPT, 'Copy the audit prompt', 'main'),
     count: COUNT,
     heroCommand: printHeroCommand(),
-    audit: printTerminal(
-      'What plutot check prints, with both lists',
-      colorLog(AUDIT)
-    ),
-    checkCommand: printCommand('plutot check'),
-    initCommand: printCommand('plutot init'),
+    closingCommand: printHeroCommand(),
+    holds: printHolds(),
+    shelf: printShelf(),
     opinionatedCount: String(Object.keys(opinionated.rules).length),
     recommendedCount: String(Object.keys(recommended.rules).length),
     session: SESSION,
     shortConfig: printCode(SHORT_CONFIG, 'ts'),
     swaps: printSwaps(EVERY_RULE),
     versions: VERSIONS,
-    managers: printLogos({
+    worksWith: printLogos({
       npm: 'npm',
       pnpm: 'pnpm',
       Bun: 'bun',
-      aube: 'aube'
-    }),
-    pipelines: printLogos({
+      aube: 'aube',
+      ...AGENTS,
       'GitHub Actions': 'githubactions',
       'GitLab CI': 'gitlab',
       Docker: 'docker'

@@ -118,8 +118,8 @@ export default defineConfig({
 
 | List | What is in it |
 | --- | --- |
-| [`recommended`](recommended.json) | **Facts**: deprecated, abandoned, renamed, or built into the platform. On by default |
-| [`viclafouch/opinionated`](viclafouch/opinionated.json) | **My opinion**, off by default: TanStack first, then tools written in Rust. Many packages that it replaces are excellent |
+| [`recommended`](recommended.json) | **Facts** that everybody can check: deprecated, abandoned, renamed, or built into the platform. On by default |
+| [`viclafouch/opinionated`](viclafouch/opinionated.json) | **My opinion**, off by default: native first, then TanStack, then tools written in Rust. Many packages that it replaces are excellent |
 | `@acme/plutot-config` | **Yours**: a small package that every repository of your team follows. [Share one list](https://viclafouch.github.io/plutot/docs/share/) |
 
 The last list wins, and your own rules win over them all. Every rule of the first two has a reason and a source.

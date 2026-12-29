@@ -52,6 +52,7 @@
     "test": "vitest run",
     "prepublishOnly": "pnpm run check",
     "site": "node build-site.ts",
+    "advice": "node check-advice.ts",
     "benchmark": "tsdown && node tests/benchmark.ts"
   },
   "devDependencies": {

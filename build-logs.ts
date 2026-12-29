@@ -5,7 +5,7 @@ import {
   colorLine,
   printResult,
   printSession,
-  runCommand,
+  run,
   say,
   write
 } from './site/terminal.ts'
@@ -22,12 +22,12 @@ const SITE = join(import.meta.dirname, 'site')
 const AUDITED = [
   'moment',
   'date-fns',
-  'dayjs',
   'axios',
-  'request',
-  'node-sass',
   'uuid',
-  'react-scripts'
+  'jsdom',
+  'react-textarea-autosize',
+  'numeral',
+  'jsonwebtoken'
 ] as const
 
 const PLATFORMS = [
@@ -37,12 +37,13 @@ const PLATFORMS = [
   { year: '2026', node: '26' }
 ] as const
 const REPLACED_BY_PLATFORM = [
-  'node-fetch',
+  'numeral',
+  'swiper',
   'uuid',
-  'nodemon',
-  'ts-node',
-  'sass',
+  'tsx',
   'dotenv',
+  'react-textarea-autosize',
+  'react-tooltip',
   'moment'
 ] as const
 
@@ -110,14 +111,20 @@ const OWN_RULES = new Map<string, Rule>([
   ['axios', { use: 'fetch' }],
   ['styled-components', { use: 'Tailwind CSS' }]
 ])
-const REPLACED_BY_NODE = ['moment', 'dotenv', 'nodemon'] as const
+const OUTGROWN = ['moment', 'dotenv', 'react-textarea-autosize'] as const
 const OLD_SITE = [
   'moment',
   'date-fns',
   'axios',
-  'node-sass',
-  'react-scripts'
+  'swiper',
+  'jsonwebtoken'
 ] as const
+
+const ENDING = ' is not used in this project.'
+
+const hideEndingFromYarn = (line: string) => {
+  return line.replace(ENDING, `<span class="ending">${ENDING}</span>`)
+}
 
 export const SESSION = printSession([
   {
@@ -125,12 +132,16 @@ export const SESSION = printSession([
     label: 'New feature',
     prompt: 'Add a page to book a room.',
     steps: [
-      runCommand(`pnpm add ${ADDED.join(' ')}`),
-      printResult(shorten(describeRefusals(refuse(ADDED, OWN_RULES), ''))),
-      say(
+      ...run('add', ADDED.join(' ')),
+      ...printResult(
+        shorten(describeRefusals(refuse(ADDED, OWN_RULES), '')).map(
+          hideEndingFromYarn
+        )
+      ),
+      ...say(
         'plutot is right, I do not need these libraries. Temporal, fetch and Tailwind CSS do the job.'
       ),
-      write('src/pages/booking.tsx', [
+      ...write('src/pages/booking.tsx', [
         'const day = Temporal.PlainDate.from(room.date)',
         "const rooms = await fetch('/api/rooms')",
         '<form className="grid gap-4">'
@@ -142,21 +153,23 @@ export const SESSION = printSession([
     label: 'Audit',
     prompt: 'Audit the libraries of my site.',
     steps: [
-      runCommand('pnpm dlx plutot check'),
-      printResult(shorten(describeAudit(refuse(OLD_SITE, BOTH_LISTS)))),
-      say(
-        `You can delete ${printList(listNames(OLD_SITE, true))}. Then ${printList(listNames(OLD_SITE, false))} becomes Vite. Shall I start?`
+      ...run('runner', 'plutot check'),
+      ...printResult(shorten(describeAudit(refuse(OLD_SITE, BOTH_LISTS)))),
+      ...say(
+        `You can delete ${printList(listNames(OLD_SITE, true))}. Then ${printList(listNames(OLD_SITE, false))} becomes jose. Shall I start?`
       )
     ]
   },
   {
     id: 'upgrade',
     label: 'Upgrade',
-    prompt: 'What could I delete with Node.js 26?',
+    prompt: 'What could I delete with Node.js 26 and the browsers of today?',
     steps: [
-      runCommand('pnpm dlx plutot check --node 26 --browsers "baseline 2026"'),
-      printResult(shorten(describeAudit(refuse(REPLACED_BY_NODE, BOTH_LISTS)))),
-      say('All three: Node.js does their job now. Shall I remove them?')
+      ...run('runner', 'plutot check --node 26 --browsers "baseline 2026"'),
+      ...printResult(shorten(describeAudit(refuse(OUTGROWN, BOTH_LISTS)))),
+      ...say(
+        'All three: Node.js and the browsers do their job now. Shall I remove them?'
+      )
     ]
   }
 ])
@@ -175,7 +188,7 @@ const describePlatform = ({ year, node }: (typeof PLATFORMS)[number]) => {
 
     return {
       name,
-      native: use.split(', or ')[0] ?? use,
+      native: use.split(', ')[0] ?? use,
       missing: matchHasNeeds(target, needs) ? null : printNeeds(needs)
     }
   })
