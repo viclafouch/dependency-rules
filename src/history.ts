@@ -7,7 +7,7 @@ import {
 } from './dependencies.ts'
 import { git, readRevisions } from './git.ts'
 import { parseTolerantly } from './manifest.ts'
-import { dropMoved } from './moved.ts'
+import { dropMoved, EVERY_MANIFEST } from './moved.ts'
 import {
   createCatalogReader,
   createSettings,
@@ -152,10 +152,13 @@ const fetchChangedFiles = async (projectDir: string, commit: string) => {
       'diff',
       '--numstat',
       '--no-ext-diff',
+      '--no-relative',
+      '--end-of-options',
       commit,
       'HEAD',
       '--',
-      ...['package.json', ...YAML_FILES].map((file) => {
+      EVERY_MANIFEST,
+      ...YAML_FILES.map((file) => {
         return `:(top,glob)**/${file}`
       })
     ],

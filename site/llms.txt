@@ -2,7 +2,7 @@
 
 > Refuses outdated npm packages during the install of npm, pnpm, Bun and aube, and names what to use instead. Made for the agents that write code.
 
-Run it with the runner of the project: `npx plutot`, `pnpm dlx plutot`, `bunx plutot` or `aubx plutot`. A project that has it installed has its own copy, `node_modules/.bin/plutot`: take that one, as `pnpm exec` can run an install first.
+Run it with the runner of the project: `npx plutot`, `pnpm dlx plutot`, `bunx plutot` or `aubx plutot`. A project that has it installed has its own copy, `node_modules/.bin/plutot`: take that one, from the root, as `pnpm exec` can run an install first.
 
 - `plutot check` lists what to replace. It installs nothing, changes nothing, and exits with 1 when it finds something.
 - `plutot check moment axios` says whether a rule refuses these packages, before you add them.

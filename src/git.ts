@@ -39,12 +39,17 @@ export const git = async (
     : Buffer.alloc(0)
 }
 
+const matchFitsOnALine = (revision: string) => {
+  return !revision.includes('\n')
+}
+
 export const readRevisions = async (
   projectDir: string,
   revisions: readonly string[]
 ) => {
   const answer = await git(projectDir, ['cat-file', '--batch'], {
     input: revisions
+      .filter(matchFitsOnALine)
       .map((revision) => {
         return `${revision}\n`
       })
@@ -53,6 +58,10 @@ export const readRevisions = async (
   let offset = 0
 
   return revisions.map((revision) => {
+    if (!matchFitsOnALine(revision)) {
+      return { revision, isFound: false, text: null }
+    }
+
     const lineEnd = answer.indexOf('\n', offset)
 
     const { type, size } =

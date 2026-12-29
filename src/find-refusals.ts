@@ -98,7 +98,8 @@ const describeGroup = (group: readonly Refusal[], ending: string) => {
       ...[
         ['Use instead', rule.use] as const,
         ['Why', rule.why] as const,
-        ['Source', rule.source] as const
+        ['Source', rule.source] as const,
+        ['Allowed in', rule.allowIn?.join(', ')] as const
       ].flatMap(([title, text]) => {
         return text === undefined
           ? []

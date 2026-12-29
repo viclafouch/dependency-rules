@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, renameSync } from 'node:fs'
+import { mkdirSync, renameSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { CLI } from './project.ts'
@@ -110,7 +110,7 @@ describe('plutot check --base', () => {
       'package.json': '{ "workspaces": ["apps/*"] }',
       [join(from, 'package.json')]: JSON.stringify({
         workspaces: ['apps/*'],
-        dependencies: { request: '2' }
+        dependencies: { request: '2', ms: '2' }
       })
     })
     run(folder, 'git', ['init', '-q', '-b', 'main'])
@@ -123,12 +123,92 @@ describe('plutot check --base', () => {
     writeFiles(folder, { 'package.json': '{ "workspaces": ["apps/*"] }' })
     const moved = check(folder, ['--base', 'main'])
     writeFiles(folder, {
-      'apps/other/package.json': '{ "dependencies": { "request": "2" } }'
+      'apps/a/package.json': '{ "dependencies": { "request": "2" } }'
     })
     const added = check(folder, ['--base', 'main'])
 
     expect(moved.status).toBe(0)
-    expect(added.output).toMatch(/✗ request \(apps\/\w+\)/u)
+    expect(added.output).toContain('✗ request (apps/a)')
+  })
+
+  it.each([
+    {
+      title: 'a file that is no longer JSON',
+      change: (folder: string) => {
+        writeFiles(folder, { 'other/package.json': '{' })
+      }
+    },
+    {
+      title: 'a file that nobody can read',
+      change: (folder: string) => {
+        rmSync(join(folder, 'other/package.json'))
+        mkdirSync(join(folder, 'other/package.json'))
+      }
+    },
+    {
+      title: 'a file that a sparse checkout hides',
+      change: (folder: string) => {
+        run(folder, 'git', ['sparse-checkout', 'set', 'apps'])
+      }
+    }
+  ])('lets no package in because of $title', ({ change }) => {
+    const folder = createTestFolder({
+      'package.json': '{ "workspaces": ["apps/*"] }',
+      'other/package.json': '{ "dependencies": { "request": "2" } }'
+    })
+    run(folder, 'git', ['init', '-q', '-b', 'main'])
+    commit(folder)
+    change(folder)
+    writeFiles(folder, {
+      'apps/new/package.json': '{ "dependencies": { "request": "2" } }'
+    })
+
+    expect(check(folder, ['--base', 'main']).output).toContain(
+      '✗ request (apps/new)'
+    )
+  })
+
+  it('reads the right file after a folder with a line break in its name', () => {
+    const folder = createTestFolder({
+      'package.json': '{ "workspaces": ["apps/*"] }',
+      'a\nb/package.json': '{ "dependencies": { "request": "2" } }',
+      'apps/ms/package.json': '{ "dependencies": { "ms": "2" } }',
+      'apps/web/package.json': '{ "dependencies": { "request": "2" } }'
+    })
+    run(folder, 'git', ['init', '-q', '-b', 'main'])
+    commit(folder)
+    writeFiles(folder, {
+      'apps/new/package.json': '{ "dependencies": { "request": "2" } }'
+    })
+    const { output } = check(folder, ['--base', 'main'])
+
+    expect(output).toContain('✗ request (apps/new)')
+  })
+
+  it('lets one workspace alone take a package that left two sections', () => {
+    const manifest = JSON.stringify({
+      devDependencies: { request: '2' },
+      peerDependencies: { request: '2' }
+    })
+    const folder = createTestFolder({
+      'package.json': '{ "workspaces": ["apps/*"] }',
+      'apps/old/package.json': manifest
+    })
+    run(folder, 'git', ['init', '-q', '-b', 'main'])
+    commit(folder)
+    run(folder, 'git', ['mv', 'apps/old', 'apps/new'])
+    const moved = check(folder, ['--base', 'main'])
+    writeFiles(folder, { 'apps/two/package.json': manifest })
+
+    expect(moved.status).toBe(0)
+    expect(check(folder, ['--base', 'main']).output).toContain('✗ request')
+  })
+
+  it('writes no file, whatever the base is', () => {
+    const folder = createBranch({})
+    check(folder, ['--base=--output=written'])
+
+    expect(run(folder, 'git', ['status', '--short']).output).toBe('')
   })
 
   it('sees another package behind the alias of a workspace that moved', () => {
@@ -266,11 +346,10 @@ describe('plutot check with the names of packages', () => {
     expect(status).toBe(0)
   })
 
-  it('answers for the workspace where it runs', () => {
-    const folder = join(createProject(), 'apps/legacy/src')
-    mkdirSync(folder)
+  it('names the folders that keep the package', () => {
+    const { output } = check(createProject(), ['request'])
 
-    expect(check(folder, ['request']).status).toBe(0)
+    expect(output).toContain('Allowed in: apps/legacy')
   })
 
   it.each([

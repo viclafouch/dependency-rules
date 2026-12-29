@@ -7,11 +7,11 @@ compatibility: Needs Node.js 22.18 or later, in a project with a package.json
 
 # plutot
 
-Run it with the runner of the project: `npx plutot`, `pnpm dlx plutot`, `bunx plutot` or `aubx plutot`. A project that has it installed has its own copy, `node_modules/.bin/plutot`: take that one, as `pnpm exec` can run an install first.
+Run it with the runner of the project: `npx plutot`, `pnpm dlx plutot`, `bunx plutot` or `aubx plutot`. A project that has it installed has its own copy, `node_modules/.bin/plutot`: take that one, from the root, as `pnpm exec` can run an install first.
 
 ## Before you add a package
 
-`plutot check moment axios` says which of them a rule refuses, and what to use instead. In a monorepo, run it in the workspace that needs them. A `✓` means that no rule names the package: whether it is a good choice is still yours to judge.
+`plutot check moment axios` says which of them a rule refuses, and what to use instead. A `✓` means that no rule names the package: whether it is a good choice is still yours to judge.
 
 ## An install was refused
 

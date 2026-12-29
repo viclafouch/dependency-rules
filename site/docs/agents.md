@@ -12,7 +12,7 @@ Paste this to your agent. It looks, explains, and waits for your yes.
 
 ## Ask before you add
 
-An agent can ask about a package before it installs it. No setup is needed.
+An agent can ask about a package before it installs it. It works in any project, with no setup.
 
 ```bash
 npx plutot check moment axios

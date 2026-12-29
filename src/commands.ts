@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { describeAnnotations } from './annotate.ts'
 import { type Dependency, listDependencies } from './dependencies.ts'
@@ -102,26 +102,15 @@ const keepNewSince = async (
   })
 }
 
-const findWorkspace = (projectDir: string, folder: string): string => {
-  return folder === projectDir || existsSync(join(folder, 'package.json'))
-    ? relative(projectDir, folder).replaceAll('\\', '/') || '.'
-    : findWorkspace(projectDir, dirname(folder))
-}
-
-const toDependencies = (
-  names: readonly string[],
-  projectDir: string
-): Dependency[] => {
-  const workspace = findWorkspace(projectDir, process.cwd())
-
-  return names.map((asked) => {
+const toDependencies = (names: readonly string[]): Dependency[] => {
+  return [...new Set(names)].map((asked) => {
     const name = readAskedName(asked)
 
     if (name === undefined) {
       throw new Error(`"${asked}" is no name of a package`)
     }
 
-    return { alias: name, name, workspace, specifier: '' }
+    return { alias: name, name, workspace: '.', specifier: '' }
   })
 }
 
@@ -130,7 +119,7 @@ const readChecked = async (
   { names, base }: Pick<CheckParams, 'names' | 'base'>
 ) => {
   if (names.length > 0) {
-    return toDependencies(names, projectDir)
+    return toDependencies(names)
   }
 
   const project = await listDependencies(projectDir)

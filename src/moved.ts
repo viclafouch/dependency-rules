@@ -1,27 +1,90 @@
-import { existsSync, readFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { type Dependency, readDependencies } from './dependencies.ts'
 import { git, readRevisions } from './git.ts'
 import { findRepositoryDir } from './load-rules.ts'
-import { parseTolerantly } from './manifest.ts'
+import { parseTolerantly, readManifest } from './manifest.ts'
 
-type Line = Dependency & { owner: unknown }
+export const EVERY_MANIFEST = ':(top,glob)**/package.json'
 
-type Departure = Line & { isFileGone: boolean }
+type Manifest = ReturnType<typeof parseTolerantly>
 
-const readFile = (path: string) => {
-  return existsSync(path) ? readFileSync(path, 'utf8') : null
+type Departure = Dependency & {
+  path: string
+  isFileGone: boolean
+  owner: unknown
+  neighbours: ReadonlySet<string>
 }
 
-const matchIsSameLine = (
-  { alias, name, specifier }: Dependency,
-  other: Dependency
-) => {
+type Arrival = Pick<Departure, 'owner' | 'neighbours'> & {
+  dependency: Dependency
+}
+
+const describeOwner = (manifest: Manifest) => {
+  return {
+    owner: manifest.name,
+    neighbours: new Set(
+      readDependencies(manifest, '.').map(({ name }) => {
+        return name
+      })
+    )
+  }
+}
+
+const matchIsSameLine = (line: Dependency, other: Dependency) => {
   return (
-    name === other.name ||
-    (specifier.startsWith('catalog:') &&
-      specifier === other.specifier &&
-      alias === other.alias)
+    line.name === other.name ||
+    (line.specifier.startsWith('catalog:') &&
+      line.specifier === other.specifier &&
+      line.alias === other.alias)
+  )
+}
+
+const listManifestsThatName = async (
+  projectDir: string,
+  commit: string,
+  arrivals: readonly Dependency[]
+) => {
+  const words = arrivals.flatMap(({ alias, name }) => {
+    return [alias, name]
+  })
+  const files = await git(
+    projectDir,
+    ['grep', '-lzaF', '--full-name', '-f', '-', commit, '--', EVERY_MANIFEST],
+    { input: [...new Set(words)].join('\n') }
+  )
+
+  return files.toString().split('\0').filter(Boolean)
+}
+
+const readNow = (path: string) => {
+  if (!existsSync(path)) {
+    return { isFileGone: true, manifest: {} }
+  }
+
+  try {
+    return { isFileGone: false, manifest: readManifest(path) }
+  } catch {
+    return null
+  }
+}
+
+const listHiddenBySparseCheckout = async (projectDir: string) => {
+  const files = await git(projectDir, [
+    'ls-files',
+    '-tz',
+    '--full-name',
+    '--',
+    EVERY_MANIFEST
+  ])
+
+  return new Set(
+    files
+      .toString()
+      .split('\0')
+      .flatMap((line) => {
+        return line.startsWith('S ') ? [line.slice(2)] : []
+      })
   )
 }
 
@@ -31,92 +94,121 @@ const listDepartures = async (
   arrivals: readonly Dependency[]
 ) => {
   const repositoryDir = findRepositoryDir(projectDir)
-  const files = await git(projectDir, [
-    'ls-tree',
-    '-rz',
-    '--full-tree',
-    '--name-only',
-    commit
-  ])
-  const paths = files
-    .toString()
-    .split('\0')
-    .filter((path) => {
-      return basename(path) === 'package.json'
-    })
   const committed = await readRevisions(
     projectDir,
-    paths.map((path) => {
-      return `${commit}:${path}`
-    })
+    await listManifestsThatName(projectDir, commit, arrivals)
   )
+  const departures = committed.flatMap(({ revision, text }): Departure[] => {
+    const path = revision.slice(commit.length + 1)
+    const now = readNow(join(repositoryDir, path))
 
-  return committed.flatMap(({ text }, index): Departure[] => {
-    const canNameOne = arrivals.some(({ alias, name }) => {
-      return text?.includes(alias) === true || text?.includes(name) === true
-    })
-
-    if (!canNameOne) {
+    if (now === null) {
       return []
     }
 
     const manifest = parseTolerantly(text)
-    const textNow = readFile(join(repositoryDir, paths[index] ?? ''))
-    const linesNow = readDependencies(parseTolerantly(textNow), '.')
+    const linesNow = readDependencies(now.manifest, '.')
+    const left = readDependencies(manifest, '.').filter((line) => {
+      return !linesNow.some((lineNow) => {
+        return matchIsSameLine(line, lineNow)
+      })
+    })
+    const byName = new Map(
+      left.map((line) => {
+        return [line.name, line]
+      })
+    )
 
-    return readDependencies(manifest, '.')
-      .filter((line) => {
-        return !linesNow.some((lineNow) => {
-          return matchIsSameLine(line, lineNow)
-        })
-      })
-      .map((line) => {
-        return { ...line, owner: manifest.name, isFileGone: textNow === null }
-      })
+    const shared = {
+      ...describeOwner(manifest),
+      path,
+      isFileGone: now.isFileGone
+    }
+
+    return [...byName.values()].map((line) => {
+      return { ...line, ...shared }
+    })
+  })
+  const hidden = departures.some(({ isFileGone }) => {
+    return isFileGone
+  })
+    ? await listHiddenBySparseCheckout(projectDir)
+    : new Set()
+
+  return departures.filter(({ path }) => {
+    return !hidden.has(path)
   })
 }
 
-const matchHasSameOwner = (arrival: Line, departure: Departure) => {
-  return arrival.owner === departure.owner
+const countShared = (arrival: Arrival, departure: Departure) => {
+  return arrival.neighbours.intersection(departure.neighbours).size
 }
 
-const matchIsFileStillThere = (_arrival: Line, { isFileGone }: Departure) => {
-  return !isFileGone
-}
+const pairWith = (
+  departure: Departure,
+  arrivals: ReadonlySet<Arrival>
+): Arrival | undefined => {
+  const candidates = [...arrivals].filter(({ dependency }) => {
+    return matchIsSameLine(dependency, departure)
+  })
+  const sameOwner = candidates.find(({ owner }) => {
+    return owner !== undefined && owner === departure.owner
+  })
+  const others = candidates.filter(({ owner }) => {
+    return !departure.isFileGone || owner === departure.owner
+  })
 
-const toKey = ({ workspace, name }: Dependency) => {
-  return `${workspace}>${name}`
+  return (
+    sameOwner ??
+    others.toSorted((one, other) => {
+      return countShared(other, departure) - countShared(one, departure)
+    })[0]
+  )
 }
 
 export const dropMoved = async (
-  arrivals: readonly Dependency[],
+  dependencies: readonly Dependency[],
   projectDir: string,
   commit: string
 ) => {
-  const departures = new Set(await listDepartures(projectDir, commit, arrivals))
-  const moved = new Set<string>()
-  for (const matchCanBeItsOrigin of [
-    matchHasSameOwner,
-    matchIsFileStillThere
-  ]) {
-    for (const arrival of arrivals) {
-      const path = join(projectDir, arrival.workspace, 'package.json')
-      const line = { ...arrival, owner: parseTolerantly(readFile(path)).name }
-      const departure = [...departures].find((candidate) => {
-        return (
-          matchIsSameLine(arrival, candidate) &&
-          matchCanBeItsOrigin(line, candidate)
-        )
-      })
+  const departures = await listDepartures(projectDir, commit, dependencies)
+  const byWorkspace = Map.groupBy(dependencies, ({ workspace }) => {
+    return workspace
+  })
+  const arrivals = new Set(
+    [...byWorkspace].flatMap(([workspace, lines]) => {
+      const path = join(projectDir, workspace, 'package.json')
+      const owner = describeOwner(readNow(path)?.manifest ?? {})
 
-      if (departure !== undefined && !moved.has(toKey(arrival))) {
-        departures.delete(departure)
-        moved.add(toKey(arrival))
+      return lines.map((dependency) => {
+        return { ...owner, dependency }
+      })
+    })
+  )
+  const owners = new Set(
+    [...arrivals].map(({ owner }) => {
+      return owner
+    })
+  )
+  const surestFirst = departures.toSorted((one, other) => {
+    return Number(owners.has(other.owner)) - Number(owners.has(one.owner))
+  })
+
+  for (const departure of surestFirst) {
+    const pair = pairWith(departure, arrivals)
+
+    for (const arrival of arrivals) {
+      const isPaired =
+        arrival.dependency.workspace === pair?.dependency.workspace &&
+        arrival.dependency.name === pair.dependency.name
+
+      if (isPaired) {
+        arrivals.delete(arrival)
       }
     }
   }
 
-  return arrivals.filter((arrival) => {
-    return !moved.has(toKey(arrival))
+  return [...arrivals].map(({ dependency }) => {
+    return dependency
   })
 }
