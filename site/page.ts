@@ -1,8 +1,4 @@
 const COPIED_MS = 2000
-const TYPING_MS = 16
-const ERASING_MS = 30
-const PAUSE_MS = 500
-const READING_MS = 900
 
 const form = document.querySelector<HTMLFormElement>('.search')
 const status = document.querySelector<HTMLElement>('.count')
@@ -75,7 +71,6 @@ const startSearch = (target: HTMLFormElement) => {
     input.value = new URLSearchParams(location.search).get('q') ?? ''
   }
 
-  target.hidden = false
   target.addEventListener('input', () => {
     const query = readQuery(target)
     const url = new URL(location.href)
@@ -88,6 +83,7 @@ const startSearch = (target: HTMLFormElement) => {
     event.preventDefault()
   })
   filterRows(readQuery(target))
+  document.querySelector('.rules')?.toggleAttribute('data-ready', true)
   openLinkedRow()
   addEventListener('hashchange', openLinkedRow)
 }
@@ -97,6 +93,7 @@ const copy = async (button: HTMLButtonElement) => {
   const text =
     button.dataset.copy || button.previousElementSibling?.textContent || ''
   await navigator.clipboard.writeText(text)
+  button.style.minWidth = `${button.offsetWidth}px`
   button.textContent = 'Copied'
   button.disabled = true
   setTimeout(() => {
@@ -134,7 +131,6 @@ showAll?.addEventListener('click', () => {
 for (const button of document.querySelectorAll<HTMLButtonElement>(
   '[data-copy]'
 )) {
-  button.hidden = false
   button.addEventListener('click', () => {
     void copy(button)
   })
@@ -167,199 +163,60 @@ showManager(document.documentElement.dataset.manager)
 
 for (const choice of choices) {
   choice.addEventListener('click', () => {
-    const { managerChoice = 'npm' } = choice.dataset
-    const { top } = choice.getBoundingClientRect()
+    const { managerChoice = 'pnpm' } = choice.dataset
     showManager(managerChoice)
     rememberManager(managerChoice)
-    scrollBy({
-      top: choice.getBoundingClientRect().top - top,
-      behavior: 'instant'
-    })
-  })
-}
-
-type Frame = { after: number; show: () => void }
-
-const typeInto = (target: HTMLElement, text: string): Frame[] => {
-  return Array.from({ length: text.length }, (_letter, index) => {
-    return {
-      after: TYPING_MS,
-      show: () => {
-        target.textContent = text.slice(0, index + 1)
-      }
-    }
   })
 }
 
 const startSession = (session: HTMLElement) => {
-  const find = (selector: string) => {
-    return session.querySelector<HTMLElement>(selector)
-  }
-  const log = find('.log')
-  const keys = find('.keys')
-  const crossed = find('.crossed')
-  const bar = find('.cases')
-  const control = find('.control')
+  const control = session.querySelector<HTMLElement>('.control')
   const tabs = [
     ...session.querySelectorAll<HTMLButtonElement>('[data-show-case]')
   ]
+  const cases = [...session.querySelectorAll<HTMLElement>('[data-case]')]
 
-  if (
-    log === null ||
-    keys === null ||
-    crossed === null ||
-    bar === null ||
-    control === null
-  ) {
+  if (control === null) {
     return
   }
 
-  const canMove = !matchMedia('(prefers-reduced-motion: reduce)').matches
-  let frames: readonly Frame[] = []
-  let position = 0
-  let timer = 0
-
-  const setState = (state: 'done' | 'paused' | 'playing') => {
-    session.dataset.state = state
-    control.textContent = { done: 'Replay', paused: 'Play', playing: 'Pause' }[
-      state
-    ]
-  }
-
-  const play = () => {
-    const frame = frames[position]
-
-    if (frame === undefined) {
-      setState('done')
-
-      return
-    }
-
-    setState('playing')
-    timer = window.setTimeout(() => {
-      frame.show()
-      position += 1
-      play()
-    }, frame.after)
-  }
-
-  const createFrames = (chosen: HTMLElement): Frame[] => {
-    const { prompt = '', crossedOut = '' } = chosen.dataset
-    const words = crossedOut.split(' ')
-    const erase = words.map((_word, index) => {
-      return {
-        after: ERASING_MS,
-        show: () => {
-          crossed.textContent = words
-            .slice(0, words.length - index - 1)
-            .join(' ')
-        }
-      }
-    })
-    const change: Frame[] =
-      crossedOut === ''
-        ? []
-        : [
-            ...typeInto(crossed, crossedOut),
-            {
-              after: PAUSE_MS,
-              show: () => {
-                crossed.classList.add('struck')
-              }
-            },
-            { after: READING_MS, show: () => {} },
-            ...erase
-          ]
-    const lines = [...chosen.querySelectorAll<HTMLElement>('p')].map(
-      (line, index) => {
-        return {
-          after: index === 0 ? PAUSE_MS : Number(line.dataset.wait),
-          show: () => {
-            keys.textContent = ''
-            line.hidden = false
-            log.scrollTop = log.scrollHeight
-          }
-        }
-      }
-    )
-
-    return [...typeInto(keys, prompt), ...change, ...lines]
+  const setRotating = (isRotating: boolean) => {
+    session.toggleAttribute('data-rotating', isRotating)
+    control.textContent = isRotating ? 'Pause' : 'Play'
   }
 
   const showCase = (id: string | undefined) => {
-    clearTimeout(timer)
-    keys.textContent = ''
-    crossed.textContent = ''
-    crossed.classList.remove('struck')
-    log.scrollTop = 0
-
     for (const tab of tabs) {
       tab.setAttribute('aria-pressed', String(tab.dataset.showCase === id))
     }
 
-    for (const element of log.querySelectorAll<HTMLElement>('.case')) {
-      element.hidden = element.dataset.case !== id
-
-      if (canMove && !element.hidden) {
-        for (const line of element.querySelectorAll('p')) {
-          line.hidden = true
-        }
-
-        frames = createFrames(element)
-        position = 0
-      }
+    for (const element of cases) {
+      element.toggleAttribute('data-shown', element.dataset.case === id)
     }
   }
 
-  bar.hidden = false
-
-  for (const tab of tabs) {
+  for (const [index, tab] of tabs.entries()) {
     tab.addEventListener('click', () => {
+      setRotating(false)
       showCase(tab.dataset.showCase)
-
-      if (canMove) {
-        play()
-      }
+    })
+    tab.addEventListener('animationend', () => {
+      showCase(tabs[(index + 1) % tabs.length]?.dataset.showCase)
     })
   }
 
-  if (!canMove) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     return
   }
 
-  control.hidden = false
   control.addEventListener('click', () => {
-    if (session.dataset.state === 'playing') {
-      clearTimeout(timer)
-      setState('paused')
-    } else {
-      if (session.dataset.state === 'done') {
-        showCase(
-          tabs.find((tab) => {
-            return tab.getAttribute('aria-pressed') === 'true'
-          })?.dataset.showCase
-        )
-      }
-
-      play()
-    }
+    setRotating(!session.hasAttribute('data-rotating'))
   })
-
-  showCase(tabs[0]?.dataset.showCase)
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      if (entry?.isIntersecting === true) {
-        observer.disconnect()
-        play()
-      }
-    },
-    { threshold: 0.4 }
-  )
-  observer.observe(log)
+  setRotating(true)
 }
 
-const session = document.querySelector<HTMLElement>('.demo')
+const demo = document.querySelector<HTMLElement>('.demo')
 
-if (session !== null) {
-  startSession(session)
+if (demo !== null) {
+  startSession(demo)
 }

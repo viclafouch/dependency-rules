@@ -27,6 +27,8 @@ Run this at the root of the project, beside the lockfile.
 
 It adds plutot to your dev dependencies, and writes `plutot.config.ts` with one setting for your package manager. *A project with no `"type": "module"` gets `plutot.config.mts`.*
 
+Yarn cannot refuse a package during an install. With it, run `plutot check` in the CI.
+
 > [!IMPORTANT]
 > Commit all of it. The rules then hold for your whole team, and for every agent.
 

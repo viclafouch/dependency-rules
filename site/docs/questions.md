@@ -10,7 +10,7 @@
 
 ## `npx` fails in my project
 
-Your project asks for another package manager, in `devEngines`, or a hook blocks npm. Pick yours above any command of these pages: `pnpm dlx`, `bunx`, `aubx` and `yarn dlx` do the same as `npx`.
+Your project asks for another package manager, in `devEngines`, or a hook blocks npm. Pick yours above any command of these pages: `pnpm dlx`, `bunx`, `aubx` and `yarn dlx` do the same as `npx`. With Yarn 1, which has no `dlx`, `npx` works.
 
 ## Can it advise something that does not work for me?
 

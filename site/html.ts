@@ -23,7 +23,7 @@ export const escapeHtml = (text: string) => {
 }
 
 export const printCopyButton = (text: string, label: string, name = '') => {
-  return `<button type="button" class="${name}" data-copy="${escapeHtml(text)}" hidden>${label}</button>`
+  return `<button type="button" class="${name}" data-copy="${escapeHtml(text)}">${label}</button>`
 }
 
 const colorCode = (code: string, lang = 'text') => {
@@ -39,7 +39,7 @@ const wrapCode = (html: string) => {
     ? html.replaceAll(/--[a-z]+/gu, '<span class="whole">$&</span>')
     : html
 
-  return `<div class="${kind}"><pre tabindex="0"><code>${text}</code></pre><button type="button" class="copy" data-copy hidden>Copy</button></div>`
+  return `<div class="${kind}"><pre tabindex="0"><code>${text}</code></pre><button type="button" class="copy" data-copy>Copy</button></div>`
 }
 
 export const printCode = (code: string, lang: string) => {

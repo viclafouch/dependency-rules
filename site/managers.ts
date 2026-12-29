@@ -1,47 +1,42 @@
 import { escapeHtml, printCode, printCopyButton } from './html.ts'
 import { readLogo } from './logos.ts'
 
-export const MANAGERS = [
-  {
-    id: 'npm',
-    name: 'npm',
-    runner: 'npx',
-    refusesWith: 'npm install'
-  },
+const MANAGERS = [
   {
     id: 'pnpm',
     name: 'pnpm',
-    runner: 'pnpm dlx',
-    refusesWith: 'pnpm add'
+    runner: 'pnpm dlx'
+  },
+  {
+    id: 'npm',
+    name: 'npm',
+    runner: 'npx'
   },
   {
     id: 'bun',
     name: 'Bun',
-    runner: 'bunx',
-    refusesWith: 'bun add'
+    runner: 'bunx'
   },
   {
     id: 'aube',
     name: 'aube',
-    runner: 'aubx',
-    refusesWith: 'aube add'
+    runner: 'aubx'
   },
   {
     id: 'yarn',
     name: 'Yarn',
-    runner: 'yarn dlx',
-    refusesWith: 'npm install'
+    runner: 'yarn dlx'
   }
 ] as const
 
 type Manager = (typeof MANAGERS)[number]
 
-const NO_INSTALL_CHECK = `Yarn has no way to refuse a package during an install. Run <code>plutot check</code> in the CI: it refuses the same packages there.`
-
 const printForEach = (print: (manager: Manager) => string) => {
-  return MANAGERS.map((manager) => {
+  const variants = MANAGERS.map((manager) => {
     return `<div data-for="${manager.id}"><p class="for-name">${manager.name}</p>${print(manager)}</div>`
-  }).join('')
+  })
+
+  return `<div class="variants">${variants.join('')}</div>`
 }
 
 const printPicker = (content: string) => {
@@ -52,9 +47,6 @@ const printPicker = (content: string) => {
   return `<div class="managed"><div class="picker" role="group" aria-label="Your package manager">${buttons.join('')}</div>${content}</div>`
 }
 
-const OLD_YARN =
-  '<p class="no-way">With Yarn 1, run it with <code>npx</code>.</p>'
-
 const matchIsSetup = (command: string) => {
   return command.startsWith('plutot init')
 }
@@ -62,9 +54,12 @@ const matchIsSetup = (command: string) => {
 export const printCommand = (command: string) => {
   return printPicker(
     printForEach(({ id, runner }) => {
-      return id === 'yarn' && matchIsSetup(command)
-        ? `<p class="no-way">${NO_INSTALL_CHECK}</p>`
-        : `${printCode(`${runner} ${command}`, 'shell')}${id === 'yarn' ? OLD_YARN : ''}`
+      return printCode(
+        id === 'yarn' && matchIsSetup(command)
+          ? `${runner} plutot check`
+          : `${runner} ${command}`,
+        'shell'
+      )
     })
   )
 }
@@ -87,10 +82,10 @@ export const printCommandInMarkdown = (command: string) => {
 
 export const printHeroCommand = () => {
   return printPicker(
-    printForEach(({ id, runner }) => {
+    printForEach(({ runner }) => {
       const text = `${runner} plutot check`
 
-      return `<div class="command"><code>${escapeHtml(text)}</code>${printCopyButton(text, 'Copy', 'copy')}</div>${id === 'yarn' ? OLD_YARN : ''}`
+      return `<div class="command"><code>${escapeHtml(text)}</code>${printCopyButton(text, 'Copy', 'copy')}</div>`
     })
   )
 }

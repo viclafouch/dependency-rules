@@ -3,10 +3,9 @@ import recommended from './recommended.json' with { type: 'json' }
 import { escapeHtml } from './site/html.ts'
 import {
   colorLine,
-  install,
   printResult,
   printSession,
-  runCheck,
+  runCommand,
   say,
   write
 } from './site/terminal.ts'
@@ -91,7 +90,7 @@ const shorten = (text: string) => {
 
   return [
     ...colorLog(shown.join('\n')).split('\n'),
-    `<span class="detail">… +${lines.length - shown.length} lines: why, and the source (ctrl+o to expand)</span>`
+    `<span class="detail">… +${lines.length - shown.length} lines: why, and the source</span>`
   ]
 }
 
@@ -111,12 +110,13 @@ const OWN_RULES = new Map<string, Rule>([
   ['axios', { use: 'fetch' }],
   ['styled-components', { use: 'Tailwind CSS' }]
 ])
-const REPLACED_BY_NODE = [
+const REPLACED_BY_NODE = ['moment', 'dotenv', 'nodemon'] as const
+const OLD_SITE = [
   'moment',
-  'dotenv',
-  'uuid',
-  'nodemon',
-  'ts-node'
+  'date-fns',
+  'axios',
+  'node-sass',
+  'react-scripts'
 ] as const
 
 export const SESSION = printSession([
@@ -124,49 +124,39 @@ export const SESSION = printSession([
     id: 'feature',
     label: 'New feature',
     prompt: 'Add a page to book a room.',
-    crossedOut:
-      'Use fetch, not axios. No moment for the dates. No styled-components, we have Tailwind. And check that somebody still maintains a library before you install it.',
     steps: [
+      runCommand(`pnpm add ${ADDED.join(' ')}`),
+      printResult(shorten(describeRefusals(refuse(ADDED, OWN_RULES), ''))),
       say(
-        'I need three libraries: moment for the dates, axios for the requests, and styled-components for the style.'
+        'plutot is right, I do not need these libraries. Temporal, fetch and Tailwind CSS do the job.'
       ),
-      install(ADDED.join(' ')),
-      ...printResult(shorten(describeRefusals(refuse(ADDED, OWN_RULES), ''))),
-      say(
-        'This project refuses all three. It uses Temporal, fetch and Tailwind CSS, so there is nothing to install.'
-      ),
-      ...write('src/pages/booking.tsx'),
-      say('The page is ready. Libraries added: none.')
+      write('src/pages/booking.tsx', [
+        'const day = Temporal.PlainDate.from(room.date)',
+        "const rooms = await fetch('/api/rooms')",
+        '<form className="grid gap-4">'
+      ])
     ]
   },
   {
     id: 'audit',
     label: 'Audit',
-    prompt: 'Audit the libraries of my site. Which ones are too old?',
+    prompt: 'Audit the libraries of my site.',
     steps: [
-      runCheck(),
-      ...printResult(shorten(AUDIT)),
+      runCommand('pnpm dlx plutot check'),
+      printResult(shorten(describeAudit(refuse(OLD_SITE, BOTH_LISTS)))),
       say(
-        `You can delete ${printList(listNames(AUDITED, true))}: JavaScript and the browsers do it now.`
-      ),
-      say(
-        `Then ${printList(listNames(AUDITED, false))} becomes Vite. Shall I start?`
+        `You can delete ${printList(listNames(OLD_SITE, true))}. Then ${printList(listNames(OLD_SITE, false))} becomes Vite. Shall I start?`
       )
     ]
   },
   {
     id: 'upgrade',
     label: 'Upgrade',
-    prompt: 'What could I delete if we move to Node.js 26?',
+    prompt: 'What could I delete with Node.js 26?',
     steps: [
-      runCheck(' --node 26 --browsers "baseline 2026"'),
-      ...printResult([
-        `For ${escapeHtml(readNewest('.').label)}`,
-        ...shorten(describeAudit(refuse(REPLACED_BY_NODE, BOTH_LISTS)))
-      ]),
-      say(
-        `All ${REPLACED_BY_NODE.length} of them: Node.js 26 does their job. Shall I open the pull request?`
-      )
+      runCommand('pnpm dlx plutot check --node 26 --browsers "baseline 2026"'),
+      printResult(shorten(describeAudit(refuse(REPLACED_BY_NODE, BOTH_LISTS)))),
+      say('All three: Node.js does their job now. Shall I remove them?')
     ]
   }
 ])
