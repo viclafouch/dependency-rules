@@ -1,0 +1,1320 @@
+{
+  "rules": {
+    "@ai-sdk/react": {
+      "use": "@tanstack/ai",
+      "why": "It speaks AG-UI, an open protocol, in both directions, so your interface is not tied to one SDK.",
+      "source": "https://tanstack.com/ai/latest/docs/comparison/vercel-ai-sdk"
+    },
+    "@apollo/client": {
+      "use": "@tanstack/react-query",
+      "why": "It works with REST and GraphQL, and cancels a request that nobody waits for. Keep Apollo if you need its normalized cache, which TanStack Query does not have.",
+      "source": "https://tanstack.com/query/latest/docs/framework/react/comparison"
+    },
+    "@auth/core": {
+      "use": "better-auth",
+      "why": "The Better Auth team now maintains Auth.js, and recommends Better Auth for a new project. Your users stay in your own database.",
+      "source": "https://www.better-auth.com/blog/authjs-joins-better-auth"
+    },
+    "@biomejs/biome": {
+      "use": "oxlint",
+      "why": "Biome is fast too. Oxlint is 2 to 3 times faster in the benchmark of Oxc, and also runs most ESLint plugins, in alpha.",
+      "source": "https://github.com/oxc-project/bench-linter"
+    },
+    "@changesets/cli": {
+      "use": "release-please",
+      "why": "The next version comes from your commit messages, so nobody writes a change file in each pull request.",
+      "source": "https://github.com/googleapis/release-please"
+    },
+    "@ffmpeg/ffmpeg": {
+      "use": "mediabunny",
+      "why": "It uses the video encoder of the browser: 804 frames per second against 12 for ffmpeg.wasm, in its own benchmark.",
+      "source": "https://mediabunny.dev"
+    },
+    "@fortawesome/*": {
+      "use": "lucide-react",
+      "why": "This rule is about one family of icons for the whole app, more than about a better one. Lucide ships only the icons that you import. Simple Icons has the logos of brands.",
+      "source": "https://lucide.dev/guide/packages/lucide-react"
+    },
+    "@hapi/joi": {
+      "use": "zod",
+      "why": "The type comes from the schema, so you write it once. Form, router, database and AI libraries accept a Zod schema as it is.",
+      "source": "https://zod.dev/ecosystem"
+    },
+    "@headlessui/react": {
+      "use": "@base-ui/react",
+      "why": "It comes from the creators of Radix, Floating UI and Material UI. One package holds the dialog, the drawer, the autocomplete and the toast, with no style to undo.",
+      "source": "https://base-ui.com/react/overview/about"
+    },
+    "@hello-pangea/dnd": {
+      "use": "@dnd-kit/react",
+      "why": "It handles the mouse, touch and the keyboard, for lists and for free positions. The last release of react-dnd dates from 2022.",
+      "source": "https://dndkit.com"
+    },
+    "@heroicons/react": {
+      "use": "lucide-react",
+      "why": "This rule is about one family of icons for the whole app, more than about a better one. Lucide ships only the icons that you import. Simple Icons has the logos of brands.",
+      "source": "https://lucide.dev/guide/packages/lucide-react"
+    },
+    "@hookform/resolvers": {
+      "use": "@tanstack/react-form",
+      "why": "Every field is typed from your default values, nested lists included. It also waits before it runs an async check, with no code of yours.",
+      "source": "https://tanstack.com/form/latest/docs/comparison"
+    },
+    "@js-temporal/polyfill": {
+      "use": "Temporal",
+      "needs": {
+        "node": "26",
+        "browsers": {
+          "chrome": "144",
+          "firefox": "139",
+          "safari": "27.3"
+        }
+      },
+      "otherwise": "temporal-polyfill",
+      "why": "Temporal is part of JavaScript now. Until your browsers and your Node.js have it, this polyfill weighs less than 20 kB gzipped.",
+      "source": "https://github.com/fullcalendar/temporal-polyfill"
+    },
+    "@mikro-orm/core": {
+      "use": "drizzle-orm",
+      "why": "Drizzle infers the type of every query from the schema, with no decorator and no class to keep in step. It has no dependency.",
+      "source": "https://orm.drizzle.team/docs/overview"
+    },
+    "@mui/x-data-grid": {
+      "use": "@tanstack/react-table",
+      "why": "It brings the sorting, the filters, the groups and the selection, and leaves the markup to you. The table looks like your app, not like a widget.",
+      "source": "https://tanstack.com/table/latest"
+    },
+    "@nivo/core": {
+      "use": "@tanstack/charts",
+      "why": "One typed definition draws SVG or Canvas, and grows from a standard chart to one of your own, without a change of library.",
+      "source": "https://tanstack.com/charts/latest/docs/comparison"
+    },
+    "@prisma/client": {
+      "use": "drizzle-orm",
+      "why": "Your schema is plain TypeScript, so there is no client to generate after each change. On npm it weighs 11 MB with no dependency, against 74 MB for @prisma/client.",
+      "source": "https://orm.drizzle.team/docs/overview"
+    },
+    "@radix-ui/*": {
+      "use": "@base-ui/react",
+      "why": "It comes from the creators of Radix, Floating UI and Material UI. One package holds the dialog, the drawer, the autocomplete and the toast, with no style to undo.",
+      "source": "https://base-ui.com/react/overview/about"
+    },
+    "@react-spring/web": {
+      "use": "CSS first, then motion",
+      "why": "CSS covers most animations. Motion covers the rest, such as gestures, layout and exits, and hands the work to the browser for 120 frames per second.",
+      "source": "https://motion.dev/docs/react"
+    },
+    "@reduxjs/toolkit": {
+      "use": "@tanstack/react-store",
+      "why": "Most of a global store is server data, which belongs in TanStack Query. TanStack Store covers the little that is left, and the other TanStack libraries already run on it.",
+      "source": "https://tanstack.com/store/latest/docs/overview"
+    },
+    "@remix-run/react": {
+      "use": "@tanstack/react-start",
+      "why": "Start runs on Vite or Rsbuild, and types your routes, links and search params from end to end. Each page chooses full, data-only or no server rendering.",
+      "source": "https://tanstack.com/start/latest/docs/framework/react/comparison"
+    },
+    "@sinclair/typebox": {
+      "use": "zod, or zod/mini where every kilobyte counts",
+      "why": "They are good too. zod/mini weighs 1.9 kB gzipped for the core, so the size is no longer a reason to leave the schema library that the others support first.",
+      "source": "https://zod.dev/v4"
+    },
+    "@tabler/icons-react": {
+      "use": "lucide-react",
+      "why": "This rule is about one family of icons for the whole app, more than about a better one. Lucide ships only the icons that you import. Simple Icons has the logos of brands.",
+      "source": "https://lucide.dev/guide/packages/lucide-react"
+    },
+    "@testing-library/react-hooks": {
+      "use": "renderHook from @testing-library/react",
+      "why": "The main package has had renderHook since React 18, and the page of this one asks you to uninstall it.",
+      "source": "https://github.com/testing-library/react-hooks-testing-library"
+    },
+    "@typescript-eslint/*": {
+      "use": "oxlint",
+      "why": "Written in Rust, it is 50 to 100 times faster than ESLint in the benchmarks of Oxc. It also runs ESLint plugins, in alpha.",
+      "source": "https://oxc.rs/docs/guide/usage/linter.html"
+    },
+    "ag-grid-community": {
+      "use": "@tanstack/react-table",
+      "why": "It brings the sorting, the filters, the groups and the selection, and leaves the markup to you. The table looks like your app, not like a widget.",
+      "source": "https://tanstack.com/table/latest"
+    },
+    "ag-grid-react": {
+      "use": "@tanstack/react-table",
+      "why": "It brings the sorting, the filters, the groups and the selection, and leaves the markup to you. The table looks like your app, not like a widget.",
+      "source": "https://tanstack.com/table/latest"
+    },
+    "ai": {
+      "use": "@tanstack/ai",
+      "why": "It speaks AG-UI, an open protocol, in both directions, so your interface is not tied to one SDK.",
+      "source": "https://tanstack.com/ai/latest/docs/comparison/vercel-ai-sdk"
+    },
+    "animejs": {
+      "use": "CSS first, then motion",
+      "why": "CSS covers most animations. Motion covers the rest, such as gestures, layout and exits, and hands the work to the browser for 120 frames per second.",
+      "source": "https://motion.dev/docs/react"
+    },
+    "ansi-colors": {
+      "use": "styleText from node:util",
+      "needs": {
+        "node": "22.13 || 23.5"
+      },
+      "why": "Node.js colors the terminal itself, and turns the colors off when the output goes to a file. Stable since version 22.13.",
+      "source": "https://nodejs.org/api/util.html#utilstyletextformat-text-options"
+    },
+    "aos": {
+      "use": "CSS scroll-driven animations",
+      "needs": {
+        "browsers": {
+          "chrome": "115",
+          "firefox": "159",
+          "safari": "26"
+        }
+      },
+      "why": "CSS plays an animation as the page scrolls, with no script. The last release of AOS dates from 2018.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations"
+    },
+    "apexcharts": {
+      "use": "@tanstack/charts",
+      "why": "One typed definition draws SVG or Canvas, and grows from a standard chart to one of your own, without a change of library.",
+      "source": "https://tanstack.com/charts/latest/docs/comparison"
+    },
+    "arg": {
+      "use": "parseArgs from node:util",
+      "needs": {
+        "node": "20"
+      },
+      "why": "Node.js reads the options and the arguments itself, typed. Stable since version 20.",
+      "source": "https://nodejs.org/api/util.html#utilparseargsconfig"
+    },
+    "arktype": {
+      "use": "zod, or zod/mini where every kilobyte counts",
+      "why": "They are good too. zod/mini weighs 1.9 kB gzipped for the core, so the size is no longer a reason to leave the schema library that the others support first.",
+      "source": "https://zod.dev/v4"
+    },
+    "autoprefixer": {
+      "use": "Lightning CSS in Vite",
+      "why": "It adds the prefixes that your browsers need, so the PostCSS plugin can go.",
+      "source": "https://lightningcss.dev/transpilation.html"
+    },
+    "ava": {
+      "use": "vitest",
+      "why": "Runner, assertions, mocks and coverage come in one tool, which reads the config of your app.",
+      "source": "https://vitest.dev/guide/features"
+    },
+    "axios": {
+      "use": "fetch",
+      "why": "It is built in everywhere, with AbortSignal.timeout() for the time limit. Check response.ok yourself, since it does not reject on a 404. TanStack Query adds the cache and the retries.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+    },
+    "axios-mock-adapter": {
+      "use": "msw",
+      "why": "It answers the request itself, so your code runs unchanged. The same handlers serve the tests and the browser, which nock cannot do.",
+      "source": "https://mswjs.io/docs/comparison"
+    },
+    "babel-jest": {
+      "use": "vitest",
+      "why": "ES modules and TypeScript work with no setup, while Jest still calls its support of ES modules experimental. The API is almost the same.",
+      "source": "https://jestjs.io/docs/ecmascript-modules"
+    },
+    "bunyan": {
+      "use": "pino",
+      "why": "115 ms against 270 ms for Winston and 377 ms for Bunyan on the same logs, in the benchmark of Pino. It writes JSON, which every log service reads.",
+      "source": "https://github.com/pinojs/pino/blob/main/docs/benchmarks.md"
+    },
+    "cac": {
+      "use": "parseArgs from node:util",
+      "needs": {
+        "node": "20"
+      },
+      "why": "It is enough for flags and arguments, with nothing to install. Keep commander for a CLI with many commands and a help page.",
+      "source": "https://nodejs.org/api/util.html#utilparseargsconfig"
+    },
+    "chai": {
+      "use": "vitest",
+      "why": "Runner, assertions, mocks and coverage come in one tool, which reads the config of your app.",
+      "source": "https://vitest.dev/guide/features"
+    },
+    "chalk": {
+      "use": "styleText from node:util",
+      "needs": {
+        "node": "22.13 || 23.5"
+      },
+      "why": "Node.js colors the terminal itself, and turns the colors off when the output goes to a file. Stable since version 22.13.",
+      "source": "https://nodejs.org/api/util.html#utilstyletextformat-text-options"
+    },
+    "chart.js": {
+      "use": "@tanstack/charts",
+      "why": "One typed definition draws SVG or Canvas, and grows from a standard chart to one of your own, without a change of library.",
+      "source": "https://tanstack.com/charts/latest/docs/comparison"
+    },
+    "class-validator": {
+      "use": "zod",
+      "why": "The type comes from the schema, so you write it once. Form, router, database and AI libraries accept a Zod schema as it is.",
+      "source": "https://zod.dev/ecosystem"
+    },
+    "classnames": {
+      "use": "cn with Tailwind CSS, else clsx",
+      "why": "clsx takes the same arguments, and weighs 239 bytes.",
+      "source": "https://github.com/lukeed/clsx"
+    },
+    "cmdk": {
+      "use": "the Autocomplete of @base-ui/react",
+      "why": "cmdk is built on the dialog of Radix, so it brings a second set of components into the app.",
+      "source": "https://github.com/dip/cmdk"
+    },
+    "colors": {
+      "use": "styleText from node:util",
+      "needs": {
+        "node": "22.13 || 23.5"
+      },
+      "otherwise": "picocolors",
+      "why": "Node.js colors the terminal itself, and turns the colors off when the output goes to a file. Stable since version 22.13.",
+      "source": "https://nodejs.org/api/util.html#utilstyletextformat-text-options"
+    },
+    "commander": {
+      "use": "parseArgs from node:util",
+      "needs": {
+        "node": "20"
+      },
+      "why": "It is enough for flags and arguments, with nothing to install. Keep commander for a CLI with many commands and a help page.",
+      "source": "https://nodejs.org/api/util.html#utilparseargsconfig"
+    },
+    "concurrently": {
+      "use": "turbo, or pnpm run \"/^(lint|test)$/\"",
+      "why": "Turborepo runs the scripts in parallel and skips those that already passed. pnpm 12 runs every script that matches a pattern at once.",
+      "source": "https://pnpm.io/cli/run"
+    },
+    "cypress": {
+      "use": "@playwright/test",
+      "why": "One test can drive several browsers and several users at once, with the engine of Safari included. Cypress cannot drive two browsers at the same time.",
+      "source": "https://docs.cypress.io/app/references/trade-offs"
+    },
+    "date-fns": {
+      "use": "Temporal",
+      "needs": {
+        "node": "26",
+        "browsers": {
+          "chrome": "144",
+          "firefox": "139",
+          "safari": "27.3"
+        }
+      },
+      "otherwise": "temporal-polyfill",
+      "why": "It is the date API of JavaScript: time zones, durations and calendars, with no plugin. The polyfill weighs less than 20 kB, and goes away on its own day.",
+      "source": "https://github.com/fullcalendar/temporal-polyfill"
+    },
+    "dayjs": {
+      "use": "Temporal",
+      "needs": {
+        "node": "26",
+        "browsers": {
+          "chrome": "144",
+          "firefox": "139",
+          "safari": "27.3"
+        }
+      },
+      "otherwise": "temporal-polyfill",
+      "why": "It is the date API of JavaScript: time zones, durations and calendars, with no plugin. The polyfill weighs less than 20 kB, and goes away on its own day.",
+      "source": "https://github.com/fullcalendar/temporal-polyfill"
+    },
+    "del": {
+      "use": "node:fs",
+      "needs": {
+        "node": "22.17 || 24.0"
+      },
+      "why": "Copy, delete, create folders and search with a pattern are all built into Node.js. glob is stable since version 22.17.",
+      "source": "https://nodejs.org/api/fs.html"
+    },
+    "depcheck": {
+      "use": "fallow",
+      "why": "Dead code, copies, import loops and unused packages in one pass, from one binary written in Rust, instead of three or four tools.",
+      "source": "https://fallow.tools/docs/migration/from-knip.md"
+    },
+    "dependency-cruiser": {
+      "use": "fallow",
+      "why": "Dead code, copies, import loops and unused packages in one pass, from one binary written in Rust, instead of three or four tools.",
+      "source": "https://fallow.tools/docs/migration/from-knip.md"
+    },
+    "diff2html": {
+      "use": "@pierre/diffs",
+      "why": "It draws split or stacked diffs, with comments, line selection and dark mode built in.",
+      "source": "https://diffs.com"
+    },
+    "dotenv": {
+      "use": "node --env-file, or parseEnv from node:util",
+      "needs": {
+        "node": "22.21 || 24.10"
+      },
+      "why": "Node.js reads a .env file by itself, and the flag is stable since version 22.21. Vite, Next.js and Bun do it too.",
+      "source": "https://nodejs.org/api/cli.html#--env-filefile"
+    },
+    "dotenv-cli": {
+      "use": "node --env-file, or parseEnv from node:util",
+      "needs": {
+        "node": "22.21 || 24.10"
+      },
+      "why": "Node.js reads a .env file by itself, and the flag is stable since version 22.21. Vite, Next.js and Bun do it too.",
+      "source": "https://nodejs.org/api/cli.html#--env-filefile"
+    },
+    "draft-js": {
+      "use": "@tiptap/react",
+      "why": "Each feature is an extension that you add, and the interface stays yours. It runs on ProseMirror, and its core is open source.",
+      "source": "https://tiptap.dev"
+    },
+    "env-cmd": {
+      "use": "node --env-file, or parseEnv from node:util",
+      "needs": {
+        "node": "22.21 || 24.10"
+      },
+      "why": "Node.js reads a .env file by itself, and the flag is stable since version 22.21. Vite, Next.js and Bun do it too.",
+      "source": "https://nodejs.org/api/cli.html#--env-filefile"
+    },
+    "eslint": {
+      "use": "oxlint",
+      "why": "Written in Rust, it is 50 to 100 times faster than ESLint in the benchmarks of Oxc. It also runs ESLint plugins, in alpha.",
+      "source": "https://oxc.rs/docs/guide/usage/linter.html"
+    },
+    "eslint-config-airbnb-typescript": {
+      "use": "oxlint",
+      "why": "Written in Rust, it is 50 to 100 times faster than ESLint in the benchmarks of Oxc. It also runs ESLint plugins, in alpha.",
+      "source": "https://oxc.rs/docs/guide/usage/linter.html"
+    },
+    "express": {
+      "use": "@tanstack/react-start, hono, or srvx for a server with no router",
+      "why": "A handler takes a web Request and returns a Response, so the same code runs on Node.js, Bun, Deno and the edge.",
+      "source": "https://hono.dev/docs/"
+    },
+    "express-async-errors": {
+      "use": "@tanstack/react-start, hono, or srvx for a server with no router",
+      "why": "A handler takes a web Request and returns a Response, so the same code runs on Node.js, Bun, Deno and the edge.",
+      "source": "https://hono.dev/docs/"
+    },
+    "express-async-handler": {
+      "use": "@tanstack/react-start, hono, or srvx for a server with no router",
+      "why": "A handler takes a web Request and returns a Response, so the same code runs on Node.js, Bun, Deno and the edge.",
+      "source": "https://hono.dev/docs/"
+    },
+    "fast-glob": {
+      "use": "node:fs",
+      "needs": {
+        "node": "22.17 || 24.0"
+      },
+      "why": "Copy, delete, create folders and search with a pattern are all built into Node.js. glob is stable since version 22.17.",
+      "source": "https://nodejs.org/api/fs.html"
+    },
+    "fastify": {
+      "use": "@tanstack/react-start, hono, or srvx for a server with no router",
+      "why": "A handler takes a web Request and returns a Response, so the same code runs on Node.js, Bun, Deno and the edge.",
+      "source": "https://hono.dev/docs/"
+    },
+    "fetch-mock": {
+      "use": "msw",
+      "why": "It answers the request itself, so your code runs unchanged. The same handlers serve the tests and the browser, which nock cannot do.",
+      "source": "https://mswjs.io/docs/comparison"
+    },
+    "formik": {
+      "use": "@tanstack/react-form",
+      "why": "Every field is typed from your default values, nested lists included. It also waits before it runs an async check, with no code of yours.",
+      "source": "https://tanstack.com/form/latest/docs/comparison"
+    },
+    "fs-extra": {
+      "use": "node:fs",
+      "needs": {
+        "node": "22.17 || 24.0"
+      },
+      "why": "Copy, delete, create folders and search with a pattern are all built into Node.js. glob is stable since version 22.17.",
+      "source": "https://nodejs.org/api/fs.html"
+    },
+    "gatsby": {
+      "use": "@tanstack/react-start",
+      "why": "Start runs on Vite or Rsbuild, and types your routes, links and search params from end to end. Each page chooses full, data-only or no server rendering.",
+      "source": "https://tanstack.com/start/latest/docs/framework/react/comparison"
+    },
+    "glob": {
+      "use": "node:fs",
+      "needs": {
+        "node": "22.17 || 24.0"
+      },
+      "why": "Copy, delete, create folders and search with a pattern are all built into Node.js. glob is stable since version 22.17.",
+      "source": "https://nodejs.org/api/fs.html"
+    },
+    "globby": {
+      "use": "node:fs",
+      "needs": {
+        "node": "22.17 || 24.0"
+      },
+      "why": "Copy, delete, create folders and search with a pattern are all built into Node.js. glob is stable since version 22.17.",
+      "source": "https://nodejs.org/api/fs.html"
+    },
+    "gm": {
+      "use": "sharp",
+      "why": "It runs on libvips, and resizes an image 4 to 5 times faster than ImageMagick and GraphicsMagick.",
+      "source": "https://sharp.pixelplumbing.com"
+    },
+    "got": {
+      "use": "fetch",
+      "why": "It is built in everywhere, with AbortSignal.timeout() for the time limit. Check response.ok yourself, since it does not reject on a 404. TanStack Query adds the cache and the retries.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+    },
+    "gsap": {
+      "use": "CSS first, then motion",
+      "why": "CSS covers most animations. Motion covers the rest, such as gestures, layout and exits, and hands the work to the browser for 120 frames per second.",
+      "source": "https://motion.dev/docs/react"
+    },
+    "gulp": {
+      "use": "vite",
+      "why": "Vite bundles and minifies the files with no task to write.",
+      "source": "https://vite.dev/config/build-options"
+    },
+    "highlight.js": {
+      "use": "@tanstack/highlight, or @pierre/highlights for many languages",
+      "why": "It is small and synchronous, so a page of docs needs no loading state. Choose @pierre/highlights when you need many languages.",
+      "source": "https://tanstack.com/highlight/latest/docs/overview"
+    },
+    "hotkeys-js": {
+      "use": "@tanstack/react-hotkeys",
+      "why": "The key names are typed, and a shortcut waits while someone composes Japanese, Chinese or Korean text.",
+      "source": "https://tanstack.com/hotkeys/latest/docs/overview"
+    },
+    "husky": {
+      "use": "lefthook",
+      "why": "One Go binary runs the checks in parallel and picks the staged files, so one config replaces two tools.",
+      "source": "https://github.com/evilmartians/lefthook"
+    },
+    "i18next": {
+      "use": "@inlang/paraglide-js",
+      "why": "It compiles each message to a function, so a page ships its own messages alone: 13 KiB on the first load, against 25 to 97 KiB for i18next, in its own benchmark.",
+      "source": "https://paraglidejs.com/benchmark"
+    },
+    "io-ts": {
+      "use": "zod",
+      "why": "The type comes from the schema, so you write it once. Form, router, database and AI libraries accept a Zod schema as it is.",
+      "source": "https://zod.dev/ecosystem"
+    },
+    "jasmine": {
+      "use": "vitest",
+      "why": "Runner, assertions, mocks and coverage come in one tool, which reads the config of your app.",
+      "source": "https://vitest.dev/guide/features"
+    },
+    "jest": {
+      "use": "vitest",
+      "why": "ES modules and TypeScript work with no setup, while Jest still calls its support of ES modules experimental. The API is almost the same.",
+      "source": "https://jestjs.io/docs/ecmascript-modules"
+    },
+    "jest-fetch-mock": {
+      "use": "msw",
+      "why": "It answers the request itself, so your code runs unchanged. The same handlers serve the tests and the browser, which nock cannot do.",
+      "source": "https://mswjs.io/docs/comparison"
+    },
+    "jimp": {
+      "use": "sharp",
+      "why": "It runs on libvips, in C, where jimp works in plain JavaScript. The benchmark of sharp shows both.",
+      "source": "https://sharp.pixelplumbing.com/performance/"
+    },
+    "joi": {
+      "use": "zod",
+      "why": "The type comes from the schema, so you write it once. Form, router, database and AI libraries accept a Zod schema as it is.",
+      "source": "https://zod.dev/ecosystem"
+    },
+    "jotai": {
+      "use": "@tanstack/react-store",
+      "why": "Most of a global store is server data, which belongs in TanStack Query. TanStack Store covers the little that is left, and the other TanStack libraries already run on it.",
+      "source": "https://tanstack.com/store/latest/docs/overview"
+    },
+    "jscpd": {
+      "use": "fallow",
+      "why": "Dead code, copies, import loops and unused packages in one pass, from one binary written in Rust, instead of three or four tools.",
+      "source": "https://fallow.tools/docs/migration/from-knip.md"
+    },
+    "kleur": {
+      "use": "styleText from node:util",
+      "needs": {
+        "node": "22.13 || 23.5"
+      },
+      "why": "Node.js colors the terminal itself, and turns the colors off when the output goes to a file. Stable since version 22.13.",
+      "source": "https://nodejs.org/api/util.html#utilstyletextformat-text-options"
+    },
+    "knex": {
+      "use": "drizzle-orm",
+      "why": "It reads like SQL too. Its relational queries also load nested data in one single SQL query, so there is no loop of requests.",
+      "source": "https://orm.drizzle.team/docs/overview"
+    },
+    "knip": {
+      "use": "fallow",
+      "why": "Dead code, copies, import loops and unused packages in one pass, from one binary written in Rust, instead of three or four tools.",
+      "source": "https://fallow.tools/docs/migration/from-knip.md"
+    },
+    "koa": {
+      "use": "@tanstack/react-start, hono, or srvx for a server with no router",
+      "why": "A handler takes a web Request and returns a Response, so the same code runs on Node.js, Bun, Deno and the edge.",
+      "source": "https://hono.dev/docs/"
+    },
+    "ky": {
+      "use": "fetch",
+      "why": "It is built in everywhere, with AbortSignal.timeout() for the time limit. Check response.ok yourself, since it does not reject on a 404. TanStack Query adds the cache and the retries.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+    },
+    "kysely": {
+      "use": "drizzle-orm",
+      "why": "It reads like SQL too. Its relational queries also load nested data in one single SQL query, so there is no loop of requests.",
+      "source": "https://orm.drizzle.team/docs/overview"
+    },
+    "langchain": {
+      "use": "@tanstack/ai",
+      "why": "It is a small typed layer over the model of your choice, with streaming and tools, where LangChain brings a framework to learn.",
+      "source": "https://tanstack.com/ai/latest/docs/getting-started/overview"
+    },
+    "lerna": {
+      "use": "turbo",
+      "why": "The Nx team now maintains Lerna, which hands its tasks to Nx. Turborepo does that part alone, with one small file.",
+      "source": "https://lerna.js.org/docs/lerna-and-nx"
+    },
+    "less": {
+      "use": "native CSS",
+      "needs": {
+        "browsers": {
+          "chrome": "120",
+          "firefox": "117",
+          "safari": "17.2"
+        }
+      },
+      "why": "Nesting, variables and color-mix() are part of CSS. Tailwind 4 also says that it is not made to work with Sass, Less or Stylus.",
+      "source": "https://tailwindcss.com/docs/compatibility"
+    },
+    "lint-staged": {
+      "use": "lefthook",
+      "why": "One Go binary runs the checks in parallel and picks the staged files, so one config replaces two tools.",
+      "source": "https://github.com/evilmartians/lefthook"
+    },
+    "lodash": {
+      "use": "JavaScript itself, then es-toolkit",
+      "why": "groupBy, structuredClone, flat and toSorted are in the language now. For the rest, es-toolkit is about 2 times faster, and its debounce weighs 0.5 kB against 2.9 kB for lodash-es.",
+      "source": "https://es-toolkit.dev/performance.html"
+    },
+    "lodash-es": {
+      "use": "JavaScript itself, then es-toolkit",
+      "why": "groupBy, structuredClone, flat and toSorted are in the language now. For the rest, es-toolkit is about 2 times faster, and its debounce weighs 0.5 kB against 2.9 kB for lodash-es.",
+      "source": "https://es-toolkit.dev/performance.html"
+    },
+    "lodash.debounce": {
+      "use": "@tanstack/react-pacer",
+      "why": "Debounce, throttle, rate limit, queue and batch share one typed API and one set of React hooks. It is still in beta.",
+      "source": "https://tanstack.com/pacer/latest/docs/overview"
+    },
+    "lodash.throttle": {
+      "use": "@tanstack/react-pacer",
+      "why": "Debounce, throttle, rate limit, queue and batch share one typed API and one set of React hooks. It is still in beta.",
+      "source": "https://tanstack.com/pacer/latest/docs/overview"
+    },
+    "log4js": {
+      "use": "pino",
+      "why": "115 ms against 270 ms for Winston and 377 ms for Bunyan on the same logs, in the benchmark of Pino. It writes JSON, which every log service reads.",
+      "source": "https://github.com/pinojs/pino/blob/main/docs/benchmarks.md"
+    },
+    "luxon": {
+      "use": "Temporal",
+      "needs": {
+        "node": "26",
+        "browsers": {
+          "chrome": "144",
+          "firefox": "139",
+          "safari": "27.3"
+        }
+      },
+      "otherwise": "temporal-polyfill",
+      "why": "It is the date API of JavaScript: time zones, durations and calendars, with no plugin. The polyfill weighs less than 20 kB, and goes away on its own day.",
+      "source": "https://github.com/fullcalendar/temporal-polyfill"
+    },
+    "madge": {
+      "use": "fallow",
+      "why": "Dead code, copies, import loops and unused packages in one pass, from one binary written in Rust, instead of three or four tools.",
+      "source": "https://fallow.tools/docs/migration/from-knip.md"
+    },
+    "markdown-it": {
+      "use": "@tanstack/markdown, or @pierre/words for a long streamed answer",
+      "why": "7 kB gzipped, against 12 kB for marked and 52 kB for markdown-it, as TanStack measured. It skips the rare corners of CommonMark.",
+      "source": "https://tanstack.com/markdown/latest"
+    },
+    "marked": {
+      "use": "@tanstack/markdown, or @pierre/words for a long streamed answer",
+      "why": "7 kB gzipped, against 12 kB for marked and 52 kB for markdown-it, as TanStack measured. It skips the rare corners of CommonMark.",
+      "source": "https://tanstack.com/markdown/latest"
+    },
+    "meow": {
+      "use": "parseArgs from node:util",
+      "needs": {
+        "node": "20"
+      },
+      "why": "It is enough for flags and arguments, with nothing to install. Keep commander for a CLI with many commands and a help page.",
+      "source": "https://nodejs.org/api/util.html#utilparseargsconfig"
+    },
+    "microbundle": {
+      "use": "tsdown",
+      "why": "It builds the code and the types on Rolldown and Oxc, in Rust: about 2 times faster than tsup, and up to 8 times for the types, in its own benchmark.",
+      "source": "https://tsdown.dev/advanced/benchmark"
+    },
+    "minimist": {
+      "use": "parseArgs from node:util",
+      "needs": {
+        "node": "20"
+      },
+      "why": "Node.js reads the options and the arguments itself, typed. Stable since version 20.",
+      "source": "https://nodejs.org/api/util.html#utilparseargsconfig"
+    },
+    "mobx": {
+      "use": "@tanstack/react-store",
+      "why": "Most of a global store is server data, which belongs in TanStack Query. TanStack Store covers the little that is left, and the other TanStack libraries already run on it.",
+      "source": "https://tanstack.com/store/latest/docs/overview"
+    },
+    "mobx-react-lite": {
+      "use": "@tanstack/react-store",
+      "why": "Most of a global store is server data, which belongs in TanStack Query. TanStack Store covers the little that is left, and the other TanStack libraries already run on it.",
+      "source": "https://tanstack.com/store/latest/docs/overview"
+    },
+    "mocha": {
+      "use": "vitest",
+      "why": "Runner, assertions, mocks and coverage come in one tool, which reads the config of your app.",
+      "source": "https://vitest.dev/guide/features"
+    },
+    "moment": {
+      "use": "Temporal",
+      "needs": {
+        "node": "26",
+        "browsers": {
+          "chrome": "144",
+          "firefox": "139",
+          "safari": "27.3"
+        }
+      },
+      "otherwise": "temporal-polyfill",
+      "why": "It is the date API of JavaScript: time zones, durations and calendars, with no plugin. The polyfill weighs less than 20 kB, and goes away on its own day.",
+      "source": "https://github.com/fullcalendar/temporal-polyfill"
+    },
+    "mousetrap": {
+      "use": "@tanstack/react-hotkeys",
+      "why": "The key names are typed, and a shortcut waits while someone composes Japanese, Chinese or Korean text.",
+      "source": "https://tanstack.com/hotkeys/latest/docs/overview"
+    },
+    "nanoid": {
+      "use": "crypto.randomUUID()",
+      "needs": {
+        "node": "19",
+        "browsers": {
+          "chrome": "92",
+          "firefox": "95",
+          "safari": "15.4"
+        }
+      },
+      "why": "One call gives a random v4 id from a secure source. In a browser, the page has to be on HTTPS.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID"
+    },
+    "nanostores": {
+      "use": "@tanstack/react-store",
+      "why": "Most of a global store is server data, which belongs in TanStack Query. TanStack Store covers the little that is left, and the other TanStack libraries already run on it.",
+      "source": "https://tanstack.com/store/latest/docs/overview"
+    },
+    "next": {
+      "use": "@tanstack/react-start",
+      "why": "Start runs on Vite or Rsbuild, and types your routes, links and search params from end to end. Each page chooses full, data-only or no server rendering.",
+      "source": "https://tanstack.com/start/latest/docs/framework/react/comparison"
+    },
+    "next-auth": {
+      "use": "better-auth",
+      "why": "The Better Auth team now maintains Auth.js, and recommends Better Auth for a new project. Your users stay in your own database.",
+      "source": "https://www.better-auth.com/blog/authjs-joins-better-auth"
+    },
+    "nock": {
+      "use": "msw",
+      "why": "It answers the request itself, so your code runs unchanged. The same handlers serve the tests and the browser, which nock cannot do.",
+      "source": "https://mswjs.io/docs/comparison"
+    },
+    "node-sass": {
+      "use": "native CSS",
+      "needs": {
+        "browsers": {
+          "chrome": "120",
+          "firefox": "117",
+          "safari": "17.2"
+        }
+      },
+      "otherwise": "sass",
+      "why": "Nesting, variables and color-mix() are part of CSS. Tailwind 4 also says that it is not made to work with Sass, Less or Stylus.",
+      "source": "https://tailwindcss.com/docs/compatibility"
+    },
+    "node-uuid": {
+      "use": "crypto.randomUUID()",
+      "needs": {
+        "node": "19",
+        "browsers": {
+          "chrome": "92",
+          "firefox": "95",
+          "safari": "15.4"
+        }
+      },
+      "otherwise": "uuid",
+      "why": "One call gives a random v4 id from a secure source. In a browser, the page has to be on HTTPS.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID"
+    },
+    "nodemon": {
+      "use": "node --watch",
+      "needs": {
+        "node": "22"
+      },
+      "why": "Node.js restarts on a change by itself, and the flag is stable since version 22.",
+      "source": "https://nodejs.org/api/cli.html#--watch"
+    },
+    "notistack": {
+      "use": "sonner",
+      "why": "One toast() call works from any file, with promises, actions and a swipe to close.",
+      "source": "https://sonner.emilkowal.ski"
+    },
+    "npm-run-all": {
+      "use": "turbo, or pnpm run \"/^(lint|test)$/\"",
+      "why": "Turborepo runs the scripts in parallel and skips those that already passed. pnpm 12 runs every script that matches a pattern at once.",
+      "source": "https://pnpm.io/cli/run"
+    },
+    "npm-run-all2": {
+      "use": "turbo, or pnpm run \"/^(lint|test)$/\"",
+      "why": "Turborepo runs the scripts in parallel and skips those that already passed. pnpm 12 runs every script that matches a pattern at once.",
+      "source": "https://pnpm.io/cli/run"
+    },
+    "nuqs": {
+      "use": "the search params of @tanstack/react-router",
+      "why": "The router already reads, validates and types the URL, so a second library would do it twice.",
+      "source": "https://tanstack.com/router/latest/docs/guide/search-params"
+    },
+    "nx": {
+      "use": "turbo",
+      "why": "It caches the scripts that you already have, with one small file and no plugin to learn.",
+      "source": "https://turborepo.dev/docs"
+    },
+    "nyc": {
+      "use": "vitest",
+      "why": "Runner, assertions, mocks and coverage come in one tool, which reads the config of your app.",
+      "source": "https://vitest.dev/guide/features"
+    },
+    "p-limit": {
+      "use": "limitAsync or Semaphore from es-toolkit",
+      "why": "Both cap how many tasks run at once, in a library that you may already have for its other helpers.",
+      "source": "https://es-toolkit.dev/reference/promise/Semaphore.html"
+    },
+    "p-queue": {
+      "use": "limitAsync or Semaphore from es-toolkit",
+      "why": "Both cap how many tasks run at once, in a library that you may already have for its other helpers.",
+      "source": "https://es-toolkit.dev/reference/promise/Semaphore.html"
+    },
+    "parcel": {
+      "use": "vite",
+      "why": "Vite takes the plugins of Rollup, so almost every tool has one for it, and it builds with Rolldown, a bundler written in Rust.",
+      "source": "https://vite.dev/blog/announcing-vite8"
+    },
+    "passport": {
+      "use": "better-auth",
+      "why": "Passport checks who someone is, and leaves the sessions, the database and the sign-up to you. Better Auth brings them, typed, in your own database.",
+      "source": "https://www.better-auth.com/docs/introduction"
+    },
+    "picocolors": {
+      "use": "styleText from node:util",
+      "needs": {
+        "node": "22.13 || 23.5"
+      },
+      "why": "Node.js colors the terminal itself, and turns the colors off when the output goes to a file. Stable since version 22.13.",
+      "source": "https://nodejs.org/api/util.html#utilstyletextformat-text-options"
+    },
+    "postcss-import": {
+      "use": "Lightning CSS in Vite",
+      "why": "It joins the files of an @import into one, so the PostCSS plugin can go.",
+      "source": "https://lightningcss.dev/bundling.html"
+    },
+    "prettier": {
+      "use": "oxfmt",
+      "why": "Written in Rust: 44 ms against 416 ms for a commit of 5 files, in the benchmark of Oxc. It aims at the same output, so the switch barely touches your code.",
+      "source": "https://github.com/oxc-project/bench-formatter"
+    },
+    "prisma": {
+      "use": "drizzle-orm",
+      "why": "Your schema is plain TypeScript, so there is no client to generate after each change. On npm it weighs 11 MB with no dependency, against 74 MB for @prisma/client.",
+      "source": "https://orm.drizzle.team/docs/overview"
+    },
+    "prismjs": {
+      "use": "@tanstack/highlight, or @pierre/highlights for many languages",
+      "why": "It is small and synchronous, so a page of docs needs no loading state. Choose @pierre/highlights when you need many languages.",
+      "source": "https://tanstack.com/highlight/latest/docs/overview"
+    },
+    "puppeteer": {
+      "use": "playwright, with @playwright/test for tests",
+      "why": "Puppeteer drives Chrome and Firefox. Playwright adds the engine of Safari, a test runner and tests in parallel.",
+      "source": "https://playwright.dev"
+    },
+    "quill": {
+      "use": "@tiptap/react",
+      "why": "Each feature is an extension that you add, and the interface stays yours. It runs on ProseMirror, and its core is open source.",
+      "source": "https://tiptap.dev"
+    },
+    "radix-ui": {
+      "use": "@base-ui/react",
+      "why": "It comes from the creators of Radix, Floating UI and Material UI. One package holds the dialog, the drawer, the autocomplete and the toast, with no style to undo.",
+      "source": "https://base-ui.com/react/overview/about"
+    },
+    "ramda": {
+      "use": "JavaScript itself, then es-toolkit",
+      "why": "groupBy, structuredClone, flat and toSorted are in the language now. For the rest, es-toolkit is about 2 times faster, and its debounce weighs 0.5 kB against 2.9 kB for lodash-es.",
+      "source": "https://es-toolkit.dev/performance.html"
+    },
+    "react-apexcharts": {
+      "use": "@tanstack/charts",
+      "why": "One typed definition draws SVG or Canvas, and grows from a standard chart to one of your own, without a change of library.",
+      "source": "https://tanstack.com/charts/latest/docs/comparison"
+    },
+    "react-beautiful-dnd": {
+      "use": "@dnd-kit/react",
+      "why": "It handles the mouse, touch and the keyboard, for lists and for free positions. The last release of react-dnd dates from 2022.",
+      "source": "https://dndkit.com"
+    },
+    "react-chartjs-2": {
+      "use": "@tanstack/charts",
+      "why": "One typed definition draws SVG or Canvas, and grows from a standard chart to one of your own, without a change of library.",
+      "source": "https://tanstack.com/charts/latest/docs/comparison"
+    },
+    "react-data-grid": {
+      "use": "@tanstack/react-table",
+      "why": "It brings the sorting, the filters, the groups and the selection, and leaves the markup to you. The table looks like your app, not like a widget.",
+      "source": "https://tanstack.com/table/latest"
+    },
+    "react-diff-viewer": {
+      "use": "@pierre/diffs",
+      "why": "It draws split or stacked diffs, with comments, line selection and dark mode built in.",
+      "source": "https://diffs.com"
+    },
+    "react-diff-viewer-continued": {
+      "use": "@pierre/diffs",
+      "why": "It draws split or stacked diffs, with comments, line selection and dark mode built in.",
+      "source": "https://diffs.com"
+    },
+    "react-dnd": {
+      "use": "@dnd-kit/react",
+      "why": "It handles the mouse, touch and the keyboard, for lists and for free positions. The last release of react-dnd dates from 2022.",
+      "source": "https://dndkit.com"
+    },
+    "react-final-form": {
+      "use": "@tanstack/react-form",
+      "why": "Every field is typed from your default values, nested lists included. It also waits before it runs an async check, with no code of yours.",
+      "source": "https://tanstack.com/form/latest/docs/comparison"
+    },
+    "react-hook-form": {
+      "use": "@tanstack/react-form",
+      "why": "Every field is typed from your default values, nested lists included. It also waits before it runs an async check, with no code of yours.",
+      "source": "https://tanstack.com/form/latest/docs/comparison"
+    },
+    "react-hot-toast": {
+      "use": "sonner",
+      "why": "One toast() call works from any file, with promises, actions and a swipe to close.",
+      "source": "https://sonner.emilkowal.ski"
+    },
+    "react-hotkeys-hook": {
+      "use": "@tanstack/react-hotkeys",
+      "why": "The key names are typed, and a shortcut waits while someone composes Japanese, Chinese or Korean text.",
+      "source": "https://tanstack.com/hotkeys/latest/docs/overview"
+    },
+    "react-i18next": {
+      "use": "@inlang/paraglide-js",
+      "why": "It compiles each message to a function, so a page ships its own messages alone: 13 KiB on the first load, against 25 to 97 KiB for i18next, in its own benchmark.",
+      "source": "https://paraglidejs.com/benchmark"
+    },
+    "react-icons": {
+      "use": "lucide-react",
+      "why": "This rule is about one family of icons for the whole app, more than about a better one. Lucide ships only the icons that you import. Simple Icons has the logos of brands.",
+      "source": "https://lucide.dev/guide/packages/lucide-react"
+    },
+    "react-intl": {
+      "use": "@inlang/paraglide-js",
+      "why": "It compiles each message to a typed function, so a page ships its own messages alone, and a missing one is a type error.",
+      "source": "https://paraglidejs.com"
+    },
+    "react-markdown": {
+      "use": "@tanstack/markdown, or @pierre/words for a long streamed answer",
+      "why": "7 kB gzipped, against 12 kB for marked and 52 kB for markdown-it, as TanStack measured. It skips the rare corners of CommonMark.",
+      "source": "https://tanstack.com/markdown/latest"
+    },
+    "react-modal": {
+      "use": "@base-ui/react",
+      "why": "It comes from the creators of Radix, Floating UI and Material UI. One package holds the dialog, the drawer, the autocomplete and the toast, with no style to undo.",
+      "source": "https://base-ui.com/react/overview/about"
+    },
+    "react-quill": {
+      "use": "@tiptap/react",
+      "why": "Each feature is an extension that you add, and the interface stays yours. It runs on ProseMirror, and its core is open source.",
+      "source": "https://tiptap.dev"
+    },
+    "react-redux": {
+      "use": "@tanstack/react-store",
+      "why": "Most of a global store is server data, which belongs in TanStack Query. TanStack Store covers the little that is left, and the other TanStack libraries already run on it.",
+      "source": "https://tanstack.com/store/latest/docs/overview"
+    },
+    "react-router": {
+      "use": "@tanstack/react-router",
+      "why": "Search params are validated and typed, so a filter in the URL is as safe as a prop. React Router leaves that to you.",
+      "source": "https://tanstack.com/router/latest/docs/framework/react/comparison"
+    },
+    "react-router-dom": {
+      "use": "@tanstack/react-router",
+      "why": "Search params are validated and typed, so a filter in the URL is as safe as a prop. React Router leaves that to you.",
+      "source": "https://tanstack.com/router/latest/docs/framework/react/comparison"
+    },
+    "react-spring": {
+      "use": "CSS first, then motion",
+      "why": "CSS covers most animations. Motion covers the rest, such as gestures, layout and exits, and hands the work to the browser for 120 frames per second.",
+      "source": "https://motion.dev/docs/react"
+    },
+    "react-syntax-highlighter": {
+      "use": "@tanstack/highlight, or @pierre/highlights for many languages",
+      "why": "It is small and synchronous, so a page of docs needs no loading state. Choose @pierre/highlights when you need many languages.",
+      "source": "https://tanstack.com/highlight/latest/docs/overview"
+    },
+    "react-test-renderer": {
+      "use": "@testing-library/react, or @testing-library/react-native 14",
+      "why": "React 19 deprecated it, because it does not test what a browser shows.",
+      "source": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide"
+    },
+    "react-toastify": {
+      "use": "sonner",
+      "why": "One toast() call works from any file, with promises, actions and a swipe to close.",
+      "source": "https://sonner.emilkowal.ski"
+    },
+    "react-transition-group": {
+      "use": "CSS first, then motion",
+      "why": "CSS covers most animations. Motion covers the rest, such as gestures, layout and exits, and hands the work to the browser for 120 frames per second.",
+      "source": "https://motion.dev/docs/react"
+    },
+    "react-virtualized": {
+      "use": "@tanstack/react-virtual",
+      "why": "It is one hook around your own markup: rows, columns or a grid, with sizes that it measures by itself.",
+      "source": "https://tanstack.com/virtual/latest/docs/introduction"
+    },
+    "react-virtuoso": {
+      "use": "@tanstack/react-virtual",
+      "why": "It is one hook around your own markup: rows, columns or a grid, with sizes that it measures by itself.",
+      "source": "https://tanstack.com/virtual/latest/docs/introduction"
+    },
+    "react-window": {
+      "use": "@tanstack/react-virtual",
+      "why": "It is one hook around your own markup: rows, columns or a grid, with sizes that it measures by itself.",
+      "source": "https://tanstack.com/virtual/latest/docs/introduction"
+    },
+    "recharts": {
+      "use": "@tanstack/charts",
+      "why": "One typed definition draws SVG or Canvas, and grows from a standard chart to one of your own, without a change of library.",
+      "source": "https://tanstack.com/charts/latest/docs/comparison"
+    },
+    "recoil": {
+      "use": "@tanstack/react-store",
+      "why": "Most of a global store is server data, which belongs in TanStack Query. TanStack Store covers the little that is left, and the other TanStack libraries already run on it.",
+      "source": "https://tanstack.com/store/latest/docs/overview"
+    },
+    "redaxios": {
+      "use": "fetch",
+      "why": "It is built in everywhere, with AbortSignal.timeout() for the time limit. Check response.ok yourself, since it does not reject on a 404. TanStack Query adds the cache and the retries.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+    },
+    "redux": {
+      "use": "@tanstack/react-store",
+      "why": "Most of a global store is server data, which belongs in TanStack Query. TanStack Store covers the little that is left, and the other TanStack libraries already run on it.",
+      "source": "https://tanstack.com/store/latest/docs/overview"
+    },
+    "release-it": {
+      "use": "release-please",
+      "why": "It opens a pull request with the next version, so you see the release before it leaves.",
+      "source": "https://github.com/googleapis/release-please"
+    },
+    "rollup": {
+      "use": "vite, or tsdown for a library",
+      "why": "Both run on Rolldown, which takes the plugins of Rollup: 1.6 s against 40 s to bundle 19,000 modules, in its own benchmark.",
+      "source": "https://rolldown.rs"
+    },
+    "run-sequence": {
+      "use": "vite",
+      "why": "Vite bundles and minifies the files with no task to write.",
+      "source": "https://vite.dev/config/build-options"
+    },
+    "runtypes": {
+      "use": "zod",
+      "why": "The type comes from the schema, so you write it once. Form, router, database and AI libraries accept a Zod schema as it is.",
+      "source": "https://zod.dev/ecosystem"
+    },
+    "sass": {
+      "use": "native CSS",
+      "needs": {
+        "browsers": {
+          "chrome": "120",
+          "firefox": "117",
+          "safari": "17.2"
+        }
+      },
+      "why": "Nesting, variables and color-mix() are part of CSS. Tailwind 4 also says that it is not made to work with Sass, Less or Stylus.",
+      "source": "https://tailwindcss.com/docs/compatibility"
+    },
+    "satori": {
+      "use": "takumi-js",
+      "why": "It draws JSX straight to a PNG, tables and animations included, in Rust. Satori stops at an SVG, and needs a second tool.",
+      "source": "https://takumi.kane.tw/docs/migration/satori"
+    },
+    "semantic-release": {
+      "use": "release-please",
+      "why": "It opens a pull request with the next version, so you see the release before it leaves.",
+      "source": "https://github.com/googleapis/release-please"
+    },
+    "sequelize": {
+      "use": "drizzle-orm",
+      "why": "Drizzle infers the type of every query from the schema, with no decorator and no class to keep in step. It has no dependency.",
+      "source": "https://orm.drizzle.team/docs/overview"
+    },
+    "shiki": {
+      "use": "@tanstack/highlight, or @pierre/highlights for many languages",
+      "why": "It is small and synchronous, so a page of docs needs no loading state. Choose @pierre/highlights when you need many languages.",
+      "source": "https://tanstack.com/highlight/latest/docs/overview"
+    },
+    "simple-git-hooks": {
+      "use": "lefthook",
+      "why": "One Go binary runs the checks in parallel and picks the staged files, so one config replaces two tools.",
+      "source": "https://github.com/evilmartians/lefthook"
+    },
+    "sinon": {
+      "use": "vitest",
+      "why": "Runner, assertions, mocks and coverage come in one tool, which reads the config of your app.",
+      "source": "https://vitest.dev/guide/features"
+    },
+    "slate": {
+      "use": "@tiptap/react",
+      "why": "Each feature is an extension that you add, and the interface stays yours. It runs on ProseMirror, and its core is open source.",
+      "source": "https://tiptap.dev"
+    },
+    "streamdown": {
+      "use": "@pierre/words",
+      "why": "A WebAssembly renderer: 12 ms of work on a streamed answer, against 70 ms for Streamdown, in the benchmark of its authors.",
+      "source": "https://diffs.com/words"
+    },
+    "stylus": {
+      "use": "native CSS",
+      "needs": {
+        "browsers": {
+          "chrome": "120",
+          "firefox": "117",
+          "safari": "17.2"
+        }
+      },
+      "why": "Nesting, variables and color-mix() are part of CSS. Tailwind 4 also says that it is not made to work with Sass, Less or Stylus.",
+      "source": "https://tailwindcss.com/docs/compatibility"
+    },
+    "superagent": {
+      "use": "fetch",
+      "why": "It is built in everywhere, with AbortSignal.timeout() for the time limit. Check response.ok yourself, since it does not reject on a 404. TanStack Query adds the cache and the retries.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+    },
+    "superstruct": {
+      "use": "zod",
+      "why": "The type comes from the schema, so you write it once. Form, router, database and AI libraries accept a Zod schema as it is.",
+      "source": "https://zod.dev/ecosystem"
+    },
+    "swr": {
+      "use": "@tanstack/react-query",
+      "why": "It has a stale time per query, and cancels a request that nobody waits for. SWR has neither.",
+      "source": "https://tanstack.com/query/latest/docs/framework/react/comparison"
+    },
+    "tailwind-merge": {
+      "use": "cn",
+      "why": "It joins classes and settles their conflicts in one call: 10 ns against 320 ns for clsx with tailwind-merge, in its own benchmark. Your code does not change.",
+      "source": "https://github.com/shadcn-ui/cn"
+    },
+    "tailwind-variants": {
+      "use": "class-variance-authority",
+      "why": "The components of shadcn/ui are written with it, so one app keeps one way to write a variant.",
+      "source": "https://cva.style/docs"
+    },
+    "tailwindcss-animate": {
+      "use": "tw-animate-css",
+      "needs": {
+        "browsers": {
+          "chrome": "111",
+          "firefox": "128",
+          "safari": "16.4"
+        }
+      },
+      "why": "shadcn/ui deprecated the first one for the second, which is made for Tailwind 4.",
+      "source": "https://ui.shadcn.com/docs/tailwind-v4"
+    },
+    "throttle-debounce": {
+      "use": "@tanstack/react-pacer",
+      "why": "Debounce, throttle, rate limit, queue and batch share one typed API and one set of React hooks. It is still in beta.",
+      "source": "https://tanstack.com/pacer/latest/docs/overview"
+    },
+    "tinykeys": {
+      "use": "@tanstack/react-hotkeys",
+      "why": "The key names are typed, and a shortcut waits while someone composes Japanese, Chinese or Korean text.",
+      "source": "https://tanstack.com/hotkeys/latest/docs/overview"
+    },
+    "tippy.js": {
+      "use": "@base-ui/react",
+      "why": "It has a maintained drawer and tooltip, next to every other component that you need.",
+      "source": "https://base-ui.com/react/overview/about"
+    },
+    "ts-jest": {
+      "use": "vitest",
+      "why": "ES modules and TypeScript work with no setup, while Jest still calls its support of ES modules experimental. The API is almost the same.",
+      "source": "https://jestjs.io/docs/ecmascript-modules"
+    },
+    "ts-node": {
+      "use": "node, or vite-node when the script uses the aliases of the app",
+      "needs": {
+        "node": "22.18 || 24.3"
+      },
+      "otherwise": "tsx",
+      "why": "Node.js runs a TypeScript file as it is since version 22.18, with nothing to install.",
+      "source": "https://nodejs.org/api/typescript.html"
+    },
+    "ts-prune": {
+      "use": "fallow",
+      "why": "Dead code, copies, import loops and unused packages in one pass, from one binary written in Rust, instead of three or four tools.",
+      "source": "https://fallow.tools/docs/migration/from-knip.md"
+    },
+    "tsdx": {
+      "use": "tsdown",
+      "why": "It builds the code and the types on Rolldown and Oxc, in Rust: about 2 times faster than tsup, and up to 8 times for the types, in its own benchmark.",
+      "source": "https://tsdown.dev/advanced/benchmark"
+    },
+    "tslint": {
+      "use": "oxlint",
+      "why": "Written in Rust: 0.2 s against 21 s for ESLint on the same code, in the benchmark of Oxc. It also runs most ESLint plugins, in alpha.",
+      "source": "https://github.com/oxc-project/bench-linter"
+    },
+    "tsx": {
+      "use": "node, or vite-node when the script uses the aliases of the app",
+      "needs": {
+        "node": "22.18 || 24.3"
+      },
+      "why": "Node.js runs a .ts file as it is since version 22.18, with nothing to install. Keep tsx for .tsx files.",
+      "source": "https://nodejs.org/api/typescript.html"
+    },
+    "typebox": {
+      "use": "zod, or zod/mini where every kilobyte counts",
+      "why": "They are good too. zod/mini weighs 1.9 kB gzipped for the core, so the size is no longer a reason to leave the schema library that the others support first.",
+      "source": "https://zod.dev/v4"
+    },
+    "typeorm": {
+      "use": "drizzle-orm",
+      "why": "Drizzle infers the type of every query from the schema, with no decorator and no class to keep in step. It has no dependency.",
+      "source": "https://orm.drizzle.team/docs/overview"
+    },
+    "typescript-eslint": {
+      "use": "oxlint",
+      "why": "Written in Rust, it is 50 to 100 times faster than ESLint in the benchmarks of Oxc. It also runs ESLint plugins, in alpha.",
+      "source": "https://oxc.rs/docs/guide/usage/linter.html"
+    },
+    "unbuild": {
+      "use": "tsdown",
+      "why": "It builds the code and the types on Rolldown and Oxc, in Rust: about 2 times faster than tsup, and up to 8 times for the types, in its own benchmark.",
+      "source": "https://tsdown.dev/advanced/benchmark"
+    },
+    "underscore": {
+      "use": "JavaScript itself, then es-toolkit",
+      "why": "groupBy, structuredClone, flat and toSorted are in the language now. For the rest, es-toolkit is about 2 times faster, and its debounce weighs 0.5 kB against 2.9 kB for lodash-es.",
+      "source": "https://es-toolkit.dev/performance.html"
+    },
+    "unimported": {
+      "use": "fallow",
+      "why": "Dead code, copies, import loops and unused packages in one pass, from one binary written in Rust, instead of three or four tools.",
+      "source": "https://fallow.tools/docs/migration/from-knip.md"
+    },
+    "urql": {
+      "use": "@tanstack/react-query",
+      "why": "It works with REST and GraphQL alike, so one library holds every kind of server data.",
+      "source": "https://tanstack.com/query/latest/docs/framework/react/graphql"
+    },
+    "use-debounce": {
+      "use": "@tanstack/react-pacer",
+      "why": "Debounce, throttle, rate limit, queue and batch share one typed API and one set of React hooks. It is still in beta.",
+      "source": "https://tanstack.com/pacer/latest/docs/overview"
+    },
+    "uuid": {
+      "use": "crypto.randomUUID()",
+      "needs": {
+        "node": "19",
+        "browsers": {
+          "chrome": "92",
+          "firefox": "95",
+          "safari": "15.4"
+        }
+      },
+      "why": "One call gives a random v4 id from a secure source. In a browser, the page has to be on HTTPS.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID"
+    },
+    "valibot": {
+      "use": "zod, or zod/mini where every kilobyte counts",
+      "why": "They are good too. zod/mini weighs 1.9 kB gzipped for the core, so the size is no longer a reason to leave the schema library that the others support first.",
+      "source": "https://zod.dev/v4"
+    },
+    "valtio": {
+      "use": "@tanstack/react-store",
+      "why": "Most of a global store is server data, which belongs in TanStack Query. TanStack Store covers the little that is left, and the other TanStack libraries already run on it.",
+      "source": "https://tanstack.com/store/latest/docs/overview"
+    },
+    "vaul": {
+      "use": "@base-ui/react",
+      "why": "It has a maintained drawer and tooltip, next to every other component that you need.",
+      "source": "https://base-ui.com/react/overview/about"
+    },
+    "victory": {
+      "use": "@tanstack/charts",
+      "why": "One typed definition draws SVG or Canvas, and grows from a standard chart to one of your own, without a change of library.",
+      "source": "https://tanstack.com/charts/latest/docs/comparison"
+    },
+    "vuex": {
+      "use": "pinia",
+      "why": "Pinia is the official state library of Vue now. Vuex is unlikely to get new features.",
+      "source": "https://vuex.vuejs.org"
+    },
+    "webpack": {
+      "use": "vite",
+      "why": "TypeScript, JSX, CSS and hot reload work with no loader and no config. Vite 8 builds with Rolldown, a bundler written in Rust.",
+      "source": "https://vite.dev/blog/announcing-vite8"
+    },
+    "webpack-cli": {
+      "use": "vite",
+      "why": "TypeScript, JSX, CSS and hot reload work with no loader and no config. Vite 8 builds with Rolldown, a bundler written in Rust.",
+      "source": "https://vite.dev/blog/announcing-vite8"
+    },
+    "webpack-dev-server": {
+      "use": "vite",
+      "why": "TypeScript, JSX, CSS and hot reload work with no loader and no config. Vite 8 builds with Rolldown, a bundler written in Rust.",
+      "source": "https://vite.dev/blog/announcing-vite8"
+    },
+    "winston": {
+      "use": "pino",
+      "why": "115 ms against 270 ms for Winston and 377 ms for Bunyan on the same logs, in the benchmark of Pino. It writes JSON, which every log service reads.",
+      "source": "https://github.com/pinojs/pino/blob/main/docs/benchmarks.md"
+    },
+    "wouter": {
+      "use": "@tanstack/react-router",
+      "why": "Search params are validated and typed, so a filter in the URL is as safe as a prop. React Router leaves that to you.",
+      "source": "https://tanstack.com/router/latest/docs/framework/react/comparison"
+    },
+    "yargs": {
+      "use": "parseArgs from node:util",
+      "needs": {
+        "node": "20"
+      },
+      "why": "It is enough for flags and arguments, with nothing to install. Keep commander for a CLI with many commands and a help page.",
+      "source": "https://nodejs.org/api/util.html#utilparseargsconfig"
+    },
+    "yup": {
+      "use": "zod",
+      "why": "The type comes from the schema, so you write it once. Form, router, database and AI libraries accept a Zod schema as it is.",
+      "source": "https://zod.dev/ecosystem"
+    },
+    "zustand": {
+      "use": "@tanstack/react-store",
+      "why": "Most of a global store is server data, which belongs in TanStack Query. TanStack Store covers the little that is left, and the other TanStack libraries already run on it.",
+      "source": "https://tanstack.com/store/latest/docs/overview"
+    }
+  }
+}

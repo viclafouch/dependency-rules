@@ -1,0 +1,286 @@
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { describe, expect, it, vi } from 'vitest'
+import { z } from 'zod'
+import opinionated from '../opinionated.json' with { type: 'json' }
+import recommended from '../recommended.json' with { type: 'json' }
+import type { Rule } from '../src/config.ts'
+import { BROWSER_NAMES, type BrowserName } from '../src/needs.ts'
+import { createTargetReader } from '../src/target.ts'
+import {
+  compareVersions,
+  OLDEST_VERSION,
+  parseVersion
+} from '../src/version.ts'
+import { createTestFolder } from './temporary-folder.ts'
+
+const DAY = new Date('2026-12-29')
+const NAMES_OF_BROWSER = {
+  chrome: ['chrome', 'chrome_android', 'edge'],
+  firefox: ['firefox', 'firefox_android'],
+  safari: ['safari', 'safari_ios']
+} as const satisfies Record<BrowserName, readonly string[]>
+const FEATURES = {
+  ':focus-visible': 'focus-visible',
+  '@container': 'container-queries',
+  BroadcastChannel: 'broadcast-channel',
+  'Intl.Segmenter': 'intl-segmenter',
+  'ReadableStream and WritableStream': 'streams',
+  'CSS scroll-driven animations': 'scroll-driven-animations',
+  Temporal: 'temporal',
+  URLPattern: 'urlpattern',
+  'anchor-name and position-anchor': 'anchor-positioning',
+  'native CSS': 'nesting',
+  'scroll-behavior: smooth': 'scroll-behavior',
+  'structuredClone()': 'structured-clone',
+  'the <dialog> element': 'dialog',
+  'the inert attribute': 'inert',
+  'the popover attribute': 'popover'
+} as const satisfies Record<string, string>
+const BROWSERS_WITH_RANDOM_UUID = {
+  chrome: '92',
+  firefox: '95',
+  safari: '15.4'
+}
+const BROWSERS_OF_TAILWIND_4 = { chrome: '111', firefox: '128', safari: '16.4' }
+const DATA_SCHEMA = z.object({
+  features: z.record(
+    z.string(),
+    z.object({
+      status: z.object({ support: z.record(z.string(), z.string()) }).optional()
+    })
+  )
+})
+const { features } = DATA_SCHEMA.parse(
+  JSON.parse(
+    readFileSync(new URL(import.meta.resolve('web-features/data.json')), 'utf8')
+  )
+)
+
+const readTarget = (
+  files: Readonly<Record<string, string>>,
+  asked: Parameters<typeof createTargetReader>[1] = {}
+) => {
+  vi.useFakeTimers({ now: DAY })
+  const folder = createTestFolder()
+
+  for (const [path, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(folder, path)), { recursive: true })
+    writeFileSync(join(folder, path), content)
+  }
+
+  const target = createTargetReader(folder, asked)('apps/web')
+  vi.useRealTimers()
+
+  return target.label
+}
+
+const readNewest = (versions: readonly (string | undefined)[]) => {
+  return versions
+    .map((text = '') => {
+      return { text, version: parseVersion(text, 0) ?? OLDEST_VERSION }
+    })
+    .toSorted((first, second) => {
+      return compareVersions(second.version, first.version)
+    })
+    .at(0)?.text
+}
+
+const readSupport = (feature: string) => {
+  const support = features[feature]?.status?.support ?? {}
+
+  return Object.fromEntries(
+    BROWSER_NAMES.map((name) => {
+      return [
+        name,
+        readNewest(
+          NAMES_OF_BROWSER[name].map((key) => {
+            return support[key]
+          })
+        )
+      ]
+    })
+  )
+}
+
+const OFFICIAL_BROWSERS = new Map([
+  ...Object.entries(FEATURES).map(([use, feature]) => {
+    return [use, readSupport(feature)] as const
+  }),
+  ['crypto.randomUUID()', BROWSERS_WITH_RANDOM_UUID] as const,
+  ['tw-animate-css', BROWSERS_OF_TAILWIND_4] as const
+])
+
+describe(createTargetReader, () => {
+  it.each([
+    [
+      'the oldest version of `engines`',
+      { 'package.json': '{"engines":{"node":"^22.18.0 || >=24"}}' },
+      'Node.js 22.18,'
+    ],
+    [
+      'the workspace before the root',
+      {
+        'package.json': '{"engines":{"node":"26.x"}}',
+        'apps/web/package.json': '{"engines":{"node":">=20.19 <23"}}'
+      },
+      'Node.js 20.19,'
+    ],
+    [
+      '`devEngines`',
+      {
+        'package.json':
+          '{"devEngines":{"runtime":[{"name":"bun"},{"name":"node","version":"^24.4"}]}}'
+      },
+      'Node.js 24.4,'
+    ],
+    ['.nvmrc', { '.nvmrc': '# since 2024\nv24\n' }, 'Node.js 24,'],
+    ['the name of a line', { '.nvmrc': 'lts/hydrogen' }, 'Node.js 18,'],
+    [
+      'a range with no oldest version',
+      { 'package.json': '{"engines":{"node":"<23"}}' },
+      'Node.js 0.0,'
+    ],
+    [
+      'the Node.js that runs, when nothing names one',
+      { '.nvmrc': 'lts/*' },
+      `Node.js ${process.versions.node.split('.', 2).join('.')},`
+    ],
+    [
+      'browsers by their version',
+      { '.browserslistrc': '# ours\nchrome >= 120\nios_saf 17.2, edge 118' },
+      ', Chrome 118, Safari 17.2'
+    ],
+    [
+      'the browsers of a year',
+      { 'package.json': '{"browserslist":"baseline 2024"}' },
+      ', Chrome 130, Firefox 132, Safari 18.2'
+    ],
+    [
+      'a query of browserslist, with no browserslist in the project',
+      { '.browserslistrc': 'last 1 chrome version\nnot dead' },
+      ', Chrome '
+    ],
+    [
+      'the browsers of production',
+      {
+        'package.json':
+          '{"browserslist":{"production":["ie 11"],"development":["chrome 150"]}}'
+      },
+      ', Internet Explorer'
+    ],
+    [
+      'a production section',
+      {
+        browserslist: '[development]\nchrome 150\n[production]\nchrome 111\n'
+      },
+      ', Chrome 111'
+    ],
+    [
+      'a query that only the browserslist of the project knows',
+      {
+        'package.json': '{"browserslist":["last 3 moons"]}',
+        'node_modules/browserslist/index.js':
+          "module.exports = () => ['chrome 143', 'ios_saf 17.2-17.3', 'op_mini all']"
+      },
+      ', Chrome 143, Safari 17.2'
+    ],
+    [
+      'every browser of a line with `or`',
+      { '.browserslistrc': 'chrome 144 or safari 12' },
+      ', Chrome 144, Safari 12'
+    ],
+    [
+      'old browsers beside a query',
+      { '.browserslistrc': 'chrome 60\nsafari 11\nnot dead' },
+      ', Chrome 60, Safari 11'
+    ],
+    [
+      'Internet Explorer in a query that names it',
+      { '.browserslistrc': 'last 2 ie versions, chrome 100' },
+      ', Internet Explorer'
+    ],
+    [
+      'no Internet Explorer in a query that does not name it',
+      { '.browserslistrc': 'last 2 versions' },
+      ', Chrome '
+    ],
+    [
+      'the defaults section',
+      { 'package.json': '{"browserslist":{"defaults":["chrome 60"]}}' },
+      ', Chrome 60'
+    ],
+    [
+      'Internet Explorer in a shared config',
+      {
+        '.browserslistrc': 'extends browserslist-config-acme',
+        'node_modules/browserslist-config-acme/index.js':
+          "module.exports = ['chrome 159', 'ie 11']"
+      },
+      ', Internet Explorer'
+    ],
+    [
+      'every section when none is for production',
+      {
+        'package.json':
+          '{"browserslist":{"modern":["chrome 80"],"legacy":["safari 11"]}}'
+      },
+      ', Chrome 80, Safari 11'
+    ],
+    [
+      'broken usage statistics as unknown browsers',
+      { 'browserslist-stats.json': '{ broken' },
+      ', unknown browsers'
+    ],
+    [
+      'a broken browserslist as unknown browsers',
+      { 'package.json': '{"browserslist":["the good ones"]}' },
+      ', unknown browsers'
+    ],
+    [
+      'the widely available browsers, when nothing names one',
+      {},
+      '(baseline widely available, since there is no browserslist)'
+    ]
+  ])('reads %s', (_title, files, label) => {
+    expect(readTarget(files)).toContain(label)
+  })
+
+  it('puts what is asked before what the project says', () => {
+    const label = readTarget(
+      { '.nvmrc': '22', '.browserslistrc': 'chrome 100' },
+      { node: '26', browsers: 'chrome 120' }
+    )
+
+    expect(label).toBe('Node.js 26, Chrome 120')
+  })
+
+  it.each([
+    [{ node: 'latest' }, 'cannot read the Node.js "latest"'],
+    [{ browsers: 'the good ones' }, 'cannot read the browsers "the good ones"'],
+    [{ browsers: 'op_mini all' }, 'cannot read the browsers "op_mini all"']
+  ])('says what is wrong in %j', (asked, message) => {
+    expect(() => {
+      return readTarget({}, asked)
+    }).toThrow(message)
+  })
+})
+
+describe('the versions of the package', () => {
+  const rules: readonly (readonly [string, Rule])[] = [
+    recommended,
+    opinionated
+  ].flatMap((list) => {
+    return Object.entries<Rule>(list.rules)
+  })
+  const rulesWithBrowsers = rules.filter(([, rule]) => {
+    return rule.needs?.browsers !== undefined
+  })
+
+  it.each(rulesWithBrowsers)(
+    'are those of the web platform data for %s',
+    (_name, { use = '', needs }) => {
+      expect(needs?.browsers).toStrictEqual(OFFICIAL_BROWSERS.get(use))
+    }
+  )
+})

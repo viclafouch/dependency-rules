@@ -1,0 +1,263 @@
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it, vi } from 'vitest'
+import { z } from 'zod'
+import opinionated from '../opinionated.json' with { type: 'json' }
+import recommended from '../recommended.json' with { type: 'json' }
+import type { Config, Rule } from '../src/config.ts'
+import { describeRefusals, judge, type Refusal } from '../src/find-refusals.ts'
+import { loadRules } from '../src/load-rules.ts'
+import { createTargetReader } from '../src/target.ts'
+import { createTestFolder } from './temporary-folder.ts'
+
+const LIST = 'opinionated@latest'
+
+const SHORTEST_REASON = 20
+const TEXT_SCHEMA = z.string().min(1)
+const RULE_SCHEMA = z.strictObject({
+  use: TEXT_SCHEMA,
+  needs: z
+    .strictObject({
+      node: TEXT_SCHEMA.optional(),
+      browsers: z
+        .strictObject({
+          chrome: TEXT_SCHEMA,
+          firefox: TEXT_SCHEMA,
+          safari: TEXT_SCHEMA
+        })
+        .optional()
+    })
+    .optional(),
+  otherwise: TEXT_SCHEMA.optional(),
+  why: z.string().min(SHORTEST_REASON),
+  source: z.url({ protocol: /^https$/u })
+})
+
+const createDependencies = (names: Iterable<string>) => {
+  return [...names].map((name) => {
+    return { alias: name, name, workspace: '.', specifier: '1' }
+  })
+}
+
+const listNames = (dependencies: readonly { name: string }[]) => {
+  return dependencies.map(({ name }) => {
+    return name
+  })
+}
+
+const listAdvisedWords = ({ rule: { use = '' } }: Refusal) => {
+  return use.split(/[\s,]+/u)
+}
+
+const readNewest = createTargetReader('/', {
+  node: '26',
+  browsers: 'baseline 2026'
+})
+const readOldest = createTargetReader('/', {
+  node: '18',
+  browsers: 'baseline 2020'
+})
+
+const createProject = (config: unknown) => {
+  const project = createTestFolder()
+  writeFileSync(
+    join(project, 'plutot.config.mjs'),
+    `export default ${JSON.stringify(config)}`
+  )
+
+  return project
+}
+
+describe(loadRules, () => {
+  it('completes one field of an extended rule, and lifts another rule', async () => {
+    const project = createProject({
+      extends: ['recommended', 'opinionated'],
+      rules: { moment: { allowIn: ['apps/old'] }, sass: 'off' }
+    } satisfies Config)
+    const rules = await loadRules(project)
+
+    expect(rules.get('moment')).toStrictEqual({
+      ...recommended.rules.moment,
+      ...opinionated.rules.moment,
+      allowIn: ['apps/old']
+    })
+    expect(rules.get('sass')).toBe('off')
+  })
+
+  it('forgets what the old replacement needed when a rule names another one', async () => {
+    const project = createProject({
+      extends: ['recommended'],
+      rules: { moment: { use: 'our own dates' } }
+    } satisfies Config)
+    const rules = await loadRules(project)
+
+    expect(rules.get('moment')).toStrictEqual({
+      use: 'our own dates',
+      why: recommended.rules.moment.why,
+      source: recommended.rules.moment.source
+    })
+  })
+
+  it('keeps the last answer of a remote list for a cut network', async () => {
+    const project = createProject({ extends: [LIST] } satisfies Config)
+    const fetchList = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ rules: { moment: { use: 'A' } } }))
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+    vi.stubGlobal('fetch', fetchList)
+    const online = await loadRules(project)
+    const offline = await loadRules(project)
+
+    expect(online.get('moment')).toStrictEqual({ use: 'A' })
+    expect(offline).toStrictEqual(online)
+    expect(fetchList).toHaveBeenCalledWith(
+      'https://raw.githubusercontent.com/viclafouch/plutot/main/opinionated.json',
+      expect.objectContaining({ redirect: 'error' })
+    )
+  })
+
+  it.each([
+    [{ rules: { moment: { uses: 'Temporal' } } }, 'the rule of "moment"'],
+    [{ rules: { moment: 'Temporal' } }, 'the rule of "moment"'],
+    [{ rule: {} }, 'expected { extends?: string[]'],
+    [{ extends: ['strict'] }, 'cannot extend "strict"'],
+    [{ extends: ['https://a.com/list.json'] }, 'cannot extend "https:'],
+    [{ extends: 'recommended' }, 'expected { extends?: string[]'],
+    [
+      { rules: { moment: { needs: { node: 'latest' } } } },
+      'the rule of "moment"'
+    ],
+    [
+      { rules: { moment: { needs: { browsers: { ie: '11' } } } } },
+      'the rule of "moment"'
+    ]
+  ])('says what is wrong in %j', async (config, message) => {
+    await expect(loadRules(createProject(config))).rejects.toThrow(message)
+  })
+})
+
+describe('the latest list', () => {
+  it.each([
+    ['holds no rules', Response.json({ moment: {} })],
+    ['is missing', new Response('', { status: 404 })]
+  ])(
+    'gives way to the one of the package when it %s',
+    async (_title, answer) => {
+      vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(answer))
+      const rules = await loadRules(createProject({ extends: [LIST] }))
+
+      expect(rules.get('moment')).toStrictEqual(opinionated.rules.moment)
+    }
+  )
+})
+
+describe(judge, () => {
+  it('lets one package of a refused scope in', () => {
+    const rules = new Map<string, Rule | 'off'>([
+      ['@radix-ui/*', { use: '@base-ui/react' }],
+      ['@radix-ui/react-slot', 'off']
+    ])
+    const { refusals } = judge(
+      createDependencies(['@radix-ui/react-slot', '@radix-ui/react-dialog']),
+      rules,
+      readNewest
+    )
+
+    expect(listNames(refusals)).toStrictEqual(['@radix-ui/react-dialog'])
+  })
+
+  it('waits for the Node.js and the browsers that the replacement needs', () => {
+    const needs = { node: '22.21 || 24.10', browsers: { chrome: '120' } }
+    const rules = new Map<string, Rule>([
+      ['dotenv', { use: 'node --env-file', needs }],
+      ['moment', { use: 'Temporal', needs, otherwise: 'date-fns' }]
+    ])
+    const dependencies = createDependencies(rules.keys())
+    const before = judge(dependencies, rules, readOldest)
+    const after = judge(dependencies, rules, readNewest)
+
+    expect(listNames(before.later)).toStrictEqual(['dotenv'])
+    expect(before.refusals).toMatchObject([
+      {
+        name: 'moment',
+        rule: {
+          use: 'date-fns, or Temporal from Node.js 22.21 or 24.10 and Chrome 120'
+        }
+      }
+    ])
+    expect(after.later).toStrictEqual([])
+    expect(after.refusals).toMatchObject([
+      { name: 'dotenv', rule: { use: 'node --env-file' } },
+      { name: 'moment', rule: { use: 'Temporal' } }
+    ])
+  })
+
+  it('says once what several workspaces share', () => {
+    const text = describeRefusals(
+      ['apps/web', 'apps/api'].map((workspace) => {
+        return {
+          alias: 'moment',
+          name: 'moment',
+          workspace,
+          specifier: '1',
+          rule: { use: 'Temporal' }
+        }
+      })
+    )
+
+    expect(text).toContain('✗ moment (apps/web, apps/api) is not used')
+  })
+
+  it('prints no control character of a list', () => {
+    const text = describeRefusals([
+      {
+        alias: 'moment',
+        name: 'moment',
+        workspace: '.',
+        specifier: '2',
+        rule: { use: 'Temporal\u001B[2J' }
+      }
+    ])
+
+    expect(text).toContain('Temporal [2J')
+  })
+})
+
+describe('the lists of the package', () => {
+  it.each([
+    { list: recommended, name: 'recommended' },
+    { list: opinionated, name: 'opinionated' }
+  ])('explain every rule of $name, in alphabetical order', ({ list }) => {
+    const names = Object.keys(list.rules)
+
+    expect(names).toStrictEqual(names.toSorted())
+    expect(
+      z.record(z.string(), RULE_SCHEMA).safeParse(list.rules).success
+    ).toBe(true)
+  })
+
+  it.each([
+    ['the newest', readNewest],
+    ['the oldest', readOldest]
+  ])(
+    'never advise a package that they refuse, on %s platforms',
+    async (_title, readTarget) => {
+      const rules = await loadRules(
+        createProject({ extends: ['recommended', 'opinionated'] })
+      )
+      const { refusals } = judge(
+        createDependencies(rules.keys()),
+        rules,
+        readTarget
+      )
+      const refused = new Set(listNames(refusals))
+      const advice = refusals.flatMap(listAdvisedWords)
+
+      expect(
+        advice.filter((word) => {
+          return refused.has(word)
+        })
+      ).toStrictEqual([])
+    }
+  )
+})

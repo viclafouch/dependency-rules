@@ -1,0 +1,88 @@
+{
+  "name": "plutot",
+  "version": "0.0.0",
+  "description": "Decide which packages your project uses. npm, pnpm, Bun and aube refuse the others at install time, and tell the person or the agent what to use instead.",
+  "keywords": [
+    "agents",
+    "aube",
+    "bun",
+    "config",
+    "dependencies",
+    "install",
+    "npm",
+    "pnpm",
+    "rules"
+  ],
+  "homepage": "https://github.com/viclafouch/plutot#readme",
+  "bugs": {
+    "url": "https://github.com/viclafouch/plutot/issues"
+  },
+  "license": "MIT",
+  "author": "Victor de la Fouchardiere",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/viclafouch/plutot.git"
+  },
+  "bin": "./dist/cli.mjs",
+  "files": [
+    "THIRD_PARTY_LICENSES",
+    "dist",
+    "opinionated.json",
+    "recommended.json"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./recommended.json": "./recommended.json",
+    "./package.json": "./package.json",
+    "./npm": "./dist/npm.mjs",
+    "./opinionated.json": "./opinionated.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "check": "pnpm run build && pnpm run --no-bail \"/^(typecheck|lint|format:check|fallow|test)$/\"",
+    "typecheck": "tsrs",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix && oxfmt",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "fallow": "fallow --skip-analyses health && fallow health --css --complexity --format compact && fallow dead-code --production --only-rules unused-file,unused-deps,misplaced-deps && fallow security",
+    "test": "vitest run",
+    "prepublishOnly": "pnpm run check",
+    "benchmark": "tsdown && node tests/benchmark.ts"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.5",
+    "@endevco/aube": "^2.14.0",
+    "@types/node": "^26.6.12",
+    "@viclafouch/fallow-config": "^1.2.0",
+    "@viclafouch/oxc-config": "^6.2.0",
+    "@viclafouch/tsconfig": "^2.0.0",
+    "browserslist": "^4.30.0",
+    "bun": "^1.5.0",
+    "fallow": "~4.1.0",
+    "lefthook": "^2.3.3",
+    "npm": "^12.2.3",
+    "oxfmt": "~0.84.0",
+    "oxlint": "~1.99.0",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.12",
+    "tsrs": "^7.1.0",
+    "unplugin-unused": "^0.6.0",
+    "vitest": "^5.1.2",
+    "web-features": "^3.51.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.31.0",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
