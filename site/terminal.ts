@@ -18,8 +18,8 @@ export const printTerminal = (title: string, content: string) => {
 }
 
 const printAdd = (name: string) => {
-  return MANAGERS.map(({ id, add }) => {
-    return `<span class="typed" data-for="${id}">$ ${add} ${name}</span>`
+  return MANAGERS.map(({ id, refusesWith }) => {
+    return `<span class="typed" data-for="${id}">$ ${refusesWith} ${name}</span>`
   }).join('')
 }
 

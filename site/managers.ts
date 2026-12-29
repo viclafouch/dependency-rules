@@ -6,31 +6,31 @@ export const MANAGERS = [
     id: 'npm',
     name: 'npm',
     runner: 'npx',
-    add: 'npm install'
+    refusesWith: 'npm install'
   },
   {
     id: 'pnpm',
     name: 'pnpm',
     runner: 'pnpm dlx',
-    add: 'pnpm add'
+    refusesWith: 'pnpm add'
   },
   {
     id: 'bun',
     name: 'Bun',
     runner: 'bunx',
-    add: 'bun add'
+    refusesWith: 'bun add'
   },
   {
     id: 'aube',
     name: 'aube',
     runner: 'aubx',
-    add: 'aube add'
+    refusesWith: 'aube add'
   },
   {
     id: 'yarn',
     name: 'Yarn',
     runner: 'yarn dlx',
-    add: 'yarn add'
+    refusesWith: 'npm install'
   }
 ] as const
 
