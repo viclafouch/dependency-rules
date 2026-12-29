@@ -39,3 +39,7 @@ export const LANES = lanes
     return `<div class="lane" style="--time:${seconds}s"><div class="before">${printTrack(before, 'old')}</div><div class="after">${printTrack(after, 'new')}</div></div>`
   })
   .join('\n')
+
+export const printSwap = (before: string, after: string) => {
+  return `<div class="swap" aria-hidden="true"><div class="box old refused"><b>${escapeHtml(before)}</b></div><div class="box new"><b>${escapeHtml(after)}</b></div></div>`
+}

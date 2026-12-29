@@ -1,52 +1,65 @@
 <main>
-  <section class="hero">
-    <h1>Old packages stop here</h1>
-    <p class="lede">
-      Your AI picks packages from memory, and many are out of date. plutot
-      refuses them during the install, and names a better one.
-    </p>
-    <div class="actions">
-      <!-- copyPrompt -->
-      <code class="command">npx plutot check</code>
-    </div>
-    <p class="hint">
-      Paste it to your AI. It audits your repository, and changes nothing
-      without your yes.
-    </p>
-    <ul class="logos" role="list" aria-label="AI tools">
+  <div class="sky">
+    <section class="hero">
+      <h1>Old packages stop here</h1>
+      <p class="lede">
+        Your AI picks packages <em>from memory</em>, and many are out of date.
+        plutot refuses them during the install, and names a better one.
+      </p>
+      <div class="actions">
+        <!-- copyPrompt -->
+        <span class="command"
+          ><code>npx plutot check</code><!-- copyCommand --></span
+        >
+      </div>
+      <p class="hint">
+        Paste the prompt to your AI. It audits your repository, and changes
+        nothing without your yes.
+      </p>
       <!-- agents -->
-    </ul>
-  </section>
+    </section>
 
-  <section class="belt" aria-label="Old packages and their replacements">
-    <div
-      class="lanes"
-      role="img"
-      aria-label="Old packages in brown boxes go through a gate named plutôt, and come out as better ones in blue boxes. <!-- sceneText -->"
-    >
-      <!-- lanes -->
-      <div class="gate"><span>plutôt</span></div>
-    </div>
-    <div class="caption">
-      <p>What your project gets</p>
-      <button class="pause" type="button" aria-pressed="false" hidden>
-        Pause
-      </button>
-      <p>What your AI asks for</p>
-    </div>
-  </section>
+    <section class="belt" aria-label="Old packages and their replacements">
+      <div
+        class="lanes"
+        role="img"
+        aria-label="Old packages in brown boxes go through a gate named plutôt, and come out as better ones in blue boxes. <!-- sceneText -->"
+      >
+        <!-- lanes -->
+        <div class="gate"><span>plutôt</span></div>
+      </div>
+      <div class="caption">
+        <p>What your project <strong>gets</strong></p>
+        <button class="pause" type="button" aria-pressed="false" hidden>
+          Pause
+        </button>
+        <p>What your AI <strong>asks for</strong></p>
+      </div>
+    </section>
+  </div>
 
-  <section class="managers">
-    <h2>It works inside your package manager</h2>
-    <ul class="logos" role="list">
+  <ul class="facts" role="list">
+    <li>MIT license</li>
+    <li>Runs on your machine</li>
+    <li>No account</li>
+    <li>No other package inside</li>
+  </ul>
+
+  <section class="works">
+    <div>
+      <h2>Inside your package manager</h2>
       <!-- managers -->
-    </ul>
+    </div>
+    <div>
+      <h2>And in your pipeline</h2>
+      <!-- pipelines -->
+    </div>
   </section>
 
   <section class="story">
     <h2>In plain words</h2>
     <ol>
-      <li>
+      <li data-accent="blue">
         <div class="drawing" aria-hidden="true">
           <div class="box new"><b>dates</b></div>
           <div class="box new"><b>buttons</b></div>
@@ -54,10 +67,10 @@
         <h3>A package is a box of ready-made code</h3>
         <p>
           Nobody writes everything by hand. To show a date or a button, a
-          project orders a box that someone else filled.
+          project <em>orders a box</em> that someone else filled.
         </p>
       </li>
-      <li>
+      <li data-accent="amber">
         <div class="drawing" aria-hidden="true">
           <div class="box old"><b>request</b></div>
           <div class="box old"><b>node-sass</b></div>
@@ -65,23 +78,23 @@
         <h3>Your AI orders from memory</h3>
         <p>
           It learned from years of old code. So it asks for boxes that were
-          famous back then. Some of them are abandoned.
+          <em>famous back then</em>. Some of them are abandoned.
         </p>
       </li>
-      <li>
+      <li data-accent="green">
         <div class="drawing" aria-hidden="true">
           <div class="box old refused"><b>request</b></div>
           <div class="box new"><b>fetch</b></div>
         </div>
         <h3>plutot stands at the door</h3>
         <p>
-          It reads the label. An old box stays outside, and the AI hears which
-          one to take instead. It goes on with that one.
+          It reads the label. An old box stays outside, and the AI hears
+          <em>which one to take instead</em>.
         </p>
       </li>
     </ol>
     <p class="next">
-      <a href="/plutot/docs/">Set it up in one command</a>
+      <a class="button" href="/plutot/docs/">Set it up in one command</a>
       <a href="/plutot/packages/"
         >See the
         <!-- count -->

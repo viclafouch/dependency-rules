@@ -9,7 +9,7 @@ Run it with the runner of the project: `npx plutot`, `pnpm dlx plutot`, `bunx pl
 - `plutot check` lists what to replace. It installs nothing, changes nothing, and exits with 1 when it finds something.
 - `plutot check --base origin/main` looks at what the branch adds, and nothing else.
 - `plutot check --node 26 --browsers "last 1 version"` shows what newer versions would bring.
-- `plutot init` sets it up, at the root, beside the lockfile. It adds a dev dependency, writes `plutot.config.ts` and one setting of the package manager, then runs an install. Commit all of it. The packages that the project already has stay: only a new one is refused.
+- `plutot init` sets it up, at the root, beside the lockfile. It adds a dev dependency, writes `plutot.config.ts` (`.mts` with no `"type": "module"`) and one setting of the package manager, then runs an install. Commit all of it. The packages that the project already has stay: only a new one is refused.
 
 `check` knows the names of the packages, and not how the project uses them. Before you size the work, look for the imports, the scripts and the plugins of each one. A replacement that the project already has is often the best one.
 

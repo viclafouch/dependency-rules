@@ -11,7 +11,7 @@ It runs inside your installs, so here is all of it.
 - **Nothing changes by itself.** Your lockfile pins one version and its hash. A new one comes in when you update it, in a diff that you review.
 - **It brings nothing else.** It has no dependency and no install script. Tests keep it so.
 - **It reads the lockfile of pnpm and leaves it as it is.** Its hooks change no package and no setting.
-- **It starts two programs:** `git`, to read your last commit, and `ps`, to read the command that you typed.
+- **It starts two programs:** `git`, to read your commits, and `ps`, to read the command that you typed. `init` also runs your package manager.
 - **It is offline**, unless you extend a list with `@latest`. It then downloads a JSON file from this repository, and keeps a copy in `node_modules/.cache/plutot`. It is data, never code: it can refuse a package or word an advice. An agent reads that advice, so stay on `recommended` and `opinionated` to review each change.
 - **It deletes one thing:** with pnpm, the refused package that the same install has just put in `node_modules`.
 - **`init` writes to your project**, and nothing else does: the config, and the setting that each package manager needs.

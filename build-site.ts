@@ -10,10 +10,18 @@ import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import opinionated from './opinionated.json' with { type: 'json' }
 import recommended from './recommended.json' with { type: 'json' }
-import { LANES, PAIRS } from './site/boxes.ts'
+import { LANES, PAIRS, printSwap } from './site/boxes.ts'
+import { DOCS, printSidebar, readAccent } from './site/docs.ts'
 import { FONT_FILES } from './site/fonts.ts'
-import { escapeHtml, fill, renderPage } from './site/html.ts'
-import { printLogos, readLogo } from './site/logos.ts'
+import {
+  escapeHtml,
+  fill,
+  printCode,
+  printContents,
+  printCopyButton,
+  renderPage
+} from './site/html.ts'
+import { dropLogos, printLogos, readLogo } from './site/logos.ts'
 import type { Rule } from './src/config.ts'
 import { describeRefusals, judge } from './src/find-refusals.ts'
 import { printNeeds } from './src/needs.ts'
@@ -33,52 +41,18 @@ const ROOT = import.meta.dirname
 const SITE = join(ROOT, 'site')
 const OUT = join(SITE, 'dist')
 const HOME_URL = 'https://viclafouch.github.io/plutot/'
-const AGENTS = [
-  'Claude Code',
-  'Codex',
-  'Cursor',
-  'Copilot',
-  'Gemini CLI'
-] as const
-const RUNNERS = {
-  npm: 'npx',
-  pnpm: 'pnpm dlx',
-  Bun: 'bunx',
-  aube: 'aubx'
+const AGENTS = {
+  'Claude Code': 'claudecode',
+  Codex: 'codex',
+  Cursor: 'cursor',
+  Copilot: 'copilot',
+  'Gemini CLI': 'gemini'
 } as const
-const MANAGERS = ['npm', 'pnpm', 'Bun', 'aube'] as const
-const DOCS = [
-  {
-    folder: 'docs/',
-    file: 'start.md',
-    name: 'Get started',
-    description:
-      'Look at your project first, then set plutot up in one command.'
-  },
-  {
-    folder: 'docs/rules/',
-    file: 'rules.md',
-    name: 'Write your rules',
-    description: 'Refuse a package, keep it in one folder, or lift a rule.'
-  },
-  {
-    folder: 'docs/ci/',
-    file: 'ci.md',
-    name: 'Check pull requests',
-    description: 'Fail a pull request that adds a refused package.'
-  },
-  {
-    folder: 'docs/questions/',
-    file: 'questions.md',
-    name: 'Questions',
-    description: 'Safety, versions, Docker, and why it is not in Rust.'
-  },
-  {
-    folder: 'docs/agents/',
-    file: 'agents.md',
-    name: 'Prompt and skill',
-    description: 'A prompt to copy, a skill to install, and pages in Markdown.'
-  }
+const MANAGERS = [
+  { name: 'npm', logo: 'npm', runner: 'npx' },
+  { name: 'pnpm', logo: 'pnpm', runner: 'pnpm dlx' },
+  { name: 'Bun', logo: 'bun', runner: 'bunx' },
+  { name: 'aube', logo: 'aube', runner: 'aubx' }
 ] as const
 const readSite = (file: string) => {
   return readFileSync(join(SITE, file), 'utf8')
@@ -185,28 +159,28 @@ const createRefusal = () => {
 const REFUSAL = createRefusal()
 
 const printCommands = (command: string) => {
-  const rows = MANAGERS.map((name) => {
-    return `<li>${readLogo(name)}<span>${name}</span><code>${RUNNERS[name]} plutot ${command}</code></li>`
+  const rows = MANAGERS.map(({ name, logo, runner }) => {
+    const text = `${runner} plutot ${command}`
+
+    return `<li>${readLogo(logo)}<span>${name}</span><code>${text}</code>${printCopyButton(text, 'Copy', 'copy')}</li>`
   })
 
   return `<ul class="commands" role="list">${rows.join('')}</ul>`
 }
 
 const printCommandsInMarkdown = (command: string) => {
-  return MANAGERS.map((name) => {
-    return `- ${name}: \`${RUNNERS[name]} plutot ${command}\``
+  return MANAGERS.map(({ name, runner }) => {
+    return `- ${name}: \`${runner} plutot ${command}\``
   }).join('\n')
 }
 
-const printCopyButton = (text: string, label: string, name = '') => {
-  return `<button type="button" class="${name}" data-copy="${escapeHtml(text)}" hidden>${label}</button>`
-}
-
 const BLOCKS = {
+  agents: printLogos(AGENTS),
   'commands:check': printCommands('check'),
   'commands:init': printCommands('init'),
-  config: `<pre tabindex="0" aria-label="A config"><code>${escapeHtml(CONFIG)}</code></pre>`,
+  config: printCode(CONFIG, 'ts'),
   prompt: `<pre class="wrap" tabindex="0" aria-label="The prompt">${escapeHtml(PROMPT)}</pre>${printCopyButton(PROMPT, 'Copy the audit prompt')}`,
+  'swap:request:fetch': printSwap('request', 'fetch'),
   refusal: `<pre class="wrap" tabindex="0" aria-label="A refusal">${escapeHtml(
     REFUSAL
   )
@@ -214,47 +188,30 @@ const BLOCKS = {
     .replace(/Use instead: .*$/mu, '<strong>$&</strong>')}</pre>`
 }
 const BLOCKS_IN_MARKDOWN = {
+  agents: Object.keys(AGENTS).join(', '),
   'commands:check': printCommandsInMarkdown('check'),
   'commands:init': printCommandsInMarkdown('init'),
   config: `\`\`\`ts\n${CONFIG}\n\`\`\``,
   prompt: `\`\`\`text\n${PROMPT}\n\`\`\``,
+  'swap:request:fetch': 'For example, `request` becomes `fetch`.',
   refusal: `\`\`\`text\n${REFUSAL}\n\`\`\``
-}
-
-const printLink = (current: string, folder: string, name: string) => {
-  const isCurrent = current === folder
-
-  return `<li><a href="/plutot/${folder}"${isCurrent ? ' aria-current="page"' : ''}>${name}</a></li>`
-}
-
-const printSidebar = (current: string) => {
-  const [agents, ...others] = DOCS.toReversed()
-  const links = others.toReversed().map(({ folder, name }) => {
-    return printLink(current, folder, name)
-  })
-
-  return `<nav class="sidebar" aria-label="Documentation">
-<h2>Docs</h2>
-<ul role="list">${links.join('')}${printLink(current, 'packages/', 'Find a package')}</ul>
-<h2>For agents</h2>
-<ul role="list">${agents === undefined ? '' : printLink(current, agents.folder, agents.name)}<li><a href="/plutot/llms.txt">llms.txt</a></li><li><a href="/plutot/recommended.json">Rules in JSON</a></li></ul>
-</nav>`
 }
 
 const wrapInDocs = (folder: string, markdown: string, content: string) => {
   return `<div class="docs">
 ${printSidebar(folder)}
 <main class="sheet">
-<div class="page-tools">${printCopyButton(markdown, 'Copy page', 'quiet')}<a href="index.md">View as Markdown</a></div>
+<div class="page-tools">${printCopyButton(markdown, 'Copy page', 'quiet')}<a href="index.md">${readLogo('markdown')} View as Markdown</a></div>
 ${content}
 </main>
+${printContents(content)}
 </div>`
 }
 
 const createDocsPages = () => {
   return DOCS.map(({ folder, file, name, description }): Page => {
     const text = readSite(`docs/${file}`)
-    const markdown = fill(text, BLOCKS_IN_MARKDOWN)
+    const markdown = dropLogos(fill(text, BLOCKS_IN_MARKDOWN))
 
     return {
       folder,
@@ -302,10 +259,21 @@ const home: Page = {
   markdown: guide,
   html: fill(readSite('pages/home.html'), {
     agents: printLogos(AGENTS),
+    copyCommand: printCopyButton('npx plutot check', 'Copy', 'copy'),
     copyPrompt: printCopyButton(PROMPT, 'Copy the audit prompt'),
     count: COUNT,
     lanes: LANES,
-    managers: printLogos(MANAGERS),
+    managers: printLogos({
+      npm: 'npm',
+      pnpm: 'pnpm',
+      Bun: 'bun',
+      aube: 'aube'
+    }),
+    pipelines: printLogos({
+      'GitHub Actions': 'githubactions',
+      'GitLab CI': 'gitlab',
+      Docker: 'docker'
+    }),
     sceneText: escapeHtml(
       PAIRS.map(({ before, after }) => {
         return `${before} becomes ${after}`
@@ -327,6 +295,8 @@ for (const { folder, title, description, html, markdown } of [
         '<link rel="stylesheet" href="/plutot/style.css" />\n<script type="module" src="/plutot/page.js"></script>',
       content: html,
       look: folder === '' ? 'home' : 'inside',
+      accent: readAccent(folder),
+      github: readLogo('github'),
       description: escapeHtml(description),
       title: escapeHtml(title),
       url: `${HOME_URL}${folder}`

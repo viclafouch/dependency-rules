@@ -4,7 +4,7 @@ import { parseArgs } from 'node:util'
 import { describeAnnotations } from './annotate.ts'
 import { type Dependency, listDependencies } from './dependencies.ts'
 import { describeAudit, describeLater, judge } from './find-refusals.ts'
-import { findBase, keepNew, readCommitted } from './history.ts'
+import { keepNew, readBase } from './history.ts'
 import { init } from './init.ts'
 import { findProjectDir, loadRules, matchHasConfig } from './load-rules.ts'
 import type { ReadTarget } from './needs.ts'
@@ -17,7 +17,7 @@ plutot init              Set the project up, so that an install refuses these pa
 Options of check:
   --node 26               As if the project ran on this Node.js
   --browsers "last 2 years"
-                          As if the project supported these browsers, in any query of browserslist
+                          As if the project supported these browsers, such as "chrome 120" or "baseline 2024"
   --base origin/main      Only what is new since this branch left that one
   --list opinionated      The list to follow, instead of those of the config. It can be repeated.`
 
@@ -71,12 +71,11 @@ const keepNewSince = async (
   projectDir: string,
   { dependencies, workspaces }: Awaited<ReturnType<typeof listDependencies>>
 ) => {
-  const commit = await findBase(projectDir, base)
-  const committed = await readCommitted(projectDir, workspaces, commit)
+  const committed = await readBase(projectDir, workspaces, base)
 
-  if (!committed.hasCommit) {
+  if (committed === null) {
     throw new Error(
-      `plutot cannot find the commit "${base}". In CI, fetch the history first, with \`fetch-depth: 0\` for actions/checkout.`
+      `plutot cannot find where this branch left "${base}". In CI, fetch the whole history first, with \`fetch-depth: 0\` for actions/checkout.`
     )
   }
 

@@ -92,8 +92,10 @@ const startSearch = (target: HTMLFormElement) => {
 
 const copy = async (button: HTMLButtonElement) => {
   const label = button.textContent
-  await navigator.clipboard.writeText(button.dataset.copy ?? '')
-  button.textContent = 'Copied. Paste it to your AI'
+  const text =
+    button.dataset.copy || button.previousElementSibling?.textContent || ''
+  await navigator.clipboard.writeText(text)
+  button.textContent = 'Copied'
   button.disabled = true
   setTimeout(() => {
     button.textContent = label

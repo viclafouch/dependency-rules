@@ -227,6 +227,9 @@ importers:
       '@lobehub/icons-static-svg':
         specifier: ^1.107.0
         version: 1.107.0
+      '@tanstack/highlight':
+        specifier: ^1.2.12
+        version: 1.2.12
       '@tanstack/markdown':
         specifier: ^1.2.4
         version: 1.2.4
@@ -931,6 +934,10 @@ packages:
   '@shaderfrog/glsl-parser@7.0.1':
     resolution: {integrity: sha512-8mpfsoPeRhesY3pOrzNZBL8uG6N5GVX1EHLBYbd4gzKs+c7vaEIqpTNK5VrffU33qQN4cwpP2v3u4aPPBU32sw==}
     engines: {node: '>=16'}
+
+  '@tanstack/highlight@1.2.12':
+    resolution: {integrity: sha512-5QTL7DhqmzcVFVZhQmdrZyywI2L6hy0MX/lU1BJJarDrs7lARJnmt10MkZ9qHiPri8FSiHOtfjRSGnHOd6xnpw==}
+    engines: {node: '>=18'}
 
   '@tanstack/markdown@1.2.4':
     resolution: {integrity: sha512-Mx/wgSU0ozOcPeC0j3qcFRDAwbAau9FqaGv2SJPGh0JtQeDpcekzQj+bLpP8lm5cQDtOzL6g4T1ndsdN+zdwZQ==}
@@ -2142,6 +2149,8 @@ snapshots:
   '@rolldown/pluginutils@1.1.2': {}
 
   '@shaderfrog/glsl-parser@7.0.1': {}
+
+  '@tanstack/highlight@1.2.12': {}
 
   '@tanstack/markdown@1.2.4': {}
 

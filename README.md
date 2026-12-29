@@ -1,9 +1,6 @@
 <p align="center">
   <a href="https://viclafouch.github.io/plutot/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/viclafouch/plutot/main/.github/assets/banner-dark.png">
-      <img alt="Old packages go through a gate named plutôt, and come out as better ones" src="https://raw.githubusercontent.com/viclafouch/plutot/main/.github/assets/banner-light.png">
-    </picture>
+    <img alt="Old packages go through a gate named plutôt, and come out as better ones" src="https://raw.githubusercontent.com/viclafouch/plutot/main/.github/assets/banner.png">
   </a>
 </p>
 
@@ -68,7 +65,7 @@ npx plutot init
 git add --all && git commit -m "chore: add plutot"
 ```
 
-From now on, each install follows your rules. The packages that you already have stay.
+From now on, each install follows `plutot.config.ts` (`.mts` in a project with no `"type": "module"`). The packages that you already have stay.
 
 ## ✍️ Write your rules
 
@@ -121,20 +118,26 @@ Or fail as long as one is left:
 npx plutot check
 ```
 
-In GitHub Actions, each refusal shows on its line of the `package.json`.
+In GitHub Actions, the refusals also show on their lines of the `package.json`.
 
 <details>
 <summary>A complete job</summary>
 
 ```yaml
-plutot:
-  runs-on: ubuntu-latest
-  steps:
-    - uses: actions/checkout@v7
-      with:
-        fetch-depth: 0
-    - run: npx --yes plutot check --base "origin/${{ github.base_ref }}"
+name: plutot
+on: pull_request
+
+jobs:
+  plutot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: npx --yes plutot check --base "origin/${{ github.base_ref }}"
 ```
+
+[The one for GitLab](https://viclafouch.github.io/plutot/docs/ci/) is in the docs.
 
 </details>
 
@@ -144,7 +147,7 @@ plutot:
 | --- | --- |
 | `--base origin/main` | Only what is new since the branch left this one |
 | `--node 26` | As if the project ran on this Node.js |
-| `--browsers "last 2 years"` | As if it supported these browsers, in any query of [browserslist](https://browsersl.ist) |
+| `--browsers "last 2 years"` | As if it supported these browsers, such as `"chrome 120"` or `"baseline 2024"` |
 | `--list opinionated` | This list, instead of those of the config. It can be repeated |
 
 ## 🦀 Why not in Rust?

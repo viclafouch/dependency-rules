@@ -29,7 +29,7 @@ The message reads `✗ <package> is not used in this project`, then `Use instead
 
 ## Set it up
 
-Run `plutot init` at the root, beside the lockfile, once the user agrees. It adds a dev dependency, `plutot.config.ts` and one setting of the package manager, then runs an install. Commit all of it. The packages that the project already has stay.
+Run `plutot init` at the root, beside the lockfile, once the user agrees. It adds a dev dependency, `plutot.config.ts` (`.mts` with no `"type": "module"`) and one setting of the package manager, then runs an install. Commit all of it. The packages that the project already has stay.
 
 ## Write a rule
 
