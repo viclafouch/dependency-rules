@@ -50,7 +50,17 @@ const listManifestsThatName = async (
   })
   const files = await git(
     projectDir,
-    ['grep', '-lzaF', '--full-name', '-f', '-', commit, '--', EVERY_MANIFEST],
+    [
+      'grep',
+      '-lzaF',
+      '--no-color',
+      '--full-name',
+      '-f',
+      '-',
+      commit,
+      '--',
+      EVERY_MANIFEST
+    ],
     { input: [...new Set(words)].join('\n') }
   )
 
@@ -140,30 +150,58 @@ const listDepartures = async (
   })
 }
 
+const toKeys = ({ alias, name, specifier }: Dependency) => {
+  return specifier.startsWith('catalog:')
+    ? [name, `${alias}@${specifier}`]
+    : [name]
+}
+
+const findSameOwner = (
+  { owner }: Departure,
+  candidates: readonly Arrival[]
+) => {
+  return candidates.find((candidate) => {
+    return owner !== undefined && candidate.owner === owner
+  })
+}
+
 const countShared = (arrival: Arrival, departure: Departure) => {
   return arrival.neighbours.intersection(departure.neighbours).size
 }
 
-const pairWith = (
+const findClosest = (
   departure: Departure,
-  arrivals: ReadonlySet<Arrival>
+  candidates: readonly Arrival[]
 ): Arrival | undefined => {
-  const candidates = [...arrivals].filter(({ dependency }) => {
-    return matchIsSameLine(dependency, departure)
-  })
-  const sameOwner = candidates.find(({ owner }) => {
-    return owner !== undefined && owner === departure.owner
-  })
-  const others = candidates.filter(({ owner }) => {
-    return !departure.isFileGone || owner === departure.owner
-  })
-
-  return (
-    sameOwner ??
-    others.toSorted((one, other) => {
+  return candidates
+    .filter(({ owner }) => {
+      return !departure.isFileGone || owner === departure.owner
+    })
+    .toSorted((one, other) => {
       return countShared(other, departure) - countShared(one, departure)
     })[0]
-  )
+}
+
+const listArrivals = (
+  dependencies: readonly Dependency[],
+  projectDir: string
+): Arrival[] => {
+  const byWorkspace = Map.groupBy(dependencies, ({ workspace }) => {
+    return workspace
+  })
+
+  return [...byWorkspace].flatMap(([workspace, lines]) => {
+    const path = join(projectDir, workspace, 'package.json')
+    const owner = describeOwner(readNow(path)?.manifest ?? {})
+
+    return lines.map((dependency) => {
+      return { ...owner, dependency }
+    })
+  })
+}
+
+const toLine = ({ dependency: { workspace, name } }: Arrival) => {
+  return `${workspace}>${name}`
 }
 
 export const dropMoved = async (
@@ -171,44 +209,41 @@ export const dropMoved = async (
   projectDir: string,
   commit: string
 ) => {
-  const departures = await listDepartures(projectDir, commit, dependencies)
-  const byWorkspace = Map.groupBy(dependencies, ({ workspace }) => {
-    return workspace
-  })
-  const arrivals = new Set(
-    [...byWorkspace].flatMap(([workspace, lines]) => {
-      const path = join(projectDir, workspace, 'package.json')
-      const owner = describeOwner(readNow(path)?.manifest ?? {})
-
-      return lines.map((dependency) => {
-        return { ...owner, dependency }
+  const departures = new Set(
+    await listDepartures(projectDir, commit, dependencies)
+  )
+  const byKey = Map.groupBy(
+    listArrivals(dependencies, projectDir).flatMap((arrival) => {
+      return toKeys(arrival.dependency).map((key) => {
+        return { key, arrival }
       })
-    })
+    }),
+    ({ key }) => {
+      return key
+    }
   )
-  const owners = new Set(
-    [...arrivals].map(({ owner }) => {
-      return owner
-    })
-  )
-  const surestFirst = departures.toSorted((one, other) => {
-    return Number(owners.has(other.owner)) - Number(owners.has(one.owner))
-  })
 
-  for (const departure of surestFirst) {
-    const pair = pairWith(departure, arrivals)
+  const moved = new Set<string>()
 
-    for (const arrival of arrivals) {
-      const isPaired =
-        arrival.dependency.workspace === pair?.dependency.workspace &&
-        arrival.dependency.name === pair.dependency.name
+  for (const findOrigin of [findSameOwner, findClosest]) {
+    for (const departure of departures) {
+      const candidates = toKeys(departure)
+        .flatMap((key) => {
+          return byKey.get(key) ?? []
+        })
+        .flatMap(({ arrival }) => {
+          return moved.has(toLine(arrival)) ? [] : [arrival]
+        })
+      const arrival = findOrigin(departure, candidates)
 
-      if (isPaired) {
-        arrivals.delete(arrival)
+      if (arrival !== undefined) {
+        departures.delete(departure)
+        moved.add(toLine(arrival))
       }
     }
   }
 
-  return [...arrivals].map(({ dependency }) => {
-    return dependency
+  return dependencies.filter(({ workspace, name }) => {
+    return !moved.has(`${workspace}>${name}`)
   })
 }

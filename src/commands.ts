@@ -103,13 +103,17 @@ const keepNewSince = async (
 }
 
 const toDependencies = (names: readonly string[]): Dependency[] => {
-  return [...new Set(names)].map((asked) => {
+  const found = names.map((asked) => {
     const name = readAskedName(asked)
 
     if (name === undefined) {
       throw new Error(`"${asked}" is no name of a package`)
     }
 
+    return name
+  })
+
+  return [...new Set(found)].map((name) => {
     return { alias: name, name, workspace: '.', specifier: '' }
   })
 }

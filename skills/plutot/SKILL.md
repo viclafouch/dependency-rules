@@ -11,7 +11,7 @@ Run it with the runner of the project: `npx plutot`, `pnpm dlx plutot`, `bunx pl
 
 ## Before you add a package
 
-`plutot check moment axios` says which of them a rule refuses, and what to use instead. A `✓` means that no rule names the package: whether it is a good choice is still yours to judge.
+`plutot check moment axios` says which of them a rule refuses, and what to use instead. It answers for the root of the project, and `Allowed in` lists the folders where the package may still go. A `✓` means that no rule refuses it: whether it is a good choice is still yours to judge.
 
 ## An install was refused
 

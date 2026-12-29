@@ -56,6 +56,10 @@ const createProject = () => {
   })
 }
 
+const createManifest = (name: string) => {
+  return JSON.stringify({ name, dependencies: { request: '2' } })
+}
+
 describe('plutot check --base', () => {
   it('fails for what the branch adds, and leaves the old packages alone', () => {
     const folder = createBranch({ moment: '2', rimraf: '6' })
@@ -204,6 +208,27 @@ describe('plutot check --base', () => {
     expect(check(folder, ['--base', 'main']).output).toContain('✗ request')
   })
 
+  it('follows two moves at once, whatever the colors of Git', () => {
+    const folder = createTestFolder({
+      'package.json': createManifest('site'),
+      'pnpm-workspace.yaml': 'packages: [apps/*, modules/*, packages/*]',
+      'packages/two/package.json': createManifest('two')
+    })
+    run(folder, 'git', ['init', '-q', '-b', 'main'])
+    run(folder, 'git', ['config', 'color.ui', 'always'])
+    commit(folder)
+    mkdirSync(join(folder, 'modules'))
+    run(folder, 'git', ['mv', 'packages/two', 'modules/two'])
+    writeFiles(folder, {
+      'package.json': '{ "name": "root" }',
+      'apps/site/package.json':
+        '{ "name": "site", "dependencies": { "ms": "2" } }',
+      'apps/site-api/package.json': createManifest('site-api')
+    })
+
+    expect(check(folder, ['--base', 'main']).status).toBe(0)
+  })
+
   it('writes no file, whatever the base is', () => {
     const folder = createBranch({})
     check(folder, ['--base=--output=written'])
@@ -344,6 +369,12 @@ describe('plutot check with the names of packages', () => {
 
     expect(output).toContain('✓ No rule refuses react and @acme/ui.')
     expect(status).toBe(0)
+  })
+
+  it('answers once for a package that is asked twice', () => {
+    const { output } = check(createProject(), ['react', 'react@19'])
+
+    expect(output).toContain('✓ No rule refuses react.')
   })
 
   it('names the folders that keep the package', () => {

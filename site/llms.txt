@@ -5,7 +5,7 @@
 Run it with the runner of the project: `npx plutot`, `pnpm dlx plutot`, `bunx plutot` or `aubx plutot`. A project that has it installed has its own copy, `node_modules/.bin/plutot`: take that one, from the root, as `pnpm exec` can run an install first.
 
 - `plutot check` lists what to replace. It installs nothing, changes nothing, and exits with 1 when it finds something.
-- `plutot check moment axios` says whether a rule refuses these packages, before you add them.
+- `plutot check moment axios` says whether a rule refuses these packages at the root of the project, before you add them. `Allowed in` lists the folders where one may still go.
 - `plutot check --base origin/main` looks at what the branch adds, and nothing else.
 - `plutot check --node 26 --browsers "last 1 version"` shows what newer versions would bring.
 - `plutot init` sets it up, at the root, beside the lockfile. It adds a dev dependency, writes `plutot.config.ts` (`.mts` without `"type": "module"`) and one setting of the package manager, then runs an install. All of it goes in the commit. The packages that the project already has stay: only a new one is refused.
