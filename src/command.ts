@@ -45,6 +45,10 @@ type AskedParams = {
 }
 
 export const readParentCommand = () => {
+  if (process.platform === 'win32') {
+    return []
+  }
+
   const linuxFile = `/proc/${process.ppid}/cmdline`
 
   if (existsSync(linuxFile)) {

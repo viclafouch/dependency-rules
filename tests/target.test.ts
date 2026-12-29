@@ -1,5 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import opinionated from '../opinionated.json' with { type: 'json' }
@@ -62,13 +61,7 @@ const readTarget = (
   asked: Parameters<typeof createTargetReader>[1] = {}
 ) => {
   vi.useFakeTimers({ now: DAY })
-  const folder = createTestFolder()
-
-  for (const [path, content] of Object.entries(files)) {
-    mkdirSync(dirname(join(folder, path)), { recursive: true })
-    writeFileSync(join(folder, path), content)
-  }
-
+  const folder = createTestFolder(files)
   const target = createTargetReader(folder, asked)('apps/web')
   vi.useRealTimers()
 
@@ -144,7 +137,7 @@ describe(createTargetReader, () => {
     [
       'the Node.js that runs, when nothing names one',
       { '.nvmrc': 'lts/*' },
-      `Node.js ${process.versions.node.split('.', 2).join('.')},`
+      `Node.js ${process.versions.node.split('.', 2).join('.')} (the one that runs here, since there is no \`engines\`),`
     ],
     [
       'browsers by their version',

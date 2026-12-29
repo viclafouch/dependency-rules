@@ -1,11 +1,14 @@
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { cpSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
 import { it } from 'vitest'
 import { startRegistry } from './registry.ts'
 import { run, type RunParams, type Sandbox } from './run.ts'
-import { createTemporaryFolder } from './temporary-folder.ts'
+import { createTemporaryFolder, writeFiles } from './temporary-folder.ts'
 
-export const CLI = join(import.meta.dirname, '../dist/cli.mjs')
+export const CLI = join(import.meta.dirname, '../dist/cli.mjs').replaceAll(
+  '\\',
+  '/'
+)
 
 export const RULES = `import { defineConfig } from 'plutot'
 
@@ -44,13 +47,6 @@ export const MANAGERS = {
 } as const satisfies Record<string, Manager>
 
 type Files = Readonly<Record<string, string>>
-
-const writeFiles = (folder: string, files: Files) => {
-  for (const [path, content] of Object.entries(files)) {
-    mkdirSync(dirname(join(folder, path)), { recursive: true })
-    writeFileSync(join(folder, path), content)
-  }
-}
 
 const createManifest = (name: string, fields: object = {}) => {
   return JSON.stringify({ name, private: true, ...fields })

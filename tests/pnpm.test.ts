@@ -10,8 +10,13 @@ import {
 
 const REFUSAL = 'moment (apps/web) is not used in this project'
 
+const defaultIt = createSandboxTest(MANAGERS.pnpm)
+const catalogIt = createSandboxTest(MANAGERS.pnpm, {
+  settings: 'catalogMode: strict\n'
+})
+
 describe.each([
-  { title: 'by default', it: createSandboxTest(MANAGERS.pnpm) },
+  { title: 'by default', it: defaultIt },
   {
     title: 'with a flat node_modules',
     it: createSandboxTest(MANAGERS.pnpm, { settings: 'nodeLinker: hoisted\n' })
@@ -278,5 +283,36 @@ describe.each([
     )
 
     expect(output).toMatch(/deployed\n$/u)
+  })
+})
+
+describe.each([
+  { title: 'with a catalog that takes each new package', it: catalogIt }
+])('pnpm $title', ({ it }) => {
+  it('names the catalog that pnpm has already changed', async ({ sandbox }) => {
+    const project = sandbox.copyTemplate('catalog')
+    const { output } = await project.run('pnpm add moment', {
+      cwd: 'apps/web'
+    })
+
+    expect(output).toContain('Take moment out of pnpm-workspace.yaml.')
+  })
+})
+
+describe.each([
+  { title: 'on a Node.js that is too old for the rules', it: defaultIt }
+])('pnpm $title', ({ it }) => {
+  it('goes on, and says that nothing was checked', async ({ sandbox }) => {
+    const project = sandbox.copyTemplate('old-node')
+    project.write({
+      'old-node.cjs':
+        "Object.defineProperty(process, 'versions', { value: { ...process.versions, node: '20.0.0' } })"
+    })
+    const { output } = await project.run(
+      'NODE_OPTIONS="--require $PWD/old-node.cjs" pnpm -C apps/web add moment && echo installed'
+    )
+
+    expect(output).toContain('plutot did not check this install')
+    expect(output).toMatch(/installed\n$/u)
   })
 })

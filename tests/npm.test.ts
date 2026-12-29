@@ -27,6 +27,19 @@ describe('the command line of npm', () => {
     expect(output).toMatch(/installed\n$/u)
   })
 
+  it('fails `init` when a setting keeps npm from calling the rules', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('ignored')
+    project.write({ '.npmrc': 'ignore-extension=true\n' })
+    const { hasSucceeded, output } = await project.run(
+      'node_modules/.bin/plutot init'
+    )
+
+    expect(output).toContain('never called plutot')
+    expect(hasSucceeded).toBe(false)
+  })
+
   it('tells apart two workspaces that share a name without its scope', async ({
     sandbox
   }) => {

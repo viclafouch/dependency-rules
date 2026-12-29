@@ -10,7 +10,7 @@ import {
 export default defineConfig({
   extends: [typescript, vitest, imports, node],
   overrides: [
-    createTerminalFilesOverride(['src/cli.ts', 'src/init.ts']),
+    createTerminalFilesOverride(['src/commands.ts', 'src/init.ts']),
     {
       // It measures time, and two installs at once would slow each other down.
       files: ['tests/benchmark.ts'],
@@ -20,8 +20,15 @@ export default defineConfig({
       }
     },
     {
-      // `npm_command` and `PWD` tell what was typed and where, and the tests hand a throwaway home to each package manager.
-      files: ['src/npm.ts', 'src/scanner.ts', 'tests/run.ts'],
+      // `npm_command` and `PWD` tell what was typed and where, Git takes `GIT_NO_LAZY_FETCH`, `init` asks for a proof that the rules run, and the tests hand a throwaway home to each package manager.
+      files: [
+        'src/history.ts',
+        'src/init.ts',
+        'src/npm.ts',
+        'src/proof.ts',
+        'src/scanner.ts',
+        'tests/run.ts'
+      ],
       rules: { 'node/no-process-env': 'off' }
     }
   ]

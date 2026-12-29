@@ -1,25 +1,14 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it, vi } from 'vitest'
 import { type Dependency, listDependencies } from '../src/dependencies.ts'
-import { keepNew } from '../src/history.ts'
+import { keepNew, readCommitted } from '../src/history.ts'
 import { readLockedDependencies } from '../src/locked.ts'
 import { createTestFolder } from './temporary-folder.ts'
 
-const createFolder = (files: Readonly<Record<string, string>>) => {
-  const folder = createTestFolder()
-
-  for (const [path, content] of Object.entries(files)) {
-    mkdirSync(dirname(join(folder, path)), { recursive: true })
-    writeFileSync(join(folder, path), content)
-  }
-
-  return folder
-}
-
 const listNames = async (files: Readonly<Record<string, string>>) => {
-  const { dependencies } = await listDependencies(createFolder(files))
+  const { dependencies } = await listDependencies(createTestFolder(files))
 
   return dependencies.map(({ name, workspace }) => {
     return `${workspace}: ${name}`
@@ -30,9 +19,14 @@ const listNew = async (
   dependencies: readonly Dependency[],
   projectDir: string
 ) => {
+  const workspaces = dependencies.map(({ workspace }) => {
+    return workspace
+  })
+
   return keepNew({
     dependencies,
     projectDir,
+    committed: readCommitted(projectDir, workspaces),
     readLocked: async () => {
       return []
     }
@@ -104,7 +98,7 @@ describe(listDependencies, () => {
 
 describe(keepNew, () => {
   it('knows the packages of the branch that a merge brings', async () => {
-    const folder = createFolder({ 'package.json': '{}' })
+    const folder = createTestFolder({ 'package.json': '{}' })
     const dependency = {
       alias: 'moment',
       name: 'moment',
@@ -129,8 +123,23 @@ describe(keepNew, () => {
     expect(duringMerge).toStrictEqual([])
   })
 
+  it('reads its own folder inside a hook of Git', async () => {
+    const folder = createTestFolder({
+      'package.json': '{}',
+      'front/package.json': '{"dependencies":{"moment":"2"}}'
+    })
+    git(folder, ['init', '-q'])
+    git(folder, ['add', '-A'])
+    git(folder, ['commit', '-qm', 'base'])
+    vi.stubEnv('GIT_DIR', join(folder, '.git'))
+    const front = join(folder, 'front')
+    const { dependencies } = await listDependencies(front)
+
+    await expect(listNew(dependencies, front)).resolves.toStrictEqual([])
+  })
+
   it('knows what a catalog named in the last commit', async () => {
-    const folder = createFolder({
+    const folder = createTestFolder({
       'package.json': '{"dependencies":{"dates":"catalog:"}}',
       'pnpm-workspace.yaml': "catalog: { dates: 'npm:moment@2' }"
     })
@@ -152,7 +161,7 @@ describe(keepNew, () => {
   })
 
   it('sees that a catalog now names another package', async () => {
-    const folder = createFolder({
+    const folder = createTestFolder({
       'package.json': '{"dependencies":{"dates":"catalog:a"}}',
       'pnpm-workspace.yaml':
         "catalogs:\n  a:\n    dates: 'npm:dayjs@1'\n  b:\n    dates: 'npm:moment@2'\n"
@@ -174,7 +183,7 @@ describe(keepNew, () => {
 
 describe(readLockedDependencies, () => {
   it('reads the lockfile of the package manager that runs, not a forgotten one', async () => {
-    const folder = createFolder({
+    const folder = createTestFolder({
       'pnpm-lock.yaml': 'importers: { .: { dependencies: { a: 1.0.0 } } }',
       'bun.lock':
         '{ "workspaces": { "": { "dependencies": { "b": "1", }, "peerDependencies": { "c": "1" }, "optionalPeers": ["c"], } } }'
@@ -189,7 +198,7 @@ describe(readLockedDependencies, () => {
   })
 
   it('reads nothing in a lockfile that a merge left in conflict', async () => {
-    const folder = createFolder({ 'package-lock.json': '<<<<<<< HEAD' })
+    const folder = createTestFolder({ 'package-lock.json': '<<<<<<< HEAD' })
 
     await expect(readLockedDependencies(folder, 'npm')).resolves.toStrictEqual(
       []

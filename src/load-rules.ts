@@ -1,9 +1,11 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { Rule } from './config.ts'
 import { matchIsRecord } from './manifest.ts'
 import { BROWSER_NAMES, type Needs } from './needs.ts'
+import { printList } from './print-list.ts'
+import { matchIsPackageName } from './specifier.ts'
 import { parseVersion } from './version.ts'
 
 type ParsedConfig = {
@@ -19,18 +21,19 @@ const CONFIG_FILES = [
 ] as const satisfies readonly string[]
 const CACHE_FOLDER = 'node_modules/.cache/plutot'
 const FETCH_TIMEOUT_MS = 3000
-const CONFIG_FIELDS = new Set(['extends', 'rules'])
-const LIST_FIELDS = new Set(['$schema', 'rules'])
-const RULE_FIELDS = new Set([
+const CONFIG_FIELDS = ['extends', 'rules'] as const
+const LIST_FIELDS = ['$schema', 'rules'] as const
+const RULE_FIELDS = [
   'allowIn',
   'needs',
   'otherwise',
   'source',
   'use',
   'why'
-])
-const NEEDS_FIELDS = new Set(['browsers', 'node'])
-const BROWSERS_FIELDS = new Set<string>(BROWSER_NAMES)
+] as const
+const RULE_TEXTS = ['otherwise', 'source', 'use', 'why'] as const
+const NEEDS_FIELDS = ['browsers', 'node'] as const
+const WHOLE_SCOPE = /^@[\w.~-]+\/\*$/u
 
 const matchIsOptionalText = (value: unknown): value is string | undefined => {
   return value === undefined || typeof value === 'string'
@@ -48,21 +51,29 @@ const matchIsOptionalTextList = (
   )
 }
 
-const matchHasOnly = (
-  value: Readonly<Record<string, unknown>>,
-  fields: ReadonlySet<string>
-) => {
-  return Object.keys(value).every((field) => {
-    return fields.has(field)
+const findUnknownField = (value: object, fields: readonly string[]) => {
+  const unknown = Object.keys(value).find((field) => {
+    return !fields.includes(field)
   })
+
+  return unknown === undefined
+    ? undefined
+    : `has no field "${unknown}": it takes ${printList(fields)}`
 }
 
 const matchIsVersion = (value: unknown) => {
   return typeof value === 'string' && parseVersion(value, 0) !== null
 }
 
-const matchIsNeeds = (value: unknown): value is Needs => {
-  if (!matchIsRecord(value) || !matchHasOnly(value, NEEDS_FIELDS)) {
+const matchIsNeeds = (value: unknown): value is Needs | undefined => {
+  if (value === undefined) {
+    return true
+  }
+
+  if (
+    !matchIsRecord(value) ||
+    findUnknownField(value, NEEDS_FIELDS) !== undefined
+  ) {
     return false
   }
 
@@ -72,61 +83,103 @@ const matchIsNeeds = (value: unknown): value is Needs => {
     (node === undefined || matchIsVersion(node)) &&
     (browsers === undefined ||
       (matchIsRecord(browsers) &&
-        matchHasOnly(browsers, BROWSERS_FIELDS) &&
+        findUnknownField(browsers, BROWSER_NAMES) === undefined &&
         Object.values(browsers).every(matchIsVersion)))
   )
 }
 
-const matchIsRule = (value: unknown): value is Rule => {
-  return (
-    matchIsRecord(value) &&
-    matchHasOnly(value, RULE_FIELDS) &&
-    matchIsOptionalText(value.use) &&
-    matchIsOptionalText(value.otherwise) &&
-    (value.needs === undefined || matchIsNeeds(value.needs)) &&
-    matchIsOptionalText(value.why) &&
-    matchIsOptionalText(value.source) &&
-    matchIsOptionalTextList(value.allowIn)
-  )
+const findProblemOfRule = (rule: unknown) => {
+  if (!matchIsRecord(rule)) {
+    return "must be 'off', or an object such as { use: 'fetch', why: 'It is built in.' }"
+  }
+
+  const unknownField = findUnknownField(rule, RULE_FIELDS)
+
+  if (unknownField !== undefined) {
+    return unknownField
+  }
+
+  const wrongText = RULE_TEXTS.find((field) => {
+    return !matchIsOptionalText(rule[field])
+  })
+
+  if (wrongText !== undefined) {
+    return `needs a text in "${wrongText}"`
+  }
+
+  if (!matchIsOptionalTextList(rule.allowIn)) {
+    return `needs a list of folders in "allowIn", such as ['apps/web']`
+  }
+
+  return matchIsNeeds(rule.needs)
+    ? undefined
+    : `needs versions in "needs", such as { node: '22.17', browsers: { chrome: '120', firefox: '121', safari: '17.2' } }`
 }
 
-const parseConfig = (config: unknown, source: string): ParsedConfig => {
-  if (
-    !matchIsRecord(config) ||
-    !matchHasOnly(config, CONFIG_FIELDS) ||
-    !matchIsOptionalTextList(config.extends) ||
-    !matchIsRecord(config.rules ?? {})
-  ) {
+const matchIsRule = (rule: unknown): rule is Rule | 'off' => {
+  return rule === 'off' || findProblemOfRule(rule) === undefined
+}
+
+const parseRules = (rules: unknown, source: string) => {
+  if (!matchIsRecord(rules)) {
     throw new Error(
-      `${source}: expected { extends?: string[], rules?: { [package]: rule } }`
+      `${source}: "rules" must be an object, such as { axios: { use: 'fetch' } }`
     )
   }
 
-  const rules = Object.entries(config.rules ?? {}).map(([name, rule]) => {
-    if (rule !== 'off' && !matchIsRule(rule)) {
+  return Object.entries(rules).map(([name, rule]) => {
+    if (!matchIsPackageName(name) && !WHOLE_SCOPE.test(name)) {
       throw new Error(
-        `${source}: the rule of "${name}" must be 'off', or { use, needs, otherwise, why, source, allowIn }`
+        `${source}: "${name}" is no package. A rule names one, or a whole scope such as "@acme/*"`
+      )
+    }
+
+    if (!matchIsRule(rule)) {
+      throw new Error(
+        `${source}: the rule of "${name}" ${findProblemOfRule(rule)}`
       )
     }
 
     return [name, rule] as const
   })
-
-  return { lists: config.extends ?? [], rules }
 }
 
-const parseList = (json: string, source: string) => {
+const parseConfig = (config: unknown, source: string): ParsedConfig => {
+  if (!matchIsRecord(config)) {
+    throw new Error(
+      `${source} must have \`export default defineConfig({ … })\``
+    )
+  }
+
+  const unknownField = findUnknownField(config, CONFIG_FIELDS)
+
+  if (unknownField !== undefined) {
+    throw new Error(`${source} ${unknownField}`)
+  }
+
+  if (!matchIsOptionalTextList(config.extends)) {
+    throw new Error(
+      `${source}: "extends" must be a list, such as ['recommended']`
+    )
+  }
+
+  return {
+    lists: config.extends ?? [],
+    rules: parseRules(config.rules ?? {}, source)
+  }
+}
+
+const parseList = (json: string, source: string): ParsedConfig => {
   const list: unknown = JSON.parse(json)
 
   if (
     !matchIsRecord(list) ||
-    !matchHasOnly(list, LIST_FIELDS) ||
-    !matchIsRecord(list.rules)
+    findUnknownField(list, LIST_FIELDS) !== undefined
   ) {
     throw new Error(`${source}: expected { "rules": { [package]: rule } }`)
   }
 
-  return parseConfig({ rules: list.rules }, source)
+  return { lists: [], rules: parseRules(list.rules, source) }
 }
 
 const createFetchOptions = (): RequestInit => {
@@ -154,7 +207,11 @@ const LATEST_LISTS = new Map([
   ]
 ])
 
-const keepLastAnswer = (file: string, json: string) => {
+const keepLastAnswer = (file: string, json: string, projectDir: string) => {
+  if (!existsSync(join(projectDir, 'node_modules'))) {
+    return
+  }
+
   try {
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, json)
@@ -193,7 +250,7 @@ const readLatestList = async (
 
     const json = await response.text()
     const list = parseList(json, name)
-    keepLastAnswer(lastAnswerFile, json)
+    keepLastAnswer(lastAnswerFile, json, projectDir)
 
     return list
   } catch {
@@ -220,7 +277,7 @@ const readList = async (name: string, projectDir: string) => {
   return readLatestList(name, fetchList, projectDir)
 }
 
-const findConfigFile = (folder: string) => {
+export const findConfigFile = (folder: string) => {
   return CONFIG_FILES.map((file) => {
     return join(folder, file)
   }).find((path) => {
@@ -228,15 +285,17 @@ const findConfigFile = (folder: string) => {
   })
 }
 
-const listFoldersUp = (folder: string): string[] => {
+const listFoldersOfRepository = (folder: string): string[] => {
   const parent = dirname(folder)
 
-  return parent === folder ? [folder] : [folder, ...listFoldersUp(parent)]
+  return parent === folder || existsSync(join(folder, '.git'))
+    ? [folder]
+    : [folder, ...listFoldersOfRepository(parent)]
 }
 
 export const findProjectDir = (start: string) => {
   return (
-    listFoldersUp(start).find((folder) => {
+    listFoldersOfRepository(start).find((folder) => {
       return findConfigFile(folder) !== undefined
     }) ?? start
   )
@@ -244,6 +303,20 @@ export const findProjectDir = (start: string) => {
 
 export const matchHasConfig = (projectDir: string) => {
   return findConfigFile(projectDir) !== undefined
+}
+
+const importConfigFile = async (file: string) => {
+  try {
+    const configModule: unknown = await import(pathToFileURL(file).href)
+
+    return matchIsRecord(configModule) ? await configModule.default : null
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error)
+
+    throw new Error(`plutot cannot read ${basename(file)}: ${reason}`, {
+      cause: error
+    })
+  }
 }
 
 const importConfig = async (
@@ -260,11 +333,9 @@ const importConfig = async (
     throw new Error(`plutot found no ${CONFIG_FILES[0]}`)
   }
 
-  const configModule: unknown = await import(pathToFileURL(configFile).href)
-
   const { lists, rules } = parseConfig(
-    matchIsRecord(configModule) ? configModule.default : undefined,
-    configFile
+    await importConfigFile(configFile),
+    basename(configFile)
   )
 
   return { lists: askedLists.length > 0 ? askedLists : lists, rules }

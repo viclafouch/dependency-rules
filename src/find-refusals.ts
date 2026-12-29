@@ -1,32 +1,44 @@
+import { posix } from 'node:path'
 import type { Rule } from './config.ts'
 import type { Dependency } from './dependencies.ts'
 import { matchHasNeeds, printNeeds, type ReadTarget } from './needs.ts'
 
-export type Refusal = Dependency & { rule: Rule }
+export type Refusal = Dependency & {
+  rule: Rule
+  filesThatNameIt?: readonly string[]
+}
 
 const matchWorkspace = (pattern: string, workspace: string) => {
-  return pattern.endsWith('/*')
-    ? workspace.startsWith(pattern.slice(0, -1))
-    : workspace === pattern
+  const folder = posix.join(pattern).replace(/\/(?:\*{1,2})?$/u, '')
+
+  return /\/\*{1,2}$/u.test(pattern)
+    ? workspace.startsWith(`${folder}/`)
+    : workspace === folder
 }
 
 const readUse = ({ use, needs = {}, otherwise = '' }: Rule) => {
   return use === undefined
     ? otherwise
-    : `${otherwise}, or ${use} from ${printNeeds(needs)}`
+    : `${otherwise}, as ${use} needs ${printNeeds(needs)}`
+}
+
+type RuleOfName = ReadonlyMap<string, Rule | 'off'>
+
+export const findRule = ({ name }: Dependency, rules: RuleOfName) => {
+  return rules.get(name) ?? rules.get(`${name.split('/')[0]}/*`)
 }
 
 export const judge = (
   dependencies: readonly Dependency[],
-  rules: ReadonlyMap<string, Rule | 'off'>,
+  rules: RuleOfName,
   readTarget: ReadTarget
 ) => {
   const refusals: Refusal[] = []
   const later: Refusal[] = []
 
   for (const dependency of dependencies) {
-    const { name, workspace } = dependency
-    const rule = rules.get(name) ?? rules.get(`${name.split('/')[0]}/*`)
+    const { workspace } = dependency
+    const rule = findRule(dependency, rules)
     const isAllowed =
       rule === undefined ||
       rule === 'off' ||
@@ -53,8 +65,8 @@ export const judge = (
   return { refusals, later }
 }
 
-const removeControlCharacters = (text: string) => {
-  return text.replaceAll(/\p{Cc}+/gu, ' ')
+const removeInvisible = (text: string) => {
+  return text.replaceAll(/[\p{Cc}\p{Cf}]+/gu, ' ')
 }
 
 const printPlaces = (group: readonly Refusal[]) => {
@@ -68,7 +80,7 @@ const printPlaces = (group: readonly Refusal[]) => {
 
   return places.length === 1 && places[0] === '.'
     ? ''
-    : ` (${places.join(', ')})`
+    : ` (${removeInvisible(places.join(', '))})`
 }
 
 const groupByName = (refusals: readonly Refusal[]) => {
@@ -82,7 +94,7 @@ const groupByName = (refusals: readonly Refusal[]) => {
 const describeGroup = (group: readonly Refusal[], ending: string) => {
   return group.slice(0, 1).map(({ name, rule }) => {
     return [
-      `✗ ${name}${printPlaces(group)}${ending}`,
+      `✗ ${removeInvisible(name)}${printPlaces(group)}${ending}`,
       ...[
         ['Use instead', rule.use] as const,
         ['Why', rule.why] as const,
@@ -90,7 +102,7 @@ const describeGroup = (group: readonly Refusal[], ending: string) => {
       ].flatMap(([title, text]) => {
         return text === undefined
           ? []
-          : [`  ${title}: ${removeControlCharacters(text)}`]
+          : [`  ${title}: ${removeInvisible(text)}`]
       })
     ].join('\n')
   })
@@ -103,13 +115,26 @@ const describeGroups = (refusals: readonly Refusal[], ending = '') => {
 }
 
 const NEXT_STEP =
-  'If package.json names it, take it out by hand. If the replacement cannot do the job, stop and ask the maintainer: the rules live in the plutot config.'
+  'If the replacement cannot do the job, ask the maintainer before you change the plutot config.'
 
-export const describeRefusals = (refusals: readonly Refusal[]) => {
+const describeLeftovers = (refusals: readonly Refusal[]) => {
+  return refusals.flatMap(({ name, filesThatNameIt = [] }) => {
+    return filesThatNameIt.map((file) => {
+      return `Take ${removeInvisible(name)} out of ${removeInvisible(file)}.`
+    })
+  })
+}
+
+export const describeRefusals = (
+  refusals: readonly Refusal[],
+  nextStep = NEXT_STEP
+) => {
   return [
     ...describeGroups(refusals, ' is not used in this project.'),
-    NEXT_STEP
-  ].join('\n\n')
+    [...new Set(describeLeftovers(refusals)), nextStep].join('\n').trim()
+  ]
+    .join('\n\n')
+    .trim()
 }
 
 export const describeAudit = (refusals: readonly Refusal[]) => {
@@ -124,14 +149,11 @@ export const describeLater = (later: readonly Refusal[]) => {
       return group.slice(0, 1)
     })
     .map(({ name, rule: { use = 'nothing', needs = {} } }) => {
-      return `  ${name} → ${removeControlCharacters(use)}, from ${printNeeds(needs)}`
+      return `  ${removeInvisible(name)} → ${removeInvisible(use)}, from ${printNeeds(needs)}`
     })
     .join('\n')
 }
 
 export const createRefusalError = (refusals: readonly Refusal[]) => {
-  const error = new Error(`\n\n${describeRefusals(refusals)}\n`)
-  error.stack = error.message
-
-  return error
+  return new Error(`\n\n${describeRefusals(refusals)}\n`)
 }

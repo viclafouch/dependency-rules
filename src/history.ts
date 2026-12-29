@@ -1,6 +1,9 @@
-import { execFileSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { buffer } from 'node:stream/consumers'
+import { pipeline } from 'node:stream/promises'
 import {
   type Dependency,
   readDependencies,
@@ -13,29 +16,49 @@ import {
   YAML_FILES
 } from './workspaces.ts'
 
-const COMMITS = [
-  'HEAD',
+const OTHER_COMMITS = [
   'MERGE_HEAD',
   'CHERRY_PICK_HEAD',
   'REBASE_HEAD'
 ] as const satisfies readonly string[]
 const CATALOG_PREFIX = 'catalog:'
 
-const git = (projectDir: string, args: readonly string[], input = '') => {
-  try {
-    return execFileSync('git', args, {
-      cwd: projectDir,
-      input,
-      maxBuffer: Infinity,
-      stdio: ['pipe', 'pipe', 'ignore']
-    })
-  } catch {
-    return Buffer.alloc(0)
-  }
+const GIT_ENVIRONMENT = {
+  GIT_COMMON_DIR: undefined,
+  GIT_DIR: undefined,
+  GIT_INDEX_FILE: undefined,
+  GIT_NO_LAZY_FETCH: '1',
+  GIT_PREFIX: undefined,
+  GIT_WORK_TREE: undefined
 }
 
-const readRevisions = (projectDir: string, revisions: readonly string[]) => {
-  const answer = git(
+const git = async (
+  projectDir: string,
+  args: readonly string[],
+  input = ''
+): Promise<Buffer> => {
+  const child = spawn('git', args, {
+    cwd: projectDir,
+    stdio: ['pipe', 'pipe', 'ignore'],
+    env: { ...process.env, ...GIT_ENVIRONMENT }
+  })
+
+  const [answer] = await Promise.allSettled([
+    buffer(child.stdout),
+    once(child, 'close'),
+    pipeline([input], child.stdin)
+  ])
+
+  return answer.status === 'fulfilled' && child.exitCode === 0
+    ? answer.value
+    : Buffer.alloc(0)
+}
+
+const readRevisions = async (
+  projectDir: string,
+  revisions: readonly string[]
+) => {
+  const answer = await git(
     projectDir,
     ['cat-file', '--batch'],
     revisions
@@ -49,20 +72,18 @@ const readRevisions = (projectDir: string, revisions: readonly string[]) => {
   return revisions.map((revision) => {
     const lineEnd = answer.indexOf('\n', offset)
 
-    if (lineEnd === -1) {
-      return { revision, text: null }
-    }
-
-    const size = / blob (?<size>\d+)$/u.exec(
-      answer.toString('utf8', offset, lineEnd)
-    )?.groups?.size
-    const start = lineEnd + 1
+    const { type, size } =
+      / (?<type>\w+) (?<size>\d+)$/u.exec(
+        answer.toString('utf8', offset, Math.max(lineEnd, offset))
+      )?.groups ?? {}
+    const start = lineEnd === -1 ? answer.length : lineEnd + 1
     const end = start + Number(size ?? 0)
     offset = size === undefined ? start : end + 1
 
     return {
       revision,
-      text: size === undefined ? null : answer.toString('utf8', start, end)
+      isFound: size !== undefined,
+      text: type === 'blob' ? answer.toString('utf8', start, end) : null
     }
   })
 }
@@ -79,47 +100,56 @@ const toManifestPath = (workspace: string) => {
   return `./${workspace}/package.json`
 }
 
-const readCommittedTexts = (
-  projectDir: string,
-  workspaces: readonly string[]
-) => {
-  const paths = [
-    toManifestPath('.'),
-    ...YAML_FILES.map((file) => {
-      return `./${file}`
-    }),
-    ...workspaces.map(toManifestPath)
-  ]
-  const texts = new Map(
-    readRevisions(
-      projectDir,
-      COMMITS.flatMap((commit) => {
-        return paths.map((path) => {
-          return `${commit}:${path}`
-        })
-      })
-    ).map(({ revision, text }) => {
-      return [revision, text]
-    })
-  )
-
-  return COMMITS.map((commit) => {
-    return {
-      root: texts.get(`${commit}:${toManifestPath('.')}`),
-      yamlTexts: YAML_FILES.flatMap((file) => {
-        return texts.get(`${commit}:./${file}`) ?? []
-      }),
-      manifests: workspaces.map((workspace) => {
-        return {
-          workspace,
-          text: texts.get(`${commit}:${toManifestPath(workspace)}`)
-        }
-      })
-    }
-  })
+type CommittedTexts = {
+  root: string | null
+  yamlTexts: readonly string[]
+  manifests: readonly { workspace: string; text: string | null }[]
 }
 
-type CommittedTexts = ReturnType<typeof readCommittedTexts>[number]
+const readCommittedTexts = async (
+  projectDir: string,
+  commit: string,
+  workspaces: readonly string[]
+) => {
+  const answers = await readRevisions(projectDir, [
+    ...OTHER_COMMITS,
+    commit,
+    ...[
+      toManifestPath('.'),
+      ...YAML_FILES.map((file) => {
+        return `./${file}`
+      }),
+      ...workspaces.map(toManifestPath)
+    ].map((path) => {
+      return `${commit}:${path}`
+    })
+  ])
+  const found = new Map(
+    answers.map((answer) => {
+      return [answer.revision, answer]
+    })
+  )
+  const readText = (path: string) => {
+    return found.get(`${commit}:${path}`)?.text ?? null
+  }
+  const matchIsFound = (revision: string) => {
+    return found.get(revision)?.isFound === true
+  }
+
+  return {
+    hasCommit: matchIsFound(commit),
+    otherCommits: OTHER_COMMITS.filter(matchIsFound),
+    texts: {
+      root: readText(toManifestPath('.')),
+      yamlTexts: YAML_FILES.flatMap((file) => {
+        return readText(`./${file}`) ?? []
+      }),
+      manifests: workspaces.map((workspace) => {
+        return { workspace, text: readText(toManifestPath(workspace)) }
+      })
+    }
+  }
+}
 
 const readCommittedCatalogs = async ({ root, yamlTexts }: CommittedTexts) => {
   try {
@@ -160,20 +190,30 @@ const parseDependencies = async (commit: CommittedTexts) => {
     : parse(readCatalogVersion)
 }
 
-const readCommitted = async (
+export const readCommitted = async (
   projectDir: string,
-  workspaces: readonly string[]
+  workspaces: readonly string[],
+  commit = 'HEAD'
 ) => {
-  const commits = readCommittedTexts(projectDir, workspaces)
-  const dependencies = await Promise.all(commits.map(parseDependencies))
-  const known = commits.flatMap(({ manifests }) => {
-    return manifests.flatMap(({ workspace, text }) => {
-      return text ? [workspace] : []
-    })
+  const { hasCommit, otherCommits, texts } = await readCommittedTexts(
+    projectDir,
+    commit,
+    workspaces
+  )
+  const known = texts.manifests.flatMap(({ workspace, text }) => {
+    return text ? [workspace] : []
   })
 
-  return { dependencies: dependencies.flat(), workspaces: new Set(known) }
+  return {
+    asked: new Set(workspaces),
+    dependencies: await parseDependencies(texts),
+    workspaces: new Set(known),
+    hasCommit,
+    otherCommits
+  }
 }
+
+export type Committed = Awaited<ReturnType<typeof readCommitted>>
 
 const toKey = ({ workspace, name }: Dependency) => {
   return `${workspace}>${name}`
@@ -201,8 +241,10 @@ const dropKnown = (
   })
 }
 
-const listMovedWorkspaces = (projectDir: string) => {
-  return git(projectDir, ['ls-tree', '-rz', '--name-only', 'HEAD'])
+const listMovedWorkspaces = async (projectDir: string) => {
+  const files = await git(projectDir, ['ls-tree', '-rz', '--name-only', 'HEAD'])
+
+  return files
     .toString()
     .split('\0')
     .filter((path) => {
@@ -215,45 +257,79 @@ const listMovedWorkspaces = (projectDir: string) => {
     })
 }
 
-const hasCommit = (projectDir: string) => {
-  return git(projectDir, ['rev-parse', '--verify', 'HEAD']).length > 0
-}
-
 type KeepNewParams = {
   dependencies: readonly Dependency[]
   projectDir: string
   readLocked: () => Promise<readonly Dependency[]>
+  committed: Promise<Committed>
 }
 
-export const keepNew = async ({
-  dependencies,
-  projectDir,
-  readLocked
-}: KeepNewParams) => {
+const readCommittedOf = async (
+  { projectDir, committed }: KeepNewParams,
+  workspaces: ReadonlySet<string>
+) => {
+  const early = await committed
+
+  return workspaces.isSubsetOf(early.asked)
+    ? early
+    : readCommitted(projectDir, [...workspaces])
+}
+
+export const keepNew = async (params: KeepNewParams) => {
+  const { dependencies, projectDir, readLocked } = params
   const workspaces = new Set(
     dependencies.map(({ workspace }) => {
       return workspace
     })
   )
-  const committed = await readCommitted(projectDir, [...workspaces])
-  const uncommitted = dropKnown(dependencies, committed.dependencies)
+  const head = await readCommittedOf(params, workspaces)
+  const newSinceHead = dropKnown(dependencies, head.dependencies)
 
-  if (uncommitted.length === 0) {
+  if (newSinceHead.length === 0) {
     return []
   }
 
-  if (!hasCommit(projectDir)) {
-    return dropKnown(uncommitted, await readLocked())
+  if (!head.hasCommit) {
+    return dropKnown(newSinceHead, await readLocked())
   }
 
-  const moved = await readCommitted(projectDir, listMovedWorkspaces(projectDir))
+  const others = await Promise.all(
+    head.otherCommits.map(async (commit) => {
+      return readCommitted(projectDir, [...workspaces], commit)
+    })
+  )
+  const uncommitted = dropKnown(
+    newSinceHead,
+    others.flatMap((other) => {
+      return other.dependencies
+    })
+  )
+  const committedWorkspaces = new Set(
+    [head, ...others].flatMap((commit) => {
+      return [...commit.workspaces]
+    })
+  )
+  const isInCommittedWorkspace = ({ workspace }: Dependency) => {
+    return committedWorkspaces.has(workspace)
+  }
+
+  if (uncommitted.every(isInCommittedWorkspace)) {
+    return uncommitted
+  }
+
+  const moved = await readCommitted(
+    projectDir,
+    await listMovedWorkspaces(projectDir)
+  )
   const movedNames = new Set(
     moved.dependencies.map(({ name }) => {
       return name
     })
   )
 
-  return uncommitted.filter(({ name, workspace }) => {
-    return committed.workspaces.has(workspace) || !movedNames.has(name)
+  return uncommitted.filter((dependency) => {
+    return (
+      isInCommittedWorkspace(dependency) || !movedNames.has(dependency.name)
+    )
   })
 }

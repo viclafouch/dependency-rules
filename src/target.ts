@@ -16,7 +16,8 @@ import {
   OLDEST_VERSION,
   parseVersion,
   printVersion,
-  readOldestVersion
+  readOldestVersion,
+  type Version
 } from './version.ts'
 
 export type AskedTarget = { node?: string; browsers?: string }
@@ -95,6 +96,10 @@ const listNodeRanges = (folder: string) => {
   })
 }
 
+const printNode = (version: Version) => {
+  return `Node.js ${printVersion(version)}`
+}
+
 const readNode = (folders: readonly string[], asked: string | undefined) => {
   if (asked !== undefined) {
     const version = readOldestVersion(asked)
@@ -103,7 +108,7 @@ const readNode = (folders: readonly string[], asked: string | undefined) => {
       throw new Error(`plutot cannot read the Node.js "${asked}"`)
     }
 
-    return version
+    return { node: version, label: printNode(version) }
   }
 
   const declared = folders
@@ -113,7 +118,16 @@ const readNode = (folders: readonly string[], asked: string | undefined) => {
       return version !== null
     })
 
-  return declared ?? readOldestVersion(process.versions.node) ?? OLDEST_VERSION
+  if (declared !== undefined) {
+    return { node: declared, label: printNode(declared) }
+  }
+
+  const running = readOldestVersion(process.versions.node) ?? OLDEST_VERSION
+
+  return {
+    node: running,
+    label: `${printNode(running)} (the one that runs here, since there is no \`engines\`)`
+  }
 }
 
 const keepOldest = (lines: readonly string[]): BrowserVersions => {
@@ -294,7 +308,7 @@ export const createTargetReader = (
     }
 
     const folders = [...new Set([join(projectDir, workspace), projectDir])]
-    const node = readNode(folders, asked.node)
+    const { node, label: nodeLabel } = readNode(folders, asked.node)
     const { browsers, label } =
       asked.browsers === undefined
         ? readBrowsers(folders)
@@ -302,7 +316,7 @@ export const createTargetReader = (
     const target = {
       node,
       browsers,
-      label: `Node.js ${printVersion(node)}, ${label}`
+      label: `${nodeLabel}, ${label}`
     }
     targets.set(workspace, target)
 
