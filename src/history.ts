@@ -205,12 +205,24 @@ export const readCommitted = async (
   })
 
   return {
+    commit,
     asked: new Set(workspaces),
     dependencies: await parseDependencies(texts),
     workspaces: new Set(known),
     hasCommit,
     otherCommits
   }
+}
+
+export const findBase = async (projectDir: string, asked: string) => {
+  const answer = await git(projectDir, [
+    'merge-base',
+    '--end-of-options',
+    asked,
+    'HEAD'
+  ])
+
+  return answer.toString().trim() || `${asked}^{commit}`
 }
 
 export type Committed = Awaited<ReturnType<typeof readCommitted>>
@@ -241,8 +253,8 @@ const dropKnown = (
   })
 }
 
-const listMovedWorkspaces = async (projectDir: string) => {
-  const files = await git(projectDir, ['ls-tree', '-rz', '--name-only', 'HEAD'])
+const listMovedWorkspaces = async (projectDir: string, commit: string) => {
+  const files = await git(projectDir, ['ls-tree', '-rz', '--name-only', commit])
 
   return files
     .toString()
@@ -272,7 +284,7 @@ const readCommittedOf = async (
 
   return workspaces.isSubsetOf(early.asked)
     ? early
-    : readCommitted(projectDir, [...workspaces])
+    : readCommitted(projectDir, [...workspaces], early.commit)
 }
 
 export const keepNew = async (params: KeepNewParams) => {
@@ -319,7 +331,8 @@ export const keepNew = async (params: KeepNewParams) => {
 
   const moved = await readCommitted(
     projectDir,
-    await listMovedWorkspaces(projectDir)
+    await listMovedWorkspaces(projectDir, head.commit),
+    head.commit
   )
   const movedNames = new Set(
     moved.dependencies.map(({ name }) => {

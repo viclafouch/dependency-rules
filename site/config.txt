@@ -1,0 +1,16 @@
+// plutot.config.ts
+import { defineConfig } from 'plutot'
+
+export default defineConfig({
+  extends: ['recommended'],
+  rules: {
+    // Refuse a package, and say why
+    axios: { use: 'fetch', why: 'Our API client is built on fetch.' },
+
+    // Keep a package in one folder
+    moment: { allowIn: ['apps/legacy'] },
+
+    // Lift a rule
+    rimraf: 'off'
+  }
+})

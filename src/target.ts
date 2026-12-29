@@ -126,7 +126,7 @@ const readNode = (folders: readonly string[], asked: string | undefined) => {
 
   return {
     node: running,
-    label: `${printNode(running)} (the one that runs here, since there is no \`engines\`)`
+    label: `${printNode(running)} (the one that runs here, since there is no \`engines.node\`)`
   }
 }
 

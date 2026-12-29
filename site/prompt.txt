@@ -1,0 +1,1 @@
+Audit the packages of this repository with plutot. Read https://viclafouch.github.io/plutot/llms.txt, then run its check: it changes nothing. Tell me in plain words what it found, what replaces each package here, and how much work each change is. Ask me before you set it up or replace anything.

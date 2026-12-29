@@ -137,7 +137,7 @@ describe(createTargetReader, () => {
     [
       'the Node.js that runs, when nothing names one',
       { '.nvmrc': 'lts/*' },
-      `Node.js ${process.versions.node.split('.', 2).join('.')} (the one that runs here, since there is no \`engines\`),`
+      `Node.js ${process.versions.node.split('.', 2).join('.')} (the one that runs here, since there is no \`engines.node\`),`
     ],
     [
       'browsers by their version',

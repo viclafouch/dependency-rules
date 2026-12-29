@@ -265,12 +265,8 @@
       "source": "https://www.npmjs.com/package/critters"
     },
     "cross-env": {
-      "use": "node --env-file",
-      "needs": {
-        "node": "20.6"
-      },
-      "otherwise": "the config file of the tool",
-      "why": "Its author archived the repository, and Node.js now reads a .env file on every system.",
+      "use": "the config file of the tool, node --env-file, or shellEmulator in pnpm",
+      "why": "Its author archived the repository. pnpm runs `NAME=value command` on Windows by itself once shellEmulator is on.",
       "source": "https://github.com/kentcdodds/cross-env"
     },
     "cross-fetch": {

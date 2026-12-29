@@ -1,0 +1,43 @@
+name: Suggest or correct a rule
+description: A package that agents should stop installing, or an advice that is wrong
+title: 'rule: '
+labels: [rule]
+body:
+  - type: input
+    id: package
+    attributes:
+      label: Package
+      placeholder: moment
+    validations:
+      required: true
+  - type: input
+    id: replacement
+    attributes:
+      label: What to use instead
+      placeholder: Temporal
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why
+      description: A fact that would convince someone who likes the package.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: The page that says it. The author of the package or the official docs, best of all.
+      placeholder: https://
+    validations:
+      required: true
+  - type: dropdown
+    id: list
+    attributes:
+      label: List
+      options:
+        - 'recommended: deprecated, abandoned, renamed, or built into the platform'
+        - 'opinionated: worse than another one'
+    validations:
+      required: true

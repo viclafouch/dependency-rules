@@ -1,0 +1,27 @@
+# plutot
+
+> Refuses outdated packages during the install of npm, pnpm, Bun and aube, and names a better one. Made for the agents that write code.
+
+## Use it
+
+Run it with the runner of the project: `npx plutot`, `pnpm dlx plutot`, `bunx plutot` or `aubx plutot`.
+
+- `plutot check` lists what to replace. It installs nothing, changes nothing, and exits with 1 when it finds something.
+- `plutot check --base origin/main` looks at what the branch adds, and nothing else.
+- `plutot check --node 26 --browsers "last 1 version"` shows what newer versions would bring.
+- `plutot init` sets it up, at the root, beside the lockfile. It adds a dev dependency, writes `plutot.config.ts` and one setting of the package manager, then runs an install. Commit all of it. The packages that the project already has stay: only a new one is refused.
+
+`check` knows the names of the packages, and not how the project uses them. Before you size the work, look for the imports, the scripts and the plugins of each one. A replacement that the project already has is often the best one.
+
+When an install refuses a package, use the replacement that the message names. If it cannot do the job, ask the maintainer before you change `plutot.config.ts`.
+
+## Skill
+
+`npx skills add viclafouch/plutot` teaches an agent all of this.
+
+## Pages
+
+<!-- pages -->
+- [Every rule as data: the facts](https://viclafouch.github.io/plutot/recommended.json)
+- [Every rule as data: the taste of the author](https://viclafouch.github.io/plutot/opinionated.json)
+- [What it can do to a project](https://raw.githubusercontent.com/viclafouch/plutot/main/SECURITY.md)

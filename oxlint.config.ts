@@ -20,8 +20,9 @@ export default defineConfig({
       }
     },
     {
-      // `npm_command` and `PWD` tell what was typed and where, Git takes `GIT_NO_LAZY_FETCH`, `init` asks for a proof that the rules run, and the tests hand a throwaway home to each package manager.
+      // `npm_command` and `PWD` tell what was typed and where, Git takes `GIT_NO_LAZY_FETCH`, GitHub says that it runs the command, `init` asks for a proof that the rules run, and the tests hand a throwaway home to each package manager.
       files: [
+        'src/commands.ts',
         'src/history.ts',
         'src/init.ts',
         'src/npm.ts',
