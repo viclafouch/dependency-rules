@@ -41,7 +41,7 @@ plutot:
 ```
 
 > [!WARNING]
-> Both need the whole history: `fetch-depth: 0`, or `GIT_DEPTH: 0`. Without it, plutot cannot find where the branch left, and says so.
+> Both need the whole history: `fetch-depth: 0`, or `GIT_DEPTH: 0`. Without it, plutot cannot find where the branch started, and says so.
 
 Does your config follow [a list of your company](https://viclafouch.github.io/plutot/docs/share/)? Install the dependencies before this step.
 
@@ -55,7 +55,7 @@ This fails as long as one refused package is left.
 
 | Option                      | What it does                                    |
 | --------------------------- | ----------------------------------------------- |
-| `--base origin/main`        | Only what is new since the branch left this one |
+| `--base origin/main`        | Only what is new since it was created from this one |
 | `--node 26`                 | As if the project ran on this Node.js           |
 | `--browsers "last 2 years"` | As if the project supported these browsers      |
 | `--list recommended`        | This list, instead of those of the config       |

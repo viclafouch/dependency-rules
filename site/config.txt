@@ -11,6 +11,6 @@ export default defineConfig({
     moment: { allowIn: ['apps/legacy'] },
 
     // Lift a rule
-    rimraf: 'off'
+    'ts-node': 'off'
   }
 })

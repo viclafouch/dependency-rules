@@ -180,7 +180,12 @@ const describePlatform = ({ year, node }: (typeof PLATFORMS)[number]) => {
     browsers: `baseline ${year}`
   })('.')
   const packages = REPLACED_BY_PLATFORM.map((name) => {
-    const { use = '', builtIn, needs = {} } = BOTH_LISTS.get(name) ?? {}
+    const {
+      use = '',
+      builtIn,
+      needs = {},
+      otherwise = ''
+    } = BOTH_LISTS.get(name) ?? {}
 
     if (builtIn !== true) {
       throw new Error(`No rule says that ${name} is built in`)
@@ -189,7 +194,8 @@ const describePlatform = ({ year, node }: (typeof PLATFORMS)[number]) => {
     return {
       name,
       native: use.split(', ')[0] ?? use,
-      missing: matchHasNeeds(target, needs) ? null : printNeeds(needs)
+      missing: matchHasNeeds(target, needs) ? null : printNeeds(needs),
+      meanwhile: otherwise
     }
   })
 

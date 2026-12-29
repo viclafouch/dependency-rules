@@ -4,7 +4,7 @@
 
 Run it with the package manager of the project, which its lockfile names: `npx plutot`, `pnpm dlx plutot`, `bunx plutot`, `aubx plutot` or `yarn dlx plutot` (Yarn 2 or later). `npx` fails in a project whose `devEngines` asks for another one, and a hook can block it too. A project that has plutot installed has its own copy, `node_modules/.bin/plutot`: take that one, from the root, as `pnpm exec` can run an install first.
 
-- `plutot check` lists what to replace, and counts the packages that can go with nothing to install. It follows the Node.js and the browsers that the project supports. It installs nothing, changes nothing, and exits with 1 when it finds something.
+- `plutot check` lists what to replace, and counts the packages that need no replacement to install. It follows the Node.js and the browsers that the project supports. It installs nothing, changes nothing, and exits with 1 when it finds something.
 - `plutot check moment axios` says whether a rule refuses these packages at the root of the project, before you add them. `Allowed in` lists the folders where one may still go.
 - `plutot check --base origin/main` looks at what the branch adds, and nothing else.
 - `plutot check --node 26 --browsers "last 1 version"` shows what newer versions would bring.

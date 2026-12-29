@@ -97,5 +97,5 @@ export const printSession = (cases: readonly Case[]) => {
 
   return `<div class="demo"><div class="cases"><button type="button" class="control">Pause</button><div role="group" aria-label="What you ask your agent">${tabs.join('')}</div></div>
 <figure class="terminal session"><figcaption><span class="dots" aria-hidden="true"></span>booking-app: claude</figcaption>
-<div class="log">${cases.map(printCase).join('')}</div></figure></div>`
+<div class="log">${cases.map(printCase).join('')}</div></figure><p class="hint">This project follows both lists, and runs on Node.js 26.</p></div>`
 }

@@ -173,7 +173,7 @@ export const describeAudit = (refusals: readonly Refusal[]) => {
     })
   }).length
   const total = `${byName.length} to replace.`
-  const cleaning = `${count} of them can go with nothing to install: what your project runs on does the job.`
+  const cleaning = `${count} of them ${count === 1 ? 'needs' : 'need'} no new package: Node.js or the browser does the job.`
 
   return [
     describeGroups(refusals),

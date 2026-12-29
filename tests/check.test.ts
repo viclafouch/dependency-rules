@@ -77,7 +77,7 @@ describe('what plutot check prints', () => {
 ✗ request
   Use instead: fetch
 
-3 to replace. 1 of them can go with nothing to install`
+3 to replace. 1 of them needs no new package`
     )
   })
 
@@ -90,7 +90,9 @@ describe('what plutot check prints', () => {
         '{ "engines": { "node": "22" }, "dependencies": { "moment": "2", "left-pad": "1" } }'
     })
 
-    expect(check(folder).output).toContain('2 to replace. 1 of them can go')
+    expect(check(folder).output).toContain(
+      '2 to replace. 1 of them needs no new package'
+    )
   })
 
   it('accepts an allowed address in a catalog, and by name', () => {
@@ -154,10 +156,10 @@ describe('plutot check --base with an address', () => {
 
 describe('plutot check --base', () => {
   it('fails for what the branch adds, and leaves the old packages alone', () => {
-    const folder = createBranch({ moment: '2', rimraf: '6' })
+    const folder = createBranch({ moment: '2', 'left-pad': '6' })
     const { output, status } = check(folder, ['--base', 'main'])
 
-    expect(output).toContain('✗ rimraf (apps/web)')
+    expect(output).toContain('✗ left-pad (apps/web)')
     expect(output).not.toContain('moment')
     expect(status).toBe(1)
   })
@@ -423,7 +425,9 @@ describe('plutot check --base', () => {
     (base) => {
       const { output, status } = check(createBranch({}), [`--base=${base}`])
 
-      expect(output).toContain(`cannot find where this branch left "${base}"`)
+      expect(output).toContain(
+        `cannot find where this branch started from "${base}"`
+      )
       expect(status).toBe(1)
     }
   )
@@ -493,7 +497,7 @@ describe('plutot check with the names of packages', () => {
   })
 
   it.each([
-    [['./request'], '"./request" is no name of a package'],
+    [['./request'], '"./request" is not a package name'],
     [['request', '--base', 'main'], 'not both at once']
   ])('stops at %j', (args, message) => {
     const { output, status } = check(createProject(), args)

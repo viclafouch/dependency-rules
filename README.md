@@ -13,7 +13,7 @@
 **Decide which packages your AI can install.** You write the rule once. When your AI adds a package that you refused, the install fails, and the error names the one to use instead:
 
 ```diff
-$ npm install moment
+$ npm install moment   # in a project on Node.js 26 and the browsers of 2026
 
 - ✗ moment is not used in this project.
 +   Use instead: Temporal
@@ -21,7 +21,7 @@ $ npm install moment
     Source: https://momentjs.com/news/
 ```
 
-A prompt can be forgotten, *a failed install cannot*. Your linter holds how the code is written, your tests hold what it does, and plutot holds which packages come in.
+A prompt can be forgotten, *a failed install cannot*. Your linter checks how the code is written, your tests check what it does, and plutot checks which packages come in.
 
 It also **cleans**: it reads which Node.js and which browsers you support, and tells you the packages that they made useless.
 
@@ -32,7 +32,7 @@ It works with **npm**, **pnpm**, **Bun** and **aube**. _Plutôt_ is French for �
 Paste this to Claude Code, Codex, Cursor, Copilot or Gemini CLI. It looks, explains, and waits for your yes:
 
 ```text
-Audit the packages of this repository with plutot. Read https://viclafouch.github.io/plutot/llms.txt, then run its check with the package manager of this repository: it changes nothing. Tell me in plain words what it found, which packages can go with nothing to install, what replaces the others, and how much work each change is. Ask me before you set it up or replace anything.
+Audit the packages of this repository with plutot. Read https://viclafouch.github.io/plutot/llms.txt, then run its check with the package manager of this repository: it changes nothing. Tell me in plain words what it found, which packages need no replacement to install, what replaces the others, and how much work each change is. Ask me before you set it up or replace anything.
 ```
 
 Or teach it for good, with the [skill](skills/plutot/SKILL.md):
@@ -66,10 +66,10 @@ npx plutot check moment
 
 ## 🧹 Remove what you no longer need
 
-The best replacement is often no package at all. At the end, `check` counts those that can go with nothing to install:
+The best replacement is often no package at all. At the end, `check` counts those that need no new package:
 
 ```text
-5 to replace. 3 of them can go with nothing to install: what your project runs on does the job.
+5 to replace. 3 of them need no new package: Node.js or the browser does the job.
 ```
 
 The advice fits your project: plutot reads `engines`, `.nvmrc` and your browserslist, and waits when the replacement is too recent. What would an upgrade let you remove?
@@ -108,7 +108,7 @@ export default defineConfig({
     moment: { allowIn: ['apps/legacy'] },
 
     // Lift a rule
-    rimraf: 'off',
+    'ts-node': 'off',
 
     // Wait until the project can run the replacement
     glob: { use: 'node:fs', needs: { node: '22.17' }, otherwise: 'tinyglobby' }
@@ -168,21 +168,21 @@ It works with every package manager. [The one for GitLab](https://viclafouch.git
 
 | Option | |
 | --- | --- |
-| `--base origin/main` | Only what is new since the branch left this one |
+| `--base origin/main` | Only what is new since the branch was created from this one |
 | `--node 26` | As if the project ran on this Node.js |
 | `--browsers "last 2 years"` | As if it supported these browsers, such as `"chrome 120"` or `"baseline 2024"` |
 | `--list recommended` | This list, instead of those of the config. It can be repeated |
 
 ## 🦀 Why not in Rust?
 
-Because a pnpm install would gain **2 ms**. The package managers take a hook in JavaScript alone, and starting it is what costs:
+Because a pnpm install would save only **2 ms**. The package managers accept only a hook in JavaScript, and starting it is what costs:
 
 | `pnpm install`, small project | |
 | --- | ---: |
 | With an empty hook | 67 ms |
 | With plutot | 69 ms |
 
-npm and Bun would gain about 20 ms at most, and half of it is Git. In exchange, you can read all of its code, and there is no binary to trust.
+npm and Bun would save about 20 ms at most, and half of it is Git. In exchange, you can read all of its code, and there is no binary to trust.
 
 <details>
 <summary>The whole benchmark</summary>

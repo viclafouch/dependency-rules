@@ -134,7 +134,7 @@ const parseRules = (rules: unknown, source: string) => {
   return Object.entries(rules).map(([name, rule]) => {
     if (!matchIsPackageName(name) && !WHOLE_SCOPE.test(name)) {
       throw new Error(
-        `${source}: "${name}" is no package. A rule names one, or a whole scope such as "@acme/*"`
+        `${source}: "${name}" is not a package name. A rule takes one, or a whole scope such as "@acme/*"`
       )
     }
 

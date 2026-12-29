@@ -2,7 +2,7 @@
 
 ## My project already has old packages. Will it break?
 
-**No.** plutot looks at *new* packages alone. The ones that you already have stay, and you replace them when you want.
+**No.** plutot looks only at *new* packages. The ones that you already have stay, and you replace them when you want.
 
 ## Is it one person who decides what is good?
 
@@ -14,7 +14,7 @@ Your project asks for another package manager, in `devEngines`, or a hook blocks
 
 ## Can it advise something that does not work for me?
 
-**No.** It reads which version of :node: Node.js and which browsers your project supports. When the best choice is too recent for you, it names another one, or lets the package in until you are ready. It starts from Node.js 18 and the browsers of 2020: with older ones, check a replacement yourself. [See how](https://viclafouch.github.io/plutot/docs/clean/).
+**Rarely.** It reads which version of :node: Node.js and which browsers your project supports. When the best choice is too recent for you, it names another one, or lets the package in until you are ready. It starts from Node.js 18 and the browsers of 2020: with older ones, check a replacement yourself. It does not look at the versions of your other packages. [See how](https://viclafouch.github.io/plutot/docs/clean/).
 
 ## What if I want the package that it refuses?
 
@@ -65,4 +65,4 @@ npm and aube call plutot once it is in `node_modules`. After `git clone`, run a 
 
 ## :rust: Why is it not written in Rust?
 
-A pnpm install would gain **2 ms**. npm, pnpm, Bun and aube take JavaScript alone at that place, and starting it is what costs. And you can read all of its code.
+A pnpm install would save only **2 ms**. npm, pnpm, Bun and aube accept only JavaScript at that place, and starting it is what costs. And you can read all of its code.

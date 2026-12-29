@@ -160,7 +160,7 @@ const printEntryInMarkdown = (entry: Entry) => {
   const { use, why, source } = entry.rule
   const more = [why, describeUntil(entry.rule), describeKind(entry)]
 
-  return `- \`${entry.name}\`: rather ${use}. ${more.filter(Boolean).join(' ')} [Source](${source})`
+  return `- Instead of \`${entry.name}\`: ${use}. ${more.filter(Boolean).join(' ')} [Source](${source})`
 }
 
 const BLOCKS = {

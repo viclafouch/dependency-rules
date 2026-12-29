@@ -135,7 +135,7 @@ describe(loadRules, () => {
     [{ extends: ['acme/rules'] }, "such as '@acme/plutot-config'"],
     [{ extends: ['https://a.com/list.json'] }, 'cannot extend "https:'],
     [{ extends: 'recommended' }, '"extends" must be a list'],
-    [{ rules: { 'eslint-*': 'off' } }, '"eslint-*" is no package'],
+    [{ rules: { 'eslint-*': 'off' } }, '"eslint-*" is not a package name'],
     [{ rules: { ms: { allowIn: 'apps/web' } } }, 'a list of folders'],
     [{ rules: { ms: { use: 1 } } }, 'needs a text in "use"'],
     [{ rules: { ms: { builtIn: 'yes' } } }, 'needs true or false'],
@@ -160,13 +160,13 @@ describe('the list of a company', () => {
       [`node_modules/${COMPANY_LIST}/package.json`]:
         '{ "exports": "./rules.json" }',
       [`node_modules/${COMPANY_LIST}/rules.json`]: JSON.stringify({
-        rules: { moment: { use: '@acme/dates' }, rimraf: 'off', ky: {} }
+        rules: { moment: { use: '@acme/dates' }, 'left-pad': 'off', ky: {} }
       })
     })
     const rules = await loadRules(project)
 
     expect(rules.get('moment')).toMatchObject({ use: '@acme/dates' })
-    expect(rules.get('rimraf')).toBe('off')
+    expect(rules.get('left-pad')).toBe('off')
     expect(rules.get('ky')).toBe('off')
     expect(rules.get('request')).toStrictEqual(recommended.rules.request)
   })

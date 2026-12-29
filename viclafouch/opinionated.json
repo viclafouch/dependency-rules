@@ -381,6 +381,19 @@
       "why": "Turborepo runs the scripts in parallel and skips those that already passed. pnpm 12 runs every script that matches a pattern at once.",
       "source": "https://pnpm.io/cli/run"
     },
+    "copy-to-clipboard": {
+      "use": "navigator.clipboard.writeText()",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "127",
+          "safari": "13.4"
+        }
+      },
+      "why": "Every browser copies a text with one call, on HTTPS. Keep the package for a page on plain HTTP.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText"
+    },
     "cuid": {
       "use": "crypto.randomUUID()",
       "builtIn": true,
@@ -1191,6 +1204,19 @@
       "why": "One typed definition draws SVG or Canvas, and grows from a standard chart to one of your own, without a change of library.",
       "source": "https://tanstack.com/charts/latest/docs/comparison"
     },
+    "react-copy-to-clipboard": {
+      "use": "navigator.clipboard.writeText()",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "127",
+          "safari": "13.4"
+        }
+      },
+      "why": "Every browser copies a text with one call, on HTTPS. Keep the package for a page on plain HTTP.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText"
+    },
     "react-data-grid": {
       "use": "@tanstack/react-table",
       "why": "It brings the sorting, the filters, the groups and the selection, and leaves the markup to you. The table looks like your app, not like a widget.",
@@ -1463,6 +1489,12 @@
       "why": "Every browser and Node.js clone an object by themselves, dates and maps included.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
     },
+    "rimraf": {
+      "use": "rm from node:fs/promises, with { recursive: true, force: true }, or node -e \"fs.rmSync('dist', { recursive: true, force: true })\" in a script",
+      "builtIn": true,
+      "why": "Node.js deletes a folder and its content itself since version 14. For a pattern, glob from node:fs finds the files first.",
+      "source": "https://nodejs.org/api/fs.html#fspromisesrmpath-options"
+    },
     "rollup": {
       "use": "vite, or tsdown for a library",
       "why": "Both run on Rolldown, which takes the plugins of Rollup: 1.6 s against 40 s to bundle 19,000 modules, in its own benchmark.",
@@ -1563,6 +1595,11 @@
       "use": "@pierre/words",
       "why": "A WebAssembly renderer: 12 ms of work on a streamed answer, against 70 ms for Streamdown, in the benchmark of its authors.",
       "source": "https://diffs.com/words"
+    },
+    "styled-components": {
+      "use": "Tailwind CSS, or CSS Modules",
+      "why": "It writes the styles while the page renders, and React advises against that for speed. These two ship plain CSS.",
+      "source": "https://react.dev/reference/react/useInsertionEffect"
     },
     "stylus": {
       "use": "native CSS",

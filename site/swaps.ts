@@ -53,7 +53,7 @@ export const SHORT_SWAPS = {
   html: SWAPS.slice(0, KNOWN_TO_ALL).map(printSwap).join(''),
   text: SWAPS.slice(0, KNOWN_TO_ALL)
     .map(({ before, after }) => {
-      return `- ${before.join(', ')}: rather ${after}`
+      return `- Instead of ${before.join(', ')}: ${after}`
     })
     .join('\n')
 }

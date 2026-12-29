@@ -1,5 +1,5 @@
 name: Suggest or correct a rule
-description: A package that people should stop installing, or an advice that is wrong
+description: A package that people should stop installing, or advice that is wrong
 title: 'rule: '
 labels: [rule]
 body:

@@ -6,7 +6,7 @@ plutot finds them for you.
 
 <!-- run plutot check -->
 
-At the end, it counts those that can go *with nothing to install*.
+At the end, it counts those that need *no new package*.
 
 ## It follows your versions
 

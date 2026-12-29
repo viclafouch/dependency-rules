@@ -13,7 +13,7 @@ This lists the packages to replace in your project.
 > [!TIP]
 > It installs nothing and changes nothing. You can run it on any project, right now.
 
-It answers like this. *Here, the project follows `recommended` and `viclafouch/opinionated`. With the first one alone, `moment`, `numeral` and `react-textarea-autosize` are refused, and the others stay.*
+It answers like this. *Here, the project follows `recommended` and `viclafouch/opinionated`. It runs on Node.js 26 and the browsers of 2026. With `recommended` alone, only `moment`, `numeral` and `react-textarea-autosize` are refused.*
 
 <!-- audit -->
 

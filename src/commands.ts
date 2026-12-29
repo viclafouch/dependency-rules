@@ -28,7 +28,7 @@ Options of check:
   --node 26               As if the project ran on this Node.js
   --browsers "last 2 years"
                           As if the project supported these browsers, such as "chrome 120" or "baseline 2024"
-  --base origin/main      Only what is new since this branch left that one
+  --base origin/main      Only what is new since this branch was created from that one
   --list recommended      The list to follow, instead of those of the config. It can be repeated.
 
 check exits with 1 when a package breaks a rule.
@@ -89,7 +89,7 @@ const keepNewSince = async (
 
   if (committed === null) {
     throw new Error(
-      `plutot cannot find where this branch left "${base}". In CI, fetch the whole history first, with \`fetch-depth: 0\` for actions/checkout.`
+      `plutot cannot find where this branch started from "${base}". In CI, fetch the whole history first, with \`fetch-depth: 0\` for actions/checkout.`
     )
   }
 
@@ -108,7 +108,7 @@ const toDependencies = (names: readonly string[]): Dependency[] => {
     const name = readAskedName(asked)
 
     if (name === undefined) {
-      throw new Error(`"${asked}" is no name of a package`)
+      throw new Error(`"${asked}" is not a package name`)
     }
 
     return {

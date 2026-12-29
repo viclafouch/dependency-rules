@@ -25,7 +25,7 @@ And `rules.json`, with the same fields as [a rule of your config](https://viclaf
       "why": "Our client adds the login and the retries."
     },
     "styled-components": { "use": "@acme/design-system" },
-    "rimraf": "off"
+    "ts-node": "off"
   }
 }
 ```

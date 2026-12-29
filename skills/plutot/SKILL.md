@@ -26,8 +26,8 @@ When the replacement cannot do the job, tell the user what is missing, and wait:
 ## Audit a repository
 
 1. Run `plutot check`. It changes nothing, and exits with 1 when it finds something.
-2. For each package it lists, find the imports, the scripts, the config and the plugins that use it. plutot reads names alone, so the real work shows only there. It also reads the workspaces alone: a folder outside them, such as an example, takes its own run.
-3. Report every package of the list in a table: what it does here, the replacement that fits, and the work, from tiny to large. Start with those that can go with nothing to install. Say so when a replacement does not fit this project.
+2. For each package it lists, find the imports, the scripts, the config and the plugins that use it. plutot reads only the names, so the real work shows only there. It also reads only the workspaces: a folder outside them, such as an example, takes its own run.
+3. Report every package of the list in a table: what it does here, the replacement that fits, and the work, from tiny to large. Start with those that need no new package. Say so when a replacement does not fit this project.
 4. Let the user choose what to replace, and whether to set plutot up.
 
 `plutot check --node 26 --browsers "last 1 version"` shows what newer versions would bring.
@@ -45,7 +45,7 @@ When the user corrects your choice of a package, offer to make it a rule, so tha
 rules: {
   axios: { use: 'fetch', why: 'Our API client is built on fetch.' },
   moment: { allowIn: ['apps/legacy'] },
-  rimraf: 'off'
+  'ts-node': 'off'
 }
 ```
 

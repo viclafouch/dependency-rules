@@ -193,13 +193,8 @@
       "why": "Sentry 8 removed it: tracing is part of the main package.",
       "source": "https://github.com/getsentry/sentry-javascript/blob/develop/docs/migration/v7-to-v8.md"
     },
-    "@storybook/test": {
-      "use": "storybook/test",
-      "why": "It moved into Storybook itself in version 9.",
-      "source": "https://www.npmjs.com/package/@storybook/testing-library"
-    },
     "@storybook/testing-library": {
-      "use": "storybook/test",
+      "use": "@storybook/test in Storybook 8, or storybook/test from Storybook 9",
       "why": "Storybook now ships these helpers itself, and deprecated this package.",
       "source": "https://www.npmjs.com/package/@storybook/testing-library"
     },
@@ -245,32 +240,32 @@
     },
     "@types/bcryptjs": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "bcryptjs has had its own types since version 3, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/bcryptjs"
     },
     "@types/chalk": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "chalk has had its own types since version 2.2, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/chalk"
     },
     "@types/commander": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "commander has had its own types since version 2.12, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/commander"
     },
     "@types/date-fns": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "date-fns has had its own types since version 2, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/date-fns"
     },
     "@types/diff": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "diff has had its own types since version 8, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/diff"
     },
     "@types/dompurify": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "dompurify has had its own types since version 3.2, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/dompurify"
     },
     "@types/dotenv": {
@@ -280,102 +275,102 @@
     },
     "@types/form-data": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "form-data has had its own types since version 2.5, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/form-data"
     },
     "@types/glob": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "glob has had its own types since version 9, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/glob"
     },
     "@types/helmet": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "helmet has had its own types since version 4, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/helmet"
     },
     "@types/inquirer": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "inquirer has had its own types since version 10, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/inquirer"
     },
     "@types/ioredis": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "ioredis has had its own types since version 5, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/ioredis"
     },
     "@types/joi": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "joi has had its own types since version 17, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/joi"
     },
     "@types/marked": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "marked has had its own types since version 6, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/marked"
     },
     "@types/minimatch": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "minimatch has had its own types since version 6, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/minimatch"
     },
     "@types/moment": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "moment has had its own types since version 2.13, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/moment"
     },
     "@types/mongoose": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "mongoose has had its own types since version 5.11, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/mongoose"
     },
     "@types/pako": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "pako has had its own types since version 3, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/pako"
     },
     "@types/puppeteer": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "puppeteer has had its own types since version 7, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/puppeteer"
     },
     "@types/react-native": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "react-native has had its own types since version 0.73, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/react-native"
     },
     "@types/react-select": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "react-select has had its own types since version 5, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/react-select"
     },
     "@types/react-window": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "react-window has had its own types since version 2, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/react-window"
     },
     "@types/recharts": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "recharts has had its own types since version 2, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/recharts"
     },
     "@types/redis": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "redis has had its own types since version 4, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/redis"
     },
     "@types/sharp": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "sharp has had its own types since version 0.32, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/sharp"
     },
     "@types/socket.io": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "socket.io has had its own types since version 3, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/socket.io"
     },
     "@types/stripe": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "stripe has had its own types since version 8, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/stripe"
     },
     "@types/testing-library__jest-dom": {
@@ -395,7 +390,7 @@
     },
     "@types/winston": {
       "use": "the types of the package itself",
-      "why": "The package has its own types now, so this one is an empty shell.",
+      "why": "winston has had its own types since version 2.4, so this package is an empty shell.",
       "source": "https://www.npmjs.com/package/@types/winston"
     },
     "@types/xlsx": {
@@ -442,7 +437,7 @@
       "source": "https://cli.vuejs.org"
     },
     "@vue/composition-api": {
-      "use": "Vue 3",
+      "use": "Vue 2.7 or later",
       "why": "The Composition API is part of Vue itself since version 2.7.",
       "source": "https://github.com/vuejs/composition-api#readme"
     },
@@ -493,9 +488,9 @@
       "source": "https://www.npmjs.com/package/aws-sdk"
     },
     "axios-retry": {
-      "use": "p-retry",
-      "why": "It is deprecated and no longer maintained.",
-      "source": "https://www.npmjs.com/package/axios-retry"
+      "use": "retry-axios, or p-retry",
+      "why": "It is deprecated and archived. Its page calls retry-axios the closest replacement.",
+      "source": "https://github.com/softonic/axios-retry#readme"
     },
     "babel-cli": {
       "use": "@babel/cli",
@@ -545,8 +540,8 @@
       "source": "https://github.com/petkaantonov/bluebird#readme"
     },
     "body-parser": {
-      "use": "express.json()",
-      "why": "Express has had it built in since version 4.16.",
+      "use": "express.json(), express.urlencoded(), express.raw() or express.text()",
+      "why": "Express has had all four built in since version 4.17.",
       "source": "https://expressjs.com/en/4x/api.html#express.json"
     },
     "body-scroll-lock": {
@@ -564,7 +559,7 @@
     },
     "bower": {
       "use": "npm, or any package manager that you already use",
-      "why": "It is still maintained, but its own home page recommends Yarn and Vite for front-end projects.",
+      "why": "Its last release dates from 2022, and its own page advises another tool.",
       "source": "https://bower.io"
     },
     "broadcastchannel-polyfill": {
@@ -625,19 +620,6 @@
       },
       "why": "Container queries are built into your browsers now, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries"
-    },
-    "copy-to-clipboard": {
-      "use": "navigator.clipboard.writeText()",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "79",
-          "firefox": "127",
-          "safari": "13.4"
-        }
-      },
-      "why": "Every browser copies a text with one call. The page has to be on HTTPS.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText"
     },
     "copyfiles": {
       "use": "cp from node:fs/promises, with { recursive: true }",
@@ -821,7 +803,7 @@
     },
     "extract-text-webpack-plugin": {
       "use": "the native CSS of the bundler",
-      "why": "It is deprecated: webpack extracts the CSS by itself.",
+      "why": "It is deprecated: webpack extracts the CSS by itself since version 5.109.",
       "source": "https://webpack.js.org/guides/native-css/"
     },
     "faker": {
@@ -867,6 +849,9 @@
     "formdata-polyfill": {
       "use": "FormData",
       "builtIn": true,
+      "needs": {
+        "node": "18"
+      },
       "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/FormData"
     },
@@ -964,7 +949,7 @@
           "safari": "15.4"
         }
       },
-      "why": "Every browser and Node.js clone an object by themselves. The last release of this package dates from 2016.",
+      "why": "Every browser and Node.js clone an object by themselves. It refuses functions, and drops classes. The last release of this package dates from 2016.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
     },
     "lodash.escaperegexp": {
@@ -1031,7 +1016,7 @@
     },
     "mini-css-extract-plugin": {
       "use": "the native CSS of the bundler",
-      "why": "It is deprecated: webpack extracts the CSS by itself.",
+      "why": "It is deprecated: webpack extracts the CSS by itself since version 5.109.",
       "source": "https://webpack.js.org/guides/native-css/"
     },
     "mkdirp": {
@@ -1220,19 +1205,6 @@
       "why": "Atlassian deprecated it and archived the repository.",
       "source": "https://github.com/atlassian/react-beautiful-dnd/issues/2672"
     },
-    "react-copy-to-clipboard": {
-      "use": "navigator.clipboard.writeText()",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "79",
-          "firefox": "127",
-          "safari": "13.4"
-        }
-      },
-      "why": "Every browser copies a text with one call. The page has to be on HTTPS.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText"
-    },
     "react-custom-scrollbars": {
       "use": "scrollbar-color and scrollbar-width",
       "builtIn": true,
@@ -1322,7 +1294,7 @@
       "source": "https://tanstack.com/table/v8/docs/guide/migrating"
     },
     "react-test-renderer": {
-      "use": "@testing-library/react",
+      "use": "@testing-library/react, or @testing-library/react-native in React Native",
       "why": "React 19 deprecated it, because it does not test what a browser shows.",
       "source": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide"
     },
@@ -1378,12 +1350,6 @@
       "builtIn": true,
       "why": "It is built into every browser, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver"
-    },
-    "rimraf": {
-      "use": "rm from node:fs/promises, with { recursive: true, force: true }, or node -e \"fs.rmSync('dist', { recursive: true, force: true })\" in a script",
-      "builtIn": true,
-      "why": "Node.js deletes a folder and its content itself since version 14.",
-      "source": "https://nodejs.org/api/fs.html#fspromisesrmpath-options"
     },
     "rollup-plugin-babel": {
       "use": "@rollup/plugin-babel",
@@ -1476,11 +1442,6 @@
       "builtIn": true,
       "why": "Node.js removes the colors of a terminal text by itself since version 16.",
       "source": "https://nodejs.org/api/util.html#utilstripvtcontrolcharactersstr"
-    },
-    "styled-components": {
-      "use": "CSS Modules, or Tailwind CSS",
-      "why": "It is in maintenance mode. Its maintainer does not recommend it for a new project.",
-      "source": "https://opencollective.com/styled-components/updates/thank-you"
     },
     "subscriptions-transport-ws": {
       "use": "graphql-ws",
@@ -1622,6 +1583,7 @@
       "use": "ReadableStream and WritableStream",
       "builtIn": true,
       "needs": {
+        "node": "18",
         "browsers": {
           "chrome": "79",
           "firefox": "102",
@@ -1634,6 +1596,9 @@
     "whatwg-fetch": {
       "use": "fetch",
       "builtIn": true,
+      "needs": {
+        "node": "18"
+      },
       "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
