@@ -64,6 +64,20 @@ jobs:
       - run: pnpm run build
       - run: pnpm run test
 
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@v3.2.0
+        with:
+          cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+      - run: pnpm run build
+      - run: pnpm run test
+
   # The oldest versions that the README and `engines` name. The other jobs run the latest ones.
   oldest:
     runs-on: ubuntu-latest

@@ -88,26 +88,36 @@ const readCatalog = (catalog: unknown) => {
   return matchIsRecord(catalog.entries) ? catalog.entries : catalog
 }
 
-export const createCatalogReader = (settings: readonly Content[]) => {
-  const catalogs = new Map<string, string>()
+const listCatalogLines = ({ catalog, catalogs }: Content) => {
+  return [
+    ['default', catalog] as const,
+    ...Object.entries(matchIsRecord(catalogs) ? catalogs : {})
+  ].flatMap(([catalogName, content]) => {
+    return Object.entries(readCatalog(content)).map(([name, version]) => {
+      return { catalogName, name, version }
+    })
+  })
+}
 
-  for (const { catalog, catalogs: named } of settings) {
-    for (const [catalogName, content] of [
-      ['default', catalog] as const,
-      ...Object.entries(matchIsRecord(named) ? named : {})
-    ]) {
-      for (const [name, version] of Object.entries(readCatalog(content))) {
-        catalogs.set(
-          `${catalogName}>${name}`,
-          readVersion(matchIsRecord(version) ? version.specifier : version)
-        )
-      }
-    }
-  }
+export const createCatalogReader = (settings: readonly Content[]) => {
+  const catalogs = new Map(
+    settings.flatMap(listCatalogLines).map(({ catalogName, name, version }) => {
+      return [
+        `${catalogName}>${name}`,
+        readVersion(matchIsRecord(version) ? version.specifier : version)
+      ]
+    })
+  )
 
   return (name: string, catalogName: string) => {
     return catalogs.get(`${catalogName}>${name}`) ?? ''
   }
+}
+
+export const matchHasInCatalog = async (yamlText: string, name: string) => {
+  return listCatalogLines(await parseYaml(yamlText)).some((line) => {
+    return line.name === name
+  })
 }
 
 export const readWorkspaces = async (projectDir: string) => {

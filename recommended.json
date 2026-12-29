@@ -647,7 +647,7 @@
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver"
     },
     "rimraf": {
-      "use": "rm from node:fs/promises, with { recursive: true, force: true }",
+      "use": "rm from node:fs/promises, with { recursive: true, force: true }, or node -e \"fs.rmSync('dist', { recursive: true, force: true })\" in a script",
       "why": "Node.js deletes a folder and its content itself since version 14.",
       "source": "https://nodejs.org/api/fs.html#fspromisesrmpath-options"
     },
@@ -732,7 +732,7 @@
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal"
     },
     "tippy.js": {
-      "use": "@floating-ui/react",
+      "use": "@floating-ui/dom, or @floating-ui/react in React",
       "why": "Its repository is archived, so nobody fixes it any more.",
       "source": "https://github.com/atomiks/tippyjs"
     },

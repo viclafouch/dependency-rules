@@ -1,3 +1,4 @@
+import { printList } from './print-list.ts'
 import { matchSatisfies, type Version } from './version.ts'
 
 export const BROWSER_NAMES = [
@@ -29,8 +30,6 @@ export const BROWSER_LABELS = {
   safari: 'Safari'
 } as const satisfies Record<BrowserName, string>
 
-const LIST = new Intl.ListFormat('en-GB', { type: 'conjunction' })
-
 export const matchHasNeeds = ({ node, browsers }: Target, needs: Needs) => {
   const hasBrowsers = BROWSER_NAMES.every((name) => {
     const version = browsers.get(name)
@@ -50,7 +49,7 @@ export const matchHasNeeds = ({ node, browsers }: Target, needs: Needs) => {
 }
 
 export const printNeeds = ({ node, browsers = {} }: Needs) => {
-  return LIST.format([
+  return printList([
     ...(node === undefined
       ? []
       : [`Node.js ${node.replaceAll(/\s*\|\|\s*/gu, ' or ')}`]),

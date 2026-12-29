@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process'
-import {
-  appendFileSync,
-  existsSync,
-  readFileSync,
-  writeFileSync
-} from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join, relative } from 'node:path'
+import { listDockerfilesWithout } from './dockerfiles.ts'
+import { findConfigFile } from './load-rules.ts'
 import { readManifest } from './manifest.ts'
+import { describeOldNode } from './oldest-node.ts'
+import { addPnpmfile, PNPM_ENTRY } from './pnpmfile-setting.ts'
+import { printList } from './print-list.ts'
 
 type Command = readonly [string, ...string[]]
 
@@ -14,26 +14,27 @@ type ReadOutput = (args: readonly string[]) => string
 
 type Settings = {
   files: readonly [string, ...string[]]
-  key: RegExp
+  key?: RegExp
   lines: string
+  addTo?: (current: string, localFiles: readonly string[]) => string
 }
+
+type ExtraFile = { name: string; content: string; mark: string }
 
 type Manager = {
   lockfile: string
   commands: readonly [Command, ...Command[]]
-  extraFile?: { name: string; content: string }
+  extraFile?: ExtraFile
   settings?: Settings
   lastCommand?: Command
+  fileForFrozenInstalls?: string
 }
 
 const CONFIG = `import { defineConfig } from 'plutot'
 
 export default defineConfig({
   extends: ['recommended'],
-  rules: {
-    // moment: { use: 'Temporal', why: 'The platform ships it.' },
-    // zod: 'off',
-  }
+  rules: {}
 })
 `
 
@@ -73,7 +74,11 @@ const MANAGERS: readonly Manager[] = [
     commands: [
       ['aube', 'add', '-D', '--ignore-workspace-root-check', 'plutot']
     ],
-    extraFile: { name: AUBE_SCANNER_FILE, content: AUBE_SCANNER },
+    extraFile: {
+      name: AUBE_SCANNER_FILE,
+      content: AUBE_SCANNER,
+      mark: "import('plutot')"
+    },
     settings: {
       files: ['aube-workspace.yaml', 'pnpm-workspace.yaml'],
       key: /^securityScanner:/mu,
@@ -85,7 +90,7 @@ const MANAGERS: readonly Manager[] = [
     commands: [['bun', 'add', '-d', 'plutot']],
     settings: {
       files: ['bunfig.toml'],
-      key: /^\[install\.security\]/mu,
+      key: /^\[install\.security\]|^\s*scanner\s*=/mu,
       lines: '[install.security]\nscanner = "plutot"\n'
     }
   },
@@ -103,60 +108,92 @@ const MANAGERS: readonly Manager[] = [
     ],
     settings: {
       files: ['pnpm-workspace.yaml'],
-      key: /^pnpmfile:/mu,
-      lines: 'pnpmfile:\n  - node_modules/.pnpm-config/plutot/dist/pnpm.mjs\n'
+      lines: PNPM_ENTRY,
+      addTo: addPnpmfile
     },
-    lastCommand: ['pnpm', 'install', '--no-frozen-lockfile']
+    lastCommand: ['pnpm', 'install', '--no-frozen-lockfile'],
+    fileForFrozenInstalls: 'pnpm-workspace.yaml'
   },
   {
     lockfile: 'package-lock.json',
     commands: [['npm', 'install', '-D', 'plutot']],
-    extraFile: { name: '.npm-extension.mjs', content: NPM_EXTENSION },
-    lastCommand: ['npm', 'install']
+    extraFile: {
+      name: '.npm-extension.mjs',
+      content: NPM_EXTENSION,
+      mark: "import('plutot/npm')"
+    },
+    lastCommand: ['npm', 'install'],
+    fileForFrozenInstalls: '.npm-extension.mjs'
   }
 ]
 
+const PRINT_USER_AGENT = [
+  'exec',
+  'node',
+  '-p',
+  'process.env.npm_config_user_agent'
+]
+
 const ONLY_CHECK_WORKS =
-  'Until then, run `plutot check` in a commit hook and in the CI.'
+  '`plutot check` still works: run it in a commit hook and in the CI.'
 
 const checkNpm = (readOutput: ReadOutput) => {
   const version = readOutput(['--version'])
 
   if (Number.parseInt(version, 10) < OLDEST_NPM) {
     throw new Error(
-      `npm ${version} cannot refuse a package at install time: npm ${OLDEST_NPM} can. ${ONLY_CHECK_WORKS}`
+      `npm ${version} cannot refuse a package at install time: npm ${OLDEST_NPM} and later can. ${ONLY_CHECK_WORKS}`
     )
   }
 
   if (readOutput(['config', 'get', 'ignore-scripts']) === 'true') {
     throw new Error(
-      `Your npm config sets ignore-scripts, so npm skips the rules and writes a lockfile that \`npm ci\` refuses. ${ONLY_CHECK_WORKS}`
+      `The npm config here sets ignore-scripts, so npm would skip the rules, and write a lockfile that \`npm ci\` refuses. ${ONLY_CHECK_WORKS}`
     )
+  }
+}
+
+const matchHasManyLockfiles = (readOutput: ReadOutput) => {
+  try {
+    return (
+      readOutput(['config', 'get', 'shared-workspace-lockfile']) === 'false'
+    )
+  } catch {
+    return false
   }
 }
 
 const checkPnpm = (readOutput: ReadOutput) => {
   const version = readOutput(['--version'])
   const [major = 0, minor = 0] = version.split('.').map(Number)
+  const oldest = major < OLDEST_PNPM_12.major ? OLDEST_PNPM_10 : OLDEST_PNPM_12
 
-  const isTooOld =
-    major < OLDEST_PNPM_10.major ||
-    [OLDEST_PNPM_10, OLDEST_PNPM_12].some((oldest) => {
-      return major === oldest.major && minor < oldest.minor
-    })
-
-  if (isTooOld) {
+  if (
+    major < oldest.major ||
+    (major === oldest.major && minor < oldest.minor)
+  ) {
     throw new Error(
-      `pnpm ${version} cannot refuse a package at install time: pnpm 10.20 and 12.16 can. ${ONLY_CHECK_WORKS}`
+      `pnpm ${version} cannot refuse a package at install time: pnpm ${oldest.major}.${oldest.minor} and later can. ${ONLY_CHECK_WORKS}`
     )
   }
 
-  const hasManyLockfiles =
-    readOutput(['config', 'get', 'shared-workspace-lockfile']) === 'false'
+  if (major >= OLDEST_PNPM_12.major) {
+    return
+  }
 
-  if (major < OLDEST_PNPM_12.major && hasManyLockfiles) {
+  if (matchHasManyLockfiles(readOutput)) {
     throw new Error(
       `One lockfile per workspace needs pnpm 12.16. ${ONLY_CHECK_WORKS}`
+    )
+  }
+
+  const [, ownNode = ''] =
+    /node\/v(\S+)/u.exec(readOutput(PRINT_USER_AGENT)) ?? []
+  const oldNode = ownNode === '' ? null : describeOldNode(ownNode)
+
+  if (oldNode !== null) {
+    throw new Error(
+      `This pnpm ${version} is the standalone program, which brings its own Node.js, so plutot cannot run in it: ${oldNode}. Move the project to pnpm 11 or later, or install pnpm 10 with npm. ${ONLY_CHECK_WORKS}`
     )
   }
 }
@@ -167,55 +204,125 @@ const runAll = (commands: readonly Command[], projectDir: string) => {
   }
 }
 
-const writeSettings = ({ files, key, lines }: Settings, projectDir: string) => {
-  const file =
+const readText = (path: string) => {
+  return existsSync(path) ? readFileSync(path, 'utf8') : ''
+}
+
+const findSettingsFile = ({ files }: Settings, projectDir: string) => {
+  return (
     files.find((name) => {
       return existsSync(join(projectDir, name))
     }) ?? files[0]
-  const path = join(projectDir, file)
-  const current = existsSync(path) ? readFileSync(path, 'utf8') : ''
+  )
+}
+
+const checkSettings = (settings: Settings, projectDir: string) => {
+  const file = findSettingsFile(settings, projectDir)
+  const current = readText(join(projectDir, file))
+
+  if (settings.key?.test(current) && !current.includes(settings.lines)) {
+    throw new Error(
+      `${file} already names a security scanner, and there is room for one alone. ${ONLY_CHECK_WORKS}`
+    )
+  }
+}
+
+const writeSettings = (settings: Settings, projectDir: string) => {
+  const { lines, addTo } = settings
+  const path = join(projectDir, findSettingsFile(settings, projectDir))
+  const text = readText(path)
+  const current = text === '' || text.endsWith('\n') ? text : `${text}\n`
 
   if (current.includes(lines)) {
     return
   }
 
-  if (key.test(current)) {
-    throw new Error(
-      `${file} already has this setting. Complete it by hand, then run an install:\n\n${lines}`
-    )
-  }
+  const localPnpmfiles = ['.pnpmfile.mjs', '.pnpmfile.cjs'].filter((name) => {
+    return existsSync(join(projectDir, name))
+  })
 
-  const localPnpmfiles = ['.pnpmfile.mjs', '.pnpmfile.cjs']
-    .filter((name) => {
-      return lines.startsWith('pnpmfile:') && existsSync(join(projectDir, name))
-    })
-    .map((name) => {
-      return `  - ${name}\n`
-    })
-  const gap = current === '' || current.endsWith('\n') ? '' : '\n'
-  appendFileSync(path, `${gap}\n${lines}${localPnpmfiles.join('')}`)
+  writeFileSync(
+    path,
+    addTo === undefined
+      ? `${current}\n${lines}`
+      : addTo(current, localPnpmfiles)
+  )
 }
 
-const writeNewFile = (path: string, content: string) => {
-  if (!existsSync(path)) {
-    writeFileSync(path, content)
-  } else if (readFileSync(path, 'utf8') !== content) {
-    throw new Error(`${path} already exists. Add this to it:\n\n${content}`)
+const checkExtraFile = (
+  { name, content, mark }: ExtraFile,
+  projectDir: string
+) => {
+  const text = readText(join(projectDir, name))
+
+  if (text !== '' && !text.includes(mark)) {
+    throw new Error(
+      `${name} already exists. Add this to it, then run \`init\` again:\n\n${content}`
+    )
   }
+}
+
+const listLockfiles = (folder: string) => {
+  return MANAGERS.filter(({ lockfile }) => {
+    return existsSync(join(folder, lockfile))
+  })
+}
+
+const findRootAbove = (folder: string): string | null => {
+  const parent = dirname(folder)
+
+  if (parent === folder) {
+    return null
+  }
+
+  return listLockfiles(parent).length > 0 ? parent : findRootAbove(parent)
+}
+
+const describeMissingLockfile = (projectDir: string) => {
+  if (existsSync(join(projectDir, 'yarn.lock'))) {
+    return `Yarn cannot refuse a package at install time. ${ONLY_CHECK_WORKS}`
+  }
+
+  if (existsSync(join(projectDir, 'bun.lockb'))) {
+    return 'plutot reads the text lockfile of Bun: run `bun install --save-text-lockfile`, then `init` again.'
+  }
+
+  const root = findRootAbove(projectDir)
+
+  return root === null
+    ? 'plutot needs the lockfile of npm, pnpm, Bun or aube: run an install first, then `init` again.'
+    : `Run \`init\` at the root of the project, where its lockfile is: ${relative(projectDir, root)}`
+}
+
+const warnAboutDockerfiles = (projectDir: string, file: string) => {
+  const dockerfiles = listDockerfilesWithout(projectDir, file)
+
+  if (dockerfiles.length > 0) {
+    console.warn(
+      `\n! The lockfile now needs ${file} beside it. Add it to the COPY of package.json in ${printList(dockerfiles)}, or the image stops building.`
+    )
+  }
+}
+
+const createConfig = (projectDir: string) => {
+  const isModule =
+    readManifest(join(projectDir, 'package.json')).type === 'module'
+  const path = join(projectDir, `plutot.config.${isModule ? 'ts' : 'mts'}`)
+  writeFileSync(path, CONFIG)
+
+  return path
 }
 
 export const init = (projectDir: string) => {
-  const manager = MANAGERS.find(({ lockfile }) => {
-    return existsSync(join(projectDir, lockfile))
-  })
+  const [manager] = listLockfiles(projectDir)
 
   if (manager === undefined) {
-    throw new Error(
-      'plutot needs the lockfile of npm, pnpm, Bun or aube: run an install first, then `init` at the root of the project.'
-    )
+    throw new Error(describeMissingLockfile(projectDir))
   }
 
-  const [[command]] = manager.commands
+  const { commands, extraFile, settings, lastCommand, fileForFrozenInstalls } =
+    manager
+  const [[command]] = commands
 
   const readOutput: ReadOutput = (args) => {
     return execFileSync(command, args, {
@@ -232,28 +339,38 @@ export const init = (projectDir: string) => {
     checkPnpm(readOutput)
   }
 
-  const isModule =
-    readManifest(join(projectDir, 'package.json')).type === 'module'
-  const configFile = `plutot.config.${isModule ? 'ts' : 'mts'}`
-
-  if (!existsSync(join(projectDir, configFile))) {
-    writeFileSync(join(projectDir, configFile), CONFIG)
+  if (extraFile !== undefined) {
+    checkExtraFile(extraFile, projectDir)
   }
 
-  runAll(manager.commands, projectDir)
-
-  if (manager.extraFile !== undefined) {
-    const { name, content } = manager.extraFile
-    writeNewFile(join(projectDir, name), content)
+  if (settings !== undefined) {
+    checkSettings(settings, projectDir)
   }
 
-  if (manager.settings !== undefined) {
-    writeSettings(manager.settings, projectDir)
+  runAll(commands, projectDir)
+
+  const configFile = findConfigFile(projectDir) ?? createConfig(projectDir)
+
+  if (
+    extraFile !== undefined &&
+    !existsSync(join(projectDir, extraFile.name))
+  ) {
+    writeFileSync(join(projectDir, extraFile.name), extraFile.content)
   }
 
-  if (manager.lastCommand !== undefined) {
-    runAll([manager.lastCommand], projectDir)
+  if (settings !== undefined) {
+    writeSettings(settings, projectDir)
   }
 
-  console.info(`✓ Each install now follows ${configFile}.`)
+  if (lastCommand !== undefined) {
+    runAll([lastCommand], projectDir)
+  }
+
+  console.info(
+    `✓ Each install now follows ${basename(configFile)}. Commit the changes to share it.`
+  )
+
+  if (fileForFrozenInstalls !== undefined) {
+    warnAboutDockerfiles(projectDir, fileForFrozenInstalls)
+  }
 }

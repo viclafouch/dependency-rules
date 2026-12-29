@@ -28,7 +28,7 @@ describe.each(managers)('an install with $name', ({ name, ciInstall, it }) => {
 
     expect(output).toContain(REFUSAL)
     expect(output).toContain(
-      'Use instead: temporal-polyfill, or Temporal from Node.js 26'
+      'Use instead: temporal-polyfill, as Temporal needs Node.js 26'
     )
     expect(hasSucceeded).toBe(false)
     await expect(project.canWebImport('moment')).resolves.toBe(false)
@@ -44,6 +44,9 @@ describe.each(managers)('an install with $name', ({ name, ciInstall, it }) => {
     const { hasSucceeded, output } = await project.run(`${name} install`)
 
     expect(output).toContain(REFUSAL)
+    expect(output.replaceAll(/\s+(?:│\s+)?/gu, ' ')).toContain(
+      'Take moment out of apps/web/package.json.'
+    )
     expect(hasSucceeded).toBe(false)
     await expect(project.canWebImport('moment')).resolves.toBe(false)
   })
@@ -198,7 +201,7 @@ describe.each(managers)('an install with $name', ({ name, ciInstall, it }) => {
       'node_modules/.bin/plutot init && git diff --stat && echo done'
     )
 
-    expect(output).toMatch(/follows plutot\.config\.ts\.\ndone\n$/u)
+    expect(output).toMatch(/follows plutot\.config\.ts\.[^\n]+\ndone\n$/u)
   })
 
   it('lets an old package follow its workspace to a new folder', async ({
@@ -297,5 +300,24 @@ describe.each(managers)('an install with $name', ({ name, ciInstall, it }) => {
     const { output } = await project.run(`node ${CLI} check`)
 
     expect(output).toContain('dependencies follow the rules')
+  })
+})
+
+describe.each(managers)('a config that $name cannot read', ({ name, it }) => {
+  it('says which file is wrong when it cannot read the config', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('broken-config')
+    project.write({ 'plutot.config.ts': 'export default { rules: {' })
+    const { hasSucceeded, output } = await project.run(
+      `${name} add tailwind-merge`,
+      { cwd: 'apps/web' }
+    )
+
+    expect(output.replaceAll(/\s+(?:│\s+)?/gu, ' ')).toContain(
+      'plutot cannot read plutot.config.ts:'
+    )
+    expect(output).not.toContain('at async')
+    expect(hasSucceeded).toBe(false)
   })
 })

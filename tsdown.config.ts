@@ -1,7 +1,6 @@
-import { defineConfig } from 'tsdown'
+import { defineConfig, type UserConfig } from 'tsdown'
 
-export default defineConfig({
-  entry: ['src/index.ts', 'src/npm.ts', 'src/pnpm.ts', 'src/cli.ts'],
+const shared = {
   dts: { generator: 'tsrs', typecheck: true },
   deps: {
     onlyBundle: [
@@ -20,4 +19,28 @@ export default defineConfig({
   unused: { level: 'error' },
   failOnWarn: true,
   suppressWarnings: 'tsrs support is experimental'
-})
+} as const satisfies UserConfig
+
+export default defineConfig([
+  {
+    ...shared,
+    entry: ['src/index.ts', 'src/npm.ts', 'src/pnpm-hooks.ts', 'src/cli.ts']
+  },
+  {
+    // The standalone pnpm 10 cannot load an ES module, whatever is in it.
+    entry: ['src/pnpm.ts'],
+    format: 'cjs',
+    dts: false,
+    clean: false,
+    plugins: [
+      {
+        name: 'keep-hooks-outside',
+        resolveId: (id) => {
+          return id === './pnpm-hooks.ts'
+            ? { id: './pnpm-hooks.mjs', external: true }
+            : null
+        }
+      }
+    ]
+  }
+])

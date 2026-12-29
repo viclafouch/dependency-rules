@@ -119,10 +119,13 @@ describe(loadRules, () => {
   it.each([
     [{ rules: { moment: { uses: 'Temporal' } } }, 'the rule of "moment"'],
     [{ rules: { moment: 'Temporal' } }, 'the rule of "moment"'],
-    [{ rule: {} }, 'expected { extends?: string[]'],
+    [{ rule: {} }, 'has no field "rule": it takes extends and rules'],
     [{ extends: ['strict'] }, 'cannot extend "strict"'],
     [{ extends: ['https://a.com/list.json'] }, 'cannot extend "https:'],
-    [{ extends: 'recommended' }, 'expected { extends?: string[]'],
+    [{ extends: 'recommended' }, '"extends" must be a list'],
+    [{ rules: { 'eslint-*': 'off' } }, '"eslint-*" is no package'],
+    [{ rules: { ms: { allowIn: 'apps/web' } } }, 'a list of folders'],
+    [{ rules: { ms: { use: 1 } } }, 'needs a text in "use"'],
     [
       { rules: { moment: { needs: { node: 'latest' } } } },
       'the rule of "moment"'
@@ -181,7 +184,7 @@ describe(judge, () => {
       {
         name: 'moment',
         rule: {
-          use: 'date-fns, or Temporal from Node.js 22.21 or 24.10 and Chrome 120'
+          use: 'date-fns, as Temporal needs Node.js 22.21 or 24.10 and Chrome 120'
         }
       }
     ])
@@ -190,6 +193,24 @@ describe(judge, () => {
       { name: 'dotenv', rule: { use: 'node --env-file' } },
       { name: 'moment', rule: { use: 'Temporal' } }
     ])
+  })
+
+  it.each([
+    ['apps/web', 'apps/web', 0],
+    ['./apps/web/', 'apps/web', 0],
+    ['apps/*', 'apps/web', 0],
+    ['./apps/**', 'apps/web/nested', 0],
+    ['.', '.', 0],
+    ['apps/web', 'apps/website', 1],
+    ['apps/*', 'apps', 1]
+  ])('reads allowIn %s in %s', (pattern, workspace, count) => {
+    const { refusals } = judge(
+      [{ alias: 'moment', name: 'moment', workspace, specifier: '2' }],
+      new Map([['moment', { allowIn: [pattern] }]]),
+      readNewest
+    )
+
+    expect(refusals).toHaveLength(count)
   })
 
   it('says once what several workspaces share', () => {
@@ -215,11 +236,12 @@ describe(judge, () => {
         name: 'moment',
         workspace: '.',
         specifier: '2',
-        rule: { use: 'Temporal\u001B[2J' }
+        rule: { use: 'Temporal\u001B[2J', why: 'safe\u202Etxt' }
       }
     ])
 
     expect(text).toContain('Temporal [2J')
+    expect(text).toContain('safe txt')
   })
 })
 

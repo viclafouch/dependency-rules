@@ -598,12 +598,12 @@
       "source": "https://es-toolkit.dev/performance.html"
     },
     "lodash.debounce": {
-      "use": "@tanstack/react-pacer",
+      "use": "@tanstack/pacer, or @tanstack/react-pacer in React",
       "why": "Debounce, throttle, rate limit, queue and batch share one typed API and one set of React hooks. It is still in beta.",
       "source": "https://tanstack.com/pacer/latest/docs/overview"
     },
     "lodash.throttle": {
-      "use": "@tanstack/react-pacer",
+      "use": "@tanstack/pacer, or @tanstack/react-pacer in React",
       "why": "Debounce, throttle, rate limit, queue and batch share one typed API and one set of React hooks. It is still in beta.",
       "source": "https://tanstack.com/pacer/latest/docs/overview"
     },
@@ -1144,7 +1144,7 @@
       "source": "https://ui.shadcn.com/docs/tailwind-v4"
     },
     "throttle-debounce": {
-      "use": "@tanstack/react-pacer",
+      "use": "@tanstack/pacer, or @tanstack/react-pacer in React",
       "why": "Debounce, throttle, rate limit, queue and batch share one typed API and one set of React hooks. It is still in beta.",
       "source": "https://tanstack.com/pacer/latest/docs/overview"
     },

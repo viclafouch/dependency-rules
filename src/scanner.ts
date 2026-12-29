@@ -6,6 +6,7 @@ import {
 } from './command.ts'
 import { type Dependency, listDependencies } from './dependencies.ts'
 import { describeRefusals } from './find-refusals.ts'
+import { readCommitted } from './history.ts'
 import { findProjectDir } from './load-rules.ts'
 import { readLockedDependencies } from './locked.ts'
 import { refuseNew } from './refuse.ts'
@@ -47,6 +48,7 @@ export const scanner = {
   scan: async ({ packages }: { packages: readonly ScannedPackage[] }) => {
     const projectDir = findProjectDir(process.cwd())
     const { dependencies, workspaces } = await listDependencies(projectDir)
+    const committed = readCommitted(projectDir, workspaces)
     const isBun = process.versions.bun !== undefined
     const args = isBun ? readParentCommand() : []
     const asked = isBun
@@ -59,17 +61,20 @@ export const scanner = {
         args
       ),
       projectDir,
+      committed,
       readLocked: async () => {
         return readLockedDependencies(projectDir, isBun ? 'bun' : 'aube')
       }
     })
 
-    return refusals.map((refusal) => {
+    return refusals.map((refusal, index) => {
+      const isLast = index === refusals.length - 1
+
       return {
         level: 'fatal',
         package: refusal.name,
         url: null,
-        description: describeRefusals([refusal])
+        description: describeRefusals([refusal], isLast ? undefined : '')
       }
     })
   }
