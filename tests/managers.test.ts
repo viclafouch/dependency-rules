@@ -1,0 +1,301 @@
+import { describe, expect } from 'vitest'
+import {
+  CLI,
+  createSandboxTest,
+  createWebManifest,
+  MANAGERS
+} from './project.ts'
+import { MANAGER_NAME } from './run.ts'
+
+const REFUSAL = 'moment (apps/web) is not used in this project'
+
+const managers = Object.values(MANAGERS)
+  .filter(({ name }) => {
+    return name === MANAGER_NAME
+  })
+  .map((manager) => {
+    return { ...manager, it: createSandboxTest(manager) }
+  })
+
+describe.each(managers)('an install with $name', ({ name, ciInstall, it }) => {
+  it('refuses a package that the command line adds, and names the replacement', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('add')
+    const { hasSucceeded, output } = await project.run(`${name} add moment`, {
+      cwd: 'apps/web'
+    })
+
+    expect(output).toContain(REFUSAL)
+    expect(output).toContain(
+      'Use instead: temporal-polyfill, or Temporal from Node.js 26'
+    )
+    expect(hasSucceeded).toBe(false)
+    await expect(project.canWebImport('moment')).resolves.toBe(false)
+  })
+
+  it('refuses a line written by hand in a package.json', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('hand')
+    project.write({
+      'apps/web/package.json': createWebManifest({ ms: '2', moment: '2' })
+    })
+    const { hasSucceeded, output } = await project.run(`${name} install`)
+
+    expect(output).toContain(REFUSAL)
+    expect(hasSucceeded).toBe(false)
+    await expect(project.canWebImport('moment')).resolves.toBe(false)
+  })
+
+  it('refuses a package hidden behind another name', async ({ sandbox }) => {
+    const project = sandbox.copyTemplate('alias')
+    const { hasSucceeded, output } = await project.run(
+      `${name} add dates@npm:moment`,
+      { cwd: 'apps/web' }
+    )
+
+    expect(output).toContain(REFUSAL)
+    expect(hasSucceeded).toBe(false)
+  })
+
+  it.for(['moment-timezone', 'dates@npm:moment-timezone'])(
+    'lets %s bring a package that the rules refuse',
+    async (asked, { sandbox }) => {
+      const project = sandbox.copyTemplate(`transitive-${asked.length}`)
+      const { output } = await project.run(
+        `${name} add ${asked} && echo installed`,
+        { cwd: 'apps/web' }
+      )
+
+      expect(output).toMatch(/installed\n$/u)
+    }
+  )
+
+  it('allows a package in the workspaces that its rule names, and there only', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('allowed')
+    const command = `${name} add tailwind-merge && echo installed`
+    const mobile = await project.run(command, { cwd: 'apps/mobile' })
+    const web = await project.run(command, { cwd: 'apps/web' })
+
+    expect(mobile.output).toMatch(/installed\n$/u)
+    expect(web.output).toContain('tailwind-merge (apps/web) is not used')
+  })
+
+  it('lets the remove command take a refused line out', async ({ sandbox }) => {
+    const project = sandbox.copyTemplate('remove')
+    project.write({
+      'apps/web/package.json': createWebManifest({ ms: '2', moment: '2' })
+    })
+    const { output } = await project.run(
+      `${name} remove moment && echo removed && cat package.json`,
+      { cwd: 'apps/web' }
+    )
+
+    expect(output).toContain('removed\n')
+    expect(output).not.toContain('"moment"')
+  })
+
+  it('looks at the workspaces alone, whatever another package.json holds', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('fixtures')
+    project.write({
+      'fixtures/broken/package.json': '{ broken',
+      'fixtures/old/package.json': createWebManifest({ moment: '2' })
+    })
+    const { output } = await project.run(
+      `${name} add moment-timezone && echo installed`,
+      { cwd: 'apps/web' }
+    )
+
+    expect(output).toMatch(/installed\n$/u)
+  })
+
+  it('installs a fresh clone whose old package breaks a rule, and `check` names it', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('old')
+    await project.commitOldMoment(name)
+    const clone = sandbox.openProject('clone')
+    await project.run(`git clone -q . ${clone.path}`)
+    const local = await clone.run(`${name} install && echo installed`)
+    clone.remove('node_modules')
+    const ci = await clone.run(`${ciInstall} && echo installed`, {
+      isCi: true
+    })
+    const check = await clone.run('node_modules/.bin/plutot check')
+
+    expect(local.output).toMatch(/installed\n$/u)
+    expect(ci.output).toMatch(/installed\n$/u)
+    expect(check.output).toContain('✗ moment (apps/web)\n')
+    expect(check.hasSucceeded).toBe(false)
+  })
+
+  it('lets an old package in with no Git, and still refuses a new one', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('no-git')
+    await project.commitOldMoment(name)
+    project.remove('.git')
+    const old = await project.run(`${name} install && echo installed`)
+    const added = await project.run(`${name} add tailwind-merge`, {
+      cwd: 'apps/web'
+    })
+
+    expect(old.output).toMatch(/installed\n$/u)
+    expect(added.output).toContain('tailwind-merge (apps/web) is not used')
+  })
+
+  it('needs no config file when nothing is new, as in a Docker layer', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('no-config')
+    project.remove('.git')
+    project.remove('plutot.config.ts')
+    project.remove('node_modules')
+    const { output } = await project.run(`${ciInstall} && echo installed`, {
+      isCi: true
+    })
+
+    expect(output).toMatch(/installed\n$/u)
+  })
+
+  it('updates a package that another one brought', async ({ sandbox }) => {
+    const project = sandbox.copyTemplate('update')
+    await project.run(`${name} add moment-timezone`, { cwd: 'apps/web' })
+    const { output } = await project.run(`${name} update moment`)
+
+    expect(output).not.toContain('is not used in this project')
+  })
+
+  it.for([
+    ['its types', '@types/moment'],
+    ['a package that could use it', 'optional-peer'],
+    ['a package that brings it', 'moment-timezone']
+  ] as const)(
+    'refuses a package in a new project that has %s',
+    async ([title, other], { sandbox }) => {
+      const project = sandbox.copyTemplate(title.replaceAll(' ', '-'))
+      project.remove('.git')
+      const before = await project.run(`${name} add ${other} && echo done`, {
+        cwd: 'apps/web'
+      })
+      const { output } = await project.run(`${name} add moment`, {
+        cwd: 'apps/web'
+      })
+
+      expect(before.output).toMatch(/done\n$/u)
+      expect(output).toContain(REFUSAL)
+    }
+  )
+
+  it('runs `init` twice', async ({ sandbox }) => {
+    const project = sandbox.copyTemplate('twice')
+    const { output } = await project.run(
+      'node_modules/.bin/plutot init && git diff --stat && echo done'
+    )
+
+    expect(output).toMatch(/follows plutot\.config\.ts\.\ndone\n$/u)
+  })
+
+  it('lets an old package follow its workspace to a new folder', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('moved')
+    await project.commitOldMoment(name)
+    const { output } = await project.run(
+      `git mv apps/web/package.json apps/site.json && rm -rf apps/web && mkdir apps/site && mv apps/site.json apps/site/package.json && ${name} install && echo installed`
+    )
+
+    expect(output).toMatch(/installed\n$/u)
+  })
+
+  it('refuses a package again when the same command runs twice', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('again')
+    const add = async () => {
+      return project.run(`${name} add moment`, { cwd: 'apps/web' })
+    }
+
+    await add()
+    const { output } = await add()
+
+    expect(output).toContain(REFUSAL)
+  })
+
+  it('refuses a package that a workspace missing from the disk has', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('missing')
+    await project.commitOldMoment(name)
+    project.remove('apps/web')
+    const { output } = await project.run(`${name} add moment`, {
+      cwd: 'apps/mobile'
+    })
+
+    expect(output).toContain('moment (apps/mobile) is not used')
+  })
+
+  it('lets a library name a refused package as an optional peer', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('peer')
+    project.write({
+      'apps/web/package.json': JSON.stringify({
+        name: 'web',
+        peerDependencies: { moment: '2' },
+        peerDependenciesMeta: { moment: { optional: true } }
+      })
+    })
+    const { output } = await project.run(`${name} install && echo installed`)
+
+    expect(output).toMatch(/installed\n$/u)
+  })
+
+  it('refuses an optional peer that is a dependency too', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('peer-too')
+    project.write({
+      'apps/web/package.json': JSON.stringify({
+        name: 'web',
+        devDependencies: { moment: '^2.0.0' },
+        peerDependencies: { moment: '^2.0.0' },
+        peerDependenciesMeta: { moment: { optional: true } }
+      })
+    })
+    const { output } = await project.run(`${name} install`)
+
+    expect(output).toContain(REFUSAL)
+  })
+
+  it('never installs an optional peer that the command line adds', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('peer-asked')
+    project.write({
+      'apps/web/package.json': JSON.stringify({
+        name: 'web',
+        peerDependencies: { moment: '^2.0.0' },
+        peerDependenciesMeta: { moment: { optional: true } }
+      })
+    })
+    await project.run(`${name} add moment`, {
+      cwd: 'apps/web'
+    })
+
+    await expect(project.canWebImport('moment')).resolves.toBe(false)
+  })
+
+  it('checks a fresh clone that has installed nothing', async ({ sandbox }) => {
+    const project = sandbox.copyTemplate('not-installed')
+    project.remove('node_modules')
+    const { output } = await project.run(`node ${CLI} check`)
+
+    expect(output).toContain('dependencies follow the rules')
+  })
+})

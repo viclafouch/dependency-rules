@@ -1,0 +1,846 @@
+{
+  "rules": {
+    "@babel/plugin-proposal-class-properties": {
+      "use": "@babel/preset-env",
+      "why": "The syntax is part of JavaScript now, and the preset already handles it. Babel no longer maintains this plugin.",
+      "source": "https://babeljs.io/docs/babel-preset-env"
+    },
+    "@babel/plugin-proposal-nullish-coalescing-operator": {
+      "use": "@babel/preset-env",
+      "why": "The syntax is part of JavaScript now, and the preset already handles it. Babel no longer maintains this plugin.",
+      "source": "https://babeljs.io/docs/babel-preset-env"
+    },
+    "@babel/plugin-proposal-object-rest-spread": {
+      "use": "@babel/preset-env",
+      "why": "The syntax is part of JavaScript now, and the preset already handles it. Babel no longer maintains this plugin.",
+      "source": "https://babeljs.io/docs/babel-preset-env"
+    },
+    "@babel/plugin-proposal-optional-chaining": {
+      "use": "@babel/preset-env",
+      "why": "The syntax is part of JavaScript now, and the preset already handles it. Babel no longer maintains this plugin.",
+      "source": "https://babeljs.io/docs/babel-preset-env"
+    },
+    "@babel/polyfill": {
+      "use": "core-js",
+      "why": "Babel deprecated it, and tells you to import core-js yourself.",
+      "source": "https://babeljs.io/docs/babel-polyfill"
+    },
+    "@emotion/core": {
+      "use": "@emotion/react",
+      "why": "Emotion 11 renamed it. The old name no longer gets releases.",
+      "source": "https://emotion.sh/docs/emotion-11"
+    },
+    "@formatjs/intl-segmenter": {
+      "use": "Intl.Segmenter",
+      "needs": {
+        "browsers": {
+          "chrome": "87",
+          "firefox": "125",
+          "safari": "14.5"
+        }
+      },
+      "why": "Intl.Segmenter is built into your browsers and your Node.js now, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter"
+    },
+    "@hapi/joi": {
+      "use": "joi",
+      "why": "The package moved to a new name, and this one is deprecated.",
+      "source": "https://www.npmjs.com/package/@hapi/joi"
+    },
+    "@js-temporal/polyfill": {
+      "use": "Temporal",
+      "needs": {
+        "node": "26",
+        "browsers": {
+          "chrome": "144",
+          "firefox": "139",
+          "safari": "27.3"
+        }
+      },
+      "why": "Temporal is built into your browsers and your Node.js now, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal"
+    },
+    "@material-ui/core": {
+      "use": "@mui/material",
+      "why": "Material UI has used this new name since version 5. Version 4 has had no active development since September 2021.",
+      "source": "https://www.npmjs.com/package/@material-ui/core"
+    },
+    "@material-ui/icons": {
+      "use": "@mui/icons-material",
+      "why": "Material UI 5 renamed it. The old name has had no release since 2022.",
+      "source": "https://mui.com/material-ui/migration/migration-v4/"
+    },
+    "@material-ui/lab": {
+      "use": "@mui/lab",
+      "why": "Material UI 5 renamed it. The old name has had no release since 2022.",
+      "source": "https://mui.com/material-ui/migration/migration-v4/"
+    },
+    "@oddbird/css-anchor-positioning": {
+      "use": "anchor-name and position-anchor",
+      "needs": {
+        "browsers": {
+          "chrome": "157",
+          "firefox": "162",
+          "safari": "27"
+        }
+      },
+      "why": "Anchor positioning is built into your browsers now, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Anchor_positioning"
+    },
+    "@oddbird/popover-polyfill": {
+      "use": "the popover attribute",
+      "needs": {
+        "browsers": {
+          "chrome": "116",
+          "firefox": "125",
+          "safari": "18.3"
+        }
+      },
+      "why": "The attribute is built into your browsers now, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Popover_API"
+    },
+    "@react-native-community/async-storage": {
+      "use": "@react-native-async-storage/async-storage",
+      "why": "The project moved to its own organization, and this name is deprecated.",
+      "source": "https://www.npmjs.com/package/@react-native-community/async-storage"
+    },
+    "@sentry/tracing": {
+      "use": "the main Sentry package, such as @sentry/react or @sentry/node",
+      "why": "Sentry 8 removed it: tracing is part of the main package.",
+      "source": "https://github.com/getsentry/sentry-javascript/blob/develop/docs/migration/v7-to-v8.md"
+    },
+    "@storybook/testing-library": {
+      "use": "storybook/test",
+      "why": "Storybook now ships these helpers itself, and deprecated this package.",
+      "source": "https://www.npmjs.com/package/@storybook/testing-library"
+    },
+    "@testing-library/jest-native": {
+      "use": "the matchers of @testing-library/react-native",
+      "why": "They ship inside the main package since version 12.4, so this one is deprecated.",
+      "source": "https://www.npmjs.com/package/@testing-library/jest-native"
+    },
+    "@types/axios": {
+      "use": "the types of the package itself",
+      "why": "The library ships its own types, so this stub adds nothing.",
+      "source": "https://www.npmjs.com/package/@types/axios"
+    },
+    "@types/dotenv": {
+      "use": "the types of the package itself",
+      "why": "The library ships its own types, so this stub adds nothing.",
+      "source": "https://www.npmjs.com/package/@types/dotenv"
+    },
+    "@types/uuid": {
+      "use": "the types of the package itself",
+      "why": "The library ships its own types, so this stub adds nothing.",
+      "source": "https://www.npmjs.com/package/@types/uuid"
+    },
+    "@ungap/structured-clone": {
+      "use": "structuredClone()",
+      "needs": {
+        "browsers": {
+          "chrome": "98",
+          "firefox": "94",
+          "safari": "15.4"
+        }
+      },
+      "why": "structuredClone() is built into your browsers and your Node.js now, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
+    },
+    "@vercel/kv": {
+      "use": "@upstash/redis",
+      "why": "Vercel KV is closed, and its stores moved to Upstash Redis.",
+      "source": "https://www.npmjs.com/package/@vercel/kv"
+    },
+    "@vercel/postgres": {
+      "use": "the driver of your database, such as pg or @neondatabase/serverless",
+      "why": "Vercel Postgres is closed, and this package is deprecated.",
+      "source": "https://www.npmjs.com/package/@vercel/postgres"
+    },
+    "@vue/cli-service": {
+      "use": "create-vue, which sets up Vite",
+      "why": "Vue CLI is in maintenance mode, and its page sends new projects to create-vue.",
+      "source": "https://cli.vuejs.org"
+    },
+    "abort-controller": {
+      "use": "AbortController",
+      "why": "It is built into every browser and into Node.js, so the polyfill has nothing left to do.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+    },
+    "abortcontroller-polyfill": {
+      "use": "AbortController",
+      "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+    },
+    "apollo-server": {
+      "use": "@apollo/server",
+      "why": "Apollo Server 2 and 3 reached their end of life. Version 4 and later use the new name.",
+      "source": "https://www.npmjs.com/package/apollo-server"
+    },
+    "apollo-server-express": {
+      "use": "@apollo/server",
+      "why": "Apollo Server 2 and 3 reached their end of life. Version 4 and later use the new name.",
+      "source": "https://www.npmjs.com/package/apollo-server-express"
+    },
+    "aws-sdk": {
+      "use": "the @aws-sdk/client-* package of each service",
+      "why": "Version 2 reached its end of support and gets no more updates, security included.",
+      "source": "https://www.npmjs.com/package/aws-sdk"
+    },
+    "babel-cli": {
+      "use": "@babel/cli",
+      "why": "Babel 7 moved it to this name in 2018. The old one stays on Babel 6.",
+      "source": "https://babeljs.io/docs/v7-migration"
+    },
+    "babel-core": {
+      "use": "@babel/core",
+      "why": "Babel 7 moved it to this name in 2018. The old one stays on Babel 6.",
+      "source": "https://babeljs.io/docs/v7-migration"
+    },
+    "babel-eslint": {
+      "use": "@babel/eslint-parser",
+      "why": "It moved to a new name, and this one no longer gets updates.",
+      "source": "https://www.npmjs.com/package/babel-eslint"
+    },
+    "babel-plugin-transform-runtime": {
+      "use": "@babel/plugin-transform-runtime",
+      "why": "Babel 7 moved it to this name in 2018. The old one stays on Babel 6.",
+      "source": "https://babeljs.io/docs/v7-migration"
+    },
+    "babel-preset-env": {
+      "use": "@babel/preset-env",
+      "why": "Babel 7 moved it to this name in 2018. The old one stays on Babel 6.",
+      "source": "https://babeljs.io/docs/v7-migration"
+    },
+    "babel-preset-es2015": {
+      "use": "@babel/preset-env",
+      "why": "It is deprecated. One preset now picks the transforms from the browsers that you support.",
+      "source": "https://www.npmjs.com/package/babel-preset-es2015"
+    },
+    "babel-preset-react": {
+      "use": "@babel/preset-react",
+      "why": "Babel 7 moved it to this name in 2018. The old one stays on Babel 6.",
+      "source": "https://babeljs.io/docs/v7-migration"
+    },
+    "bower": {
+      "use": "npm, or any package manager that you already use",
+      "why": "It is still maintained, but its own home page recommends Yarn and Vite for front-end projects.",
+      "source": "https://bower.io"
+    },
+    "broadcastchannel-polyfill": {
+      "use": "BroadcastChannel",
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "38",
+          "safari": "15.4"
+        }
+      },
+      "why": "BroadcastChannel is built into your browsers and your Node.js now, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel"
+    },
+    "colors": {
+      "use": "styleText from node:util",
+      "needs": {
+        "node": "22.13 || 23.5"
+      },
+      "otherwise": "picocolors",
+      "why": "Its author shipped an infinite loop in it on purpose in January 2022, which froze every program that installed the update.",
+      "source": "https://snyk.io/blog/open-source-npm-packages-colors-faker/"
+    },
+    "container-query-polyfill": {
+      "use": "@container",
+      "needs": {
+        "browsers": {
+          "chrome": "105",
+          "firefox": "110",
+          "safari": "16"
+        }
+      },
+      "why": "Container queries are built into your browsers now, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries"
+    },
+    "critters": {
+      "use": "beasties",
+      "why": "The Nuxt team took the project over under this new name.",
+      "source": "https://www.npmjs.com/package/critters"
+    },
+    "cross-env": {
+      "use": "node --env-file",
+      "needs": {
+        "node": "20.6"
+      },
+      "otherwise": "the config file of the tool",
+      "why": "Its author archived the repository, and Node.js now reads a .env file on every system.",
+      "source": "https://github.com/kentcdodds/cross-env"
+    },
+    "cross-fetch": {
+      "use": "fetch",
+      "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+    },
+    "crypto": {
+      "use": "node:crypto",
+      "why": "It is a module of Node.js. This package of the same name is empty and no longer supported.",
+      "source": "https://www.npmjs.com/package/crypto"
+    },
+    "crypto-js": {
+      "use": "the Web Crypto API, or node:crypto",
+      "why": "Its development has stopped. Browsers and Node.js have their own cryptography.",
+      "source": "https://www.npmjs.com/package/crypto-js"
+    },
+    "dialog-polyfill": {
+      "use": "the <dialog> element",
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "98",
+          "safari": "15.4"
+        }
+      },
+      "why": "The element is built into your browsers now, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog"
+    },
+    "domexception": {
+      "use": "DOMException",
+      "why": "It is built into every browser and into Node.js, and both packages point to it.",
+      "source": "https://www.npmjs.com/package/domexception"
+    },
+    "draft-js": {
+      "use": "lexical, or @tiptap/react",
+      "why": "Meta archived it in February 2023, and points to Lexical, its successor.",
+      "source": "https://github.com/facebookarchive/draft-js"
+    },
+    "emotion": {
+      "use": "@emotion/css",
+      "why": "Emotion 11 renamed it, and the old name no longer works.",
+      "source": "https://emotion.sh/docs/emotion-11"
+    },
+    "enzyme": {
+      "use": "@testing-library/react",
+      "why": "Its official adapters stop at React 16.",
+      "source": "https://enzymejs.github.io/enzyme/docs/installation/"
+    },
+    "es6-promise": {
+      "use": "Promise",
+      "why": "It is part of JavaScript, and every browser has it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise"
+    },
+    "eslint-config-airbnb-typescript": {
+      "use": "typescript-eslint",
+      "why": "Its author archived it in 2025, with no time left to maintain it.",
+      "source": "https://github.com/iamturns/eslint-config-airbnb-typescript"
+    },
+    "eslint-loader": {
+      "use": "eslint-webpack-plugin",
+      "why": "It is deprecated, and names this package as its replacement.",
+      "source": "https://www.npmjs.com/package/eslint-loader"
+    },
+    "eslint-plugin-node": {
+      "use": "eslint-plugin-n",
+      "why": "It is no longer maintained. The ESLint community continues it under this name.",
+      "source": "https://github.com/mysticatea/eslint-plugin-node"
+    },
+    "eslint-plugin-standard": {
+      "use": "eslint-config-standard",
+      "why": "The config no longer needs this plugin since version 16, so it is deprecated.",
+      "source": "https://www.npmjs.com/package/eslint-plugin-standard"
+    },
+    "esm": {
+      "use": "import and export, with \"type\": \"module\"",
+      "why": "Node.js runs ES modules itself. The repository of this loader is archived, and its last release dates from 2019.",
+      "source": "https://nodejs.org/api/esm.html"
+    },
+    "expo-cli": {
+      "use": "npx expo",
+      "why": "The global command is deprecated. Each project now runs the CLI that comes with its Expo version.",
+      "source": "https://www.npmjs.com/package/expo-cli"
+    },
+    "extract-text-webpack-plugin": {
+      "use": "mini-css-extract-plugin",
+      "why": "It is deprecated, and names this package as its replacement.",
+      "source": "https://www.npmjs.com/package/extract-text-webpack-plugin"
+    },
+    "faker": {
+      "use": "@faker-js/faker",
+      "why": "Its author emptied it in January 2022. The community continues it under this name.",
+      "source": "https://fakerjs.dev/about/announcements/2022-01-14.html"
+    },
+    "fibers": {
+      "use": "async and await",
+      "why": "It does not work with Node.js 16 and later, and its author advises to avoid it.",
+      "source": "https://github.com/laverdet/node-fibers"
+    },
+    "file-loader": {
+      "use": "the built-in asset modules",
+      "why": "webpack 5 does it itself, with no loader. The repository of this one is archived.",
+      "source": "https://webpack.js.org/guides/asset-modules/"
+    },
+    "fluent-ffmpeg": {
+      "use": "ffmpeg, called with execFile from node:child_process",
+      "why": "It is no longer maintained, and its authors say that it no longer works well with recent versions of ffmpeg.",
+      "source": "https://github.com/fluent-ffmpeg/node-fluent-ffmpeg"
+    },
+    "focus-visible": {
+      "use": ":focus-visible",
+      "needs": {
+        "browsers": {
+          "chrome": "86",
+          "firefox": "85",
+          "safari": "15.4"
+        }
+      },
+      "why": "The CSS selector is built into your browsers now, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:focus-visible"
+    },
+    "formdata-polyfill": {
+      "use": "FormData",
+      "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/FormData"
+    },
+    "framer-motion": {
+      "use": "motion",
+      "why": "Framer Motion is now Motion. Install motion, and import from motion/react.",
+      "source": "https://motion.dev/docs/react-upgrade-guide"
+    },
+    "gulp-util": {
+      "use": "the small package behind each helper",
+      "why": "It is deprecated. The article that npm links lists what replaces each function.",
+      "source": "https://www.npmjs.com/package/gulp-util"
+    },
+    "har-validator": {
+      "use": "ajv",
+      "why": "It is no longer supported.",
+      "source": "https://www.npmjs.com/package/har-validator"
+    },
+    "inflight": {
+      "use": "lru-cache",
+      "why": "It is not supported, and it leaks memory. Its author says not to use it.",
+      "source": "https://www.npmjs.com/package/inflight"
+    },
+    "intersection-observer": {
+      "use": "IntersectionObserver",
+      "why": "It is built into every browser, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API"
+    },
+    "isomorphic-fetch": {
+      "use": "fetch",
+      "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+    },
+    "istanbul": {
+      "use": "c8, or the coverage of your test runner",
+      "why": "It is no longer maintained. Node.js now measures the coverage itself, and c8 reads it.",
+      "source": "https://www.npmjs.com/package/istanbul"
+    },
+    "jade": {
+      "use": "pug",
+      "why": "It moved to a new name.",
+      "source": "https://www.npmjs.com/package/jade"
+    },
+    "karma": {
+      "use": "the browser mode of Vitest, or Web Test Runner",
+      "why": "It is deprecated, and takes no feature and no general bug fix.",
+      "source": "https://github.com/karma-runner/karma"
+    },
+    "left-pad": {
+      "use": "String.prototype.padStart()",
+      "why": "JavaScript does it with one built-in method.",
+      "source": "https://www.npmjs.com/package/left-pad"
+    },
+    "lucia": {
+      "use": "better-auth, or the guides of lucia-auth.com",
+      "why": "The library is deprecated. Its site now teaches how to write sessions yourself.",
+      "source": "https://www.npmjs.com/package/lucia"
+    },
+    "mkdirp": {
+      "use": "mkdir from node:fs/promises, with { recursive: true }",
+      "why": "Node.js creates the parent folders itself since version 10.",
+      "source": "https://nodejs.org/api/fs.html#fspromisesmkdirpath-options"
+    },
+    "moment": {
+      "use": "Temporal",
+      "needs": {
+        "node": "26",
+        "browsers": {
+          "chrome": "144",
+          "firefox": "139",
+          "safari": "27.3"
+        }
+      },
+      "otherwise": "date-fns",
+      "why": "Moment is in maintenance mode and takes no new feature. Its own team advises new projects to pick something else.",
+      "source": "https://momentjs.com/news/"
+    },
+    "node-abort-controller": {
+      "use": "AbortController",
+      "why": "It is built into every browser and into Node.js, so the polyfill has nothing left to do.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+    },
+    "node-domexception": {
+      "use": "DOMException",
+      "why": "It is built into every browser and into Node.js, and both packages point to it.",
+      "source": "https://www.npmjs.com/package/node-domexception"
+    },
+    "node-fetch": {
+      "use": "fetch",
+      "why": "Node.js has shipped fetch since version 18, with the same API as the browser.",
+      "source": "https://nodejs.org/api/globals.html#fetch"
+    },
+    "node-sass": {
+      "use": "sass",
+      "why": "It is no longer supported, and its repository is archived. The sass package takes its place, with nothing to compile.",
+      "source": "https://www.npmjs.com/package/node-sass"
+    },
+    "node-uuid": {
+      "use": "uuid, or crypto.randomUUID()",
+      "why": "It moved to a new name.",
+      "source": "https://www.npmjs.com/package/node-uuid"
+    },
+    "now": {
+      "use": "vercel",
+      "why": "The CLI was renamed, and this name stopped getting updates in 2020.",
+      "source": "https://www.npmjs.com/package/now"
+    },
+    "object-assign": {
+      "use": "Object.assign()",
+      "why": "JavaScript has it built in, and every browser supports it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/assign"
+    },
+    "openai-edge": {
+      "use": "openai",
+      "why": "The official SDK now runs on edge runtimes, so this one is deprecated.",
+      "source": "https://www.npmjs.com/package/openai-edge"
+    },
+    "opn": {
+      "use": "open",
+      "why": "It moved to a new name.",
+      "source": "https://www.npmjs.com/package/opn"
+    },
+    "optimize-css-assets-webpack-plugin": {
+      "use": "css-minimizer-webpack-plugin",
+      "why": "Its own page sends everyone on webpack 5 to this replacement.",
+      "source": "https://github.com/NMFR/optimize-css-assets-webpack-plugin"
+    },
+    "phantomjs": {
+      "use": "playwright",
+      "why": "Its repository has been archived since 2023, so its browser no longer follows the web.",
+      "source": "https://github.com/ariya/phantomjs"
+    },
+    "phantomjs-prebuilt": {
+      "use": "playwright",
+      "why": "Its repository has been archived since 2023, so its browser no longer follows the web.",
+      "source": "https://github.com/ariya/phantomjs"
+    },
+    "popper.js": {
+      "use": "@popperjs/core, or @floating-ui/dom",
+      "why": "This name holds the old version 1 alone.",
+      "source": "https://www.npmjs.com/package/popper.js"
+    },
+    "prop-types": {
+      "use": "the types of TypeScript",
+      "why": "React 19 ignores propTypes without a word, so the checks no longer run. TypeScript finds the same mistakes before the code runs, on every version of React.",
+      "source": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide"
+    },
+    "prop-types-extra": {
+      "use": "the types of TypeScript",
+      "why": "React 19 ignores propTypes, and the repository of this package is archived.",
+      "source": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide"
+    },
+    "protractor": {
+      "use": "@playwright/test",
+      "why": "The Angular team ended it in 2023.",
+      "source": "https://www.npmjs.com/package/protractor"
+    },
+    "q": {
+      "use": "Promise",
+      "why": "Promises are part of JavaScript, and the author of Q advises to move to them.",
+      "source": "https://www.npmjs.com/package/q"
+    },
+    "querystring": {
+      "use": "URLSearchParams",
+      "why": "The API is legacy. The standard one works the same in browsers and in Node.js.",
+      "source": "https://www.npmjs.com/package/querystring"
+    },
+    "raw-loader": {
+      "use": "the built-in asset modules",
+      "why": "webpack 5 does it itself, with no loader. The repository of this one is archived.",
+      "source": "https://webpack.js.org/guides/asset-modules/"
+    },
+    "react-app-polyfill": {
+      "use": "Vite, or a React framework",
+      "why": "It is a part of Create React App, which the React team deprecated in February 2025 because nobody maintains it.",
+      "source": "https://react.dev/blog/2025/02/14/sunsetting-create-react-app"
+    },
+    "react-beautiful-dnd": {
+      "use": "a maintained library, such as @hello-pangea/dnd or @dnd-kit/react",
+      "why": "Atlassian deprecated it and archived the repository.",
+      "source": "https://github.com/atlassian/react-beautiful-dnd/issues/2672"
+    },
+    "react-dev-utils": {
+      "use": "Vite, or a React framework",
+      "why": "It is a part of Create React App, which the React team deprecated in February 2025 because nobody maintains it.",
+      "source": "https://react.dev/blog/2025/02/14/sunsetting-create-react-app"
+    },
+    "react-flow-renderer": {
+      "use": "@xyflow/react",
+      "why": "It moved to a new name in version 11, and then to this one.",
+      "source": "https://www.npmjs.com/package/react-flow-renderer"
+    },
+    "react-helmet": {
+      "use": "react-helmet-async, or <title> and <meta> in your components with React 19",
+      "why": "The replacement is a fork of it that still gets releases. React 19 moves these tags to the head of the page itself.",
+      "source": "https://github.com/staylor/react-helmet-async"
+    },
+    "react-hot-loader": {
+      "use": "Fast Refresh, which Vite and Next.js turn on by default",
+      "why": "Its own page asks you to remove it where Fast Refresh works.",
+      "source": "https://github.com/gaearon/react-hot-loader"
+    },
+    "react-loadable": {
+      "use": "lazy and Suspense from react",
+      "why": "React does it itself. The last release of this package dates from 2018.",
+      "source": "https://react.dev/reference/react/lazy"
+    },
+    "react-query": {
+      "use": "@tanstack/react-query",
+      "why": "It moved to a new name in version 4, so this one stays on version 3.",
+      "source": "https://tanstack.com/query/latest/docs/framework/react/guides/migrating-to-react-query-4"
+    },
+    "react-scripts": {
+      "use": "Vite, or a React framework",
+      "why": "The React team deprecated Create React App in February 2025.",
+      "source": "https://react.dev/blog/2025/02/14/sunsetting-create-react-app"
+    },
+    "react-sortable-hoc": {
+      "use": "@dnd-kit/react",
+      "why": "It is no longer maintained. Its author moved all the work to dnd kit.",
+      "source": "https://github.com/clauderic/react-sortable-hoc"
+    },
+    "react-table": {
+      "use": "@tanstack/react-table",
+      "why": "It moved to a new name in version 8, so this one stays on version 7.",
+      "source": "https://tanstack.com/table/v8/docs/guide/migrating"
+    },
+    "recoil": {
+      "use": "a maintained store, such as zustand or jotai",
+      "why": "Meta archived the repository in January 2025.",
+      "source": "https://github.com/facebookexperimental/Recoil"
+    },
+    "redux-devtools-extension": {
+      "use": "@redux-devtools/extension",
+      "why": "It moved to a new name.",
+      "source": "https://www.npmjs.com/package/redux-devtools-extension"
+    },
+    "request": {
+      "use": "fetch",
+      "why": "It is in maintenance mode and takes no new feature. Its author wants people to move to newer modules.",
+      "source": "https://github.com/request/request/issues/3142"
+    },
+    "request-promise": {
+      "use": "fetch",
+      "why": "The request package under it is in maintenance mode and takes no new feature. Its author wants people to move to newer modules.",
+      "source": "https://github.com/request/request/issues/3142"
+    },
+    "resize-observer-polyfill": {
+      "use": "ResizeObserver",
+      "why": "It is built into every browser, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver"
+    },
+    "rimraf": {
+      "use": "rm from node:fs/promises, with { recursive: true, force: true }",
+      "why": "Node.js deletes a folder and its content itself since version 14.",
+      "source": "https://nodejs.org/api/fs.html#fspromisesrmpath-options"
+    },
+    "rollup-plugin-babel": {
+      "use": "@rollup/plugin-babel",
+      "why": "It moved to the official plugins of Rollup, and this name is deprecated.",
+      "source": "https://www.npmjs.com/package/rollup-plugin-babel"
+    },
+    "rollup-plugin-node-resolve": {
+      "use": "@rollup/plugin-node-resolve",
+      "why": "It moved to the official plugins of Rollup, and this name is deprecated.",
+      "source": "https://www.npmjs.com/package/rollup-plugin-node-resolve"
+    },
+    "rollup-plugin-terser": {
+      "use": "@rollup/plugin-terser",
+      "why": "It is no longer maintained, and names this package as its replacement.",
+      "source": "https://www.npmjs.com/package/rollup-plugin-terser"
+    },
+    "rollup-plugin-typescript": {
+      "use": "@rollup/plugin-typescript",
+      "why": "It moved to the official plugins of Rollup, and this name is deprecated.",
+      "source": "https://www.npmjs.com/package/rollup-plugin-typescript"
+    },
+    "run-sequence": {
+      "use": "series() from gulp",
+      "why": "Gulp 4 runs tasks in order itself. The last release of this package dates from 2018.",
+      "source": "https://gulpjs.com/docs/en/getting-started/creating-tasks"
+    },
+    "simplecrawler": {
+      "use": "crawlee",
+      "why": "Its page says that it is unmaintained, and asks the projects that rely on it to migrate.",
+      "source": "https://github.com/simplecrawler/simplecrawler"
+    },
+    "smoothscroll-polyfill": {
+      "use": "scroll-behavior: smooth",
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "36",
+          "safari": "15.4"
+        }
+      },
+      "why": "Smooth scrolling is built into your browsers now, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-behavior"
+    },
+    "sourcemap-codec": {
+      "use": "@jridgewell/sourcemap-codec",
+      "why": "It moved to a new name.",
+      "source": "https://www.npmjs.com/package/sourcemap-codec"
+    },
+    "sqlite3": {
+      "use": "better-sqlite3",
+      "why": "Its repository is deprecated and archived, and nobody handles its issues.",
+      "source": "https://github.com/TryGhost/node-sqlite3"
+    },
+    "standard-version": {
+      "use": "release-please",
+      "why": "It is deprecated, and its page recommends Release Please on GitHub.",
+      "source": "https://github.com/conventional-changelog/standard-version"
+    },
+    "styled-components": {
+      "use": "CSS Modules, or Tailwind CSS",
+      "why": "It is in maintenance mode. Its maintainer does not recommend it for a new project.",
+      "source": "https://opencollective.com/styled-components/updates/thank-you"
+    },
+    "sw-precache": {
+      "use": "workbox-build",
+      "why": "It is deprecated. Google continued the work in Workbox.",
+      "source": "https://www.npmjs.com/package/sw-precache"
+    },
+    "temporal-polyfill": {
+      "use": "Temporal",
+      "needs": {
+        "node": "26",
+        "browsers": {
+          "chrome": "144",
+          "firefox": "139",
+          "safari": "27.3"
+        }
+      },
+      "why": "Temporal is built into your browsers and your Node.js now, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal"
+    },
+    "tippy.js": {
+      "use": "@floating-ui/react",
+      "why": "Its repository is archived, so nobody fixes it any more.",
+      "source": "https://github.com/atomiks/tippyjs"
+    },
+    "ts-node": {
+      "use": "node",
+      "needs": {
+        "node": "22.18 || 24.3"
+      },
+      "otherwise": "tsx",
+      "why": "Node.js runs TypeScript by itself since version 22.18. The last release of this package dates from 2023.",
+      "source": "https://nodejs.org/api/typescript.html"
+    },
+    "tslint": {
+      "use": "typescript-eslint, or oxlint",
+      "why": "It has been deprecated since 2019.",
+      "source": "https://github.com/palantir/tslint/issues/4534"
+    },
+    "tsup": {
+      "use": "tsdown",
+      "why": "Its author no longer maintains it, and points to tsdown and its migration guide.",
+      "source": "https://github.com/egoist/tsup#readme"
+    },
+    "uglify-es": {
+      "use": "terser",
+      "why": "It is no longer maintained. Terser is the fork that continues it.",
+      "source": "https://github.com/terser/terser"
+    },
+    "uglifyjs-webpack-plugin": {
+      "use": "terser-webpack-plugin",
+      "why": "It is deprecated and archived. webpack 5 ships with Terser, which reads modern JavaScript.",
+      "source": "https://github.com/webpack-contrib/uglifyjs-webpack-plugin"
+    },
+    "unimported": {
+      "use": "knip, or fallow",
+      "why": "Its repository is archived, and its author points to Knip.",
+      "source": "https://github.com/smeijer/unimported"
+    },
+    "url-loader": {
+      "use": "the built-in asset modules",
+      "why": "webpack 5 does it itself, with no loader. The repository of this one is archived.",
+      "source": "https://webpack.js.org/guides/asset-modules/"
+    },
+    "url-polyfill": {
+      "use": "URL and URLSearchParams",
+      "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/URL"
+    },
+    "urlpattern-polyfill": {
+      "use": "URLPattern",
+      "needs": {
+        "node": "24",
+        "browsers": {
+          "chrome": "95",
+          "firefox": "142",
+          "safari": "26"
+        }
+      },
+      "why": "URLPattern is built into your browsers and your Node.js now, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/URLPattern"
+    },
+    "vaul": {
+      "use": "a maintained drawer, such as the one of @base-ui/react",
+      "why": "Its author says that the repository is unmaintained.",
+      "source": "https://github.com/emilkowalski/vaul#readme"
+    },
+    "vue-cli": {
+      "use": "create-vue, which sets up Vite",
+      "why": "Vue CLI is in maintenance mode, and its page sends new projects to create-vue.",
+      "source": "https://cli.vuejs.org"
+    },
+    "vue-template-compiler": {
+      "use": "Vue 3, with @vitejs/plugin-vue",
+      "why": "It serves Vue 2, which has had no update since the end of 2023.",
+      "source": "https://v2.vuejs.org/eol/"
+    },
+    "web-streams-polyfill": {
+      "use": "ReadableStream and WritableStream",
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "102",
+          "safari": "14.5"
+        }
+      },
+      "why": "Both are built into your browsers and your Node.js now, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Streams_API"
+    },
+    "whatwg-fetch": {
+      "use": "fetch",
+      "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+    },
+    "wicg-inert": {
+      "use": "the inert attribute",
+      "needs": {
+        "browsers": {
+          "chrome": "102",
+          "firefox": "112",
+          "safari": "15.5"
+        }
+      },
+      "why": "The attribute is built into your browsers now, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert"
+    },
+    "xlsx": {
+      "use": "the build that SheetJS hosts on cdn.sheetjs.com",
+      "why": "The copy on npm stopped at version 0.18.5. SheetJS itself calls it out of date.",
+      "source": "https://docs.sheetjs.com/docs/getting-started/installation/nodejs"
+    }
+  }
+}

@@ -1,0 +1,198 @@
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { type Dependency, listDependencies } from '../src/dependencies.ts'
+import { keepNew } from '../src/history.ts'
+import { readLockedDependencies } from '../src/locked.ts'
+import { createTestFolder } from './temporary-folder.ts'
+
+const createFolder = (files: Readonly<Record<string, string>>) => {
+  const folder = createTestFolder()
+
+  for (const [path, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(folder, path)), { recursive: true })
+    writeFileSync(join(folder, path), content)
+  }
+
+  return folder
+}
+
+const listNames = async (files: Readonly<Record<string, string>>) => {
+  const { dependencies } = await listDependencies(createFolder(files))
+
+  return dependencies.map(({ name, workspace }) => {
+    return `${workspace}: ${name}`
+  })
+}
+
+const listNew = async (
+  dependencies: readonly Dependency[],
+  projectDir: string
+) => {
+  return keepNew({
+    dependencies,
+    projectDir,
+    readLocked: async () => {
+      return []
+    }
+  })
+}
+
+const git = (folder: string, args: readonly string[]) => {
+  execFileSync(
+    'git',
+    ['-c', 'user.name=t', '-c', 'user.email=t@t.t', ...args],
+    { cwd: folder, stdio: 'ignore' }
+  )
+}
+
+describe(listDependencies, () => {
+  it.each([
+    [
+      'the four sections, except an optional peer',
+      {
+        'package.json': `\uFEFF${JSON.stringify({
+          dependencies: { a: '1' },
+          devDependencies: { b: null },
+          optionalDependencies: { c: 'npm:@scope/real@^2' },
+          peerDependencies: { d: 'workspace:*', e: '1' },
+          peerDependenciesMeta: { e: { optional: true } }
+        })}`
+      },
+      ['.: a', '.: b', '.: @scope/real', '.: d']
+    ],
+    [
+      'the workspaces and the catalogs of a YAML file',
+      {
+        'package.json': '{}',
+        'pnpm-workspace.yaml':
+          "packages: ['apps/*', '!apps/old']\ncatalog:\n  mode: strict\n  entries: { dates: 'npm:moment@2' }\ncatalogs:\n  next: { state: 'npm:zustand@5' }\n",
+        'apps/café/package.json':
+          '{"dependencies":{"dates":"catalog:","state":"catalog:next"}}',
+        'apps/old/package.json': '{ broken'
+      },
+      ['apps/café: moment', 'apps/café: zustand']
+    ],
+    [
+      'the workspaces and the catalog of Bun',
+      {
+        'package.json':
+          '{"workspaces":{"packages":["libs/*"],"catalog":{"dates":"npm:moment"}}}',
+        'libs/a/package.json': '{"dependencies":{"dates":"catalog:"}}'
+      },
+      ['libs/a: moment']
+    ],
+    [
+      'a version behind npm:',
+      {
+        'package.json':
+          '{"dependencies":{"moment":"npm:2.0.0","dayjs":"npm:~1.0.0","7z":"npm:7zip-min@1"}}'
+      },
+      ['.: moment', '.: dayjs', '.: 7zip-min']
+    ]
+  ])('reads %s', async (_title, files, names) => {
+    await expect(listNames(files)).resolves.toStrictEqual(names)
+  })
+
+  it('names the workspace file that it cannot read', async () => {
+    await expect(listNames({ 'package.json': '{ broken' })).rejects.toThrow(
+      /cannot read .*package\.json/u
+    )
+  })
+})
+
+describe(keepNew, () => {
+  it('knows the packages of the branch that a merge brings', async () => {
+    const folder = createFolder({ 'package.json': '{}' })
+    const dependency = {
+      alias: 'moment',
+      name: 'moment',
+      workspace: '.',
+      specifier: '2'
+    }
+    git(folder, ['init', '-q', '-b', 'main'])
+    git(folder, ['add', '-A'])
+    git(folder, ['commit', '-qm', 'base'])
+    git(folder, ['switch', '-qc', 'other'])
+    writeFileSync(
+      join(folder, 'package.json'),
+      '{"dependencies":{"moment":"2"}}'
+    )
+    git(folder, ['commit', '-qam', 'moment'])
+    git(folder, ['switch', '-q', 'main'])
+    const beforeMerge = await listNew([dependency], folder)
+    git(folder, ['merge', '-q', '--no-commit', '--no-ff', 'other'])
+    const duringMerge = await listNew([dependency], folder)
+
+    expect(beforeMerge).toStrictEqual([dependency])
+    expect(duringMerge).toStrictEqual([])
+  })
+
+  it('knows what a catalog named in the last commit', async () => {
+    const folder = createFolder({
+      'package.json': '{"dependencies":{"dates":"catalog:"}}',
+      'pnpm-workspace.yaml': "catalog: { dates: 'npm:moment@2' }"
+    })
+    git(folder, ['init', '-q'])
+    git(folder, ['add', '-A'])
+    git(folder, ['commit', '-qm', 'base'])
+    const { dependencies } = await listDependencies(folder)
+    const unchanged = await listNew(dependencies, folder)
+    writeFileSync(
+      join(folder, 'pnpm-workspace.yaml'),
+      "catalog: { dates: 'npm:dayjs@1' }"
+    )
+    const { dependencies: changed } = await listDependencies(folder)
+
+    expect(unchanged).toStrictEqual([])
+    await expect(listNew(changed, folder)).resolves.toStrictEqual([
+      { alias: 'dates', name: 'dayjs', workspace: '.', specifier: 'catalog:' }
+    ])
+  })
+
+  it('sees that a catalog now names another package', async () => {
+    const folder = createFolder({
+      'package.json': '{"dependencies":{"dates":"catalog:a"}}',
+      'pnpm-workspace.yaml':
+        "catalogs:\n  a:\n    dates: 'npm:dayjs@1'\n  b:\n    dates: 'npm:moment@2'\n"
+    })
+    git(folder, ['init', '-q'])
+    git(folder, ['add', '-A'])
+    git(folder, ['commit', '-qm', 'base'])
+    writeFileSync(
+      join(folder, 'pnpm-workspace.yaml'),
+      "catalogs:\n  b:\n    dates: 'npm:dayjs@1'\n  a:\n    dates: 'npm:moment@2'\n"
+    )
+    const { dependencies } = await listDependencies(folder)
+
+    await expect(listNew(dependencies, folder)).resolves.toStrictEqual([
+      { alias: 'dates', name: 'moment', workspace: '.', specifier: 'catalog:a' }
+    ])
+  })
+})
+
+describe(readLockedDependencies, () => {
+  it('reads the lockfile of the package manager that runs, not a forgotten one', async () => {
+    const folder = createFolder({
+      'pnpm-lock.yaml': 'importers: { .: { dependencies: { a: 1.0.0 } } }',
+      'bun.lock':
+        '{ "workspaces": { "": { "dependencies": { "b": "1", }, "peerDependencies": { "c": "1" }, "optionalPeers": ["c"], } } }'
+    })
+    const locked = await readLockedDependencies(folder, 'bun')
+
+    expect(
+      locked.map(({ name }) => {
+        return name
+      })
+    ).toStrictEqual(['b'])
+  })
+
+  it('reads nothing in a lockfile that a merge left in conflict', async () => {
+    const folder = createFolder({ 'package-lock.json': '<<<<<<< HEAD' })
+
+    await expect(readLockedDependencies(folder, 'npm')).resolves.toStrictEqual(
+      []
+    )
+  })
+})

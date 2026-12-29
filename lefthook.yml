@@ -1,0 +1,22 @@
+output:
+  - failure
+  - execution_out
+
+glob_matcher: doublestar
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: every check
+      # A hook names its repository in the environment, and the Git of the tests would write there.
+      run: env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE pnpm run check
+
+    - name: audit of the staged change
+      run: pnpm exec fallow audit --staged --quiet
+
+    - name: lockfile matches the manifests
+      glob:
+        - '**/package.json'
+        - pnpm-workspace.yaml
+        - pnpm-lock.yaml
+      run: pnpm install --frozen-lockfile --lockfile-only

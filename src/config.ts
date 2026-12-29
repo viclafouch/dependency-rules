@@ -1,0 +1,20 @@
+import type { Needs } from './needs.ts'
+
+export type Rule = {
+  use?: string
+  needs?: Needs
+  otherwise?: string
+  why?: string
+  source?: string
+  allowIn?: readonly string[]
+}
+export type Rules = Readonly<Record<string, Rule | 'off'>>
+
+export type Config = {
+  extends?: readonly string[]
+  rules?: Rules
+}
+
+export const defineConfig = (config: Config) => {
+  return config
+}
