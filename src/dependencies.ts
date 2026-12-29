@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { matchIsRecord, readManifest, readVersion } from './manifest.ts'
-import { matchIsAddress, readAliasedName, readLockedName } from './specifier.ts'
+import { readAddress, readAliasedName, readLockedName } from './specifier.ts'
 import { readWorkspaces } from './workspaces.ts'
 
 export type Dependency = {
@@ -77,7 +77,7 @@ export const readDependencies = (
           alias,
         workspace,
         specifier,
-        ...(matchIsAddress(target) ? { address: target } : {})
+        ...readAddress([catalogVersion, specifier, version])
       }
     })
   })

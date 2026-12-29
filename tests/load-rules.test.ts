@@ -31,6 +31,7 @@ const RULE_SCHEMA = z.strictObject({
     })
     .optional(),
   otherwise: TEXT_SCHEMA.optional(),
+  allowFrom: z.array(TEXT_SCHEMA).optional(),
   why: z.string().min(SHORTEST_REASON),
   source: z.url({ protocol: /^https$/u })
 })
@@ -138,6 +139,7 @@ describe(loadRules, () => {
     [{ rules: { ms: { allowIn: 'apps/web' } } }, 'a list of folders'],
     [{ rules: { ms: { use: 1 } } }, 'needs a text in "use"'],
     [{ rules: { ms: { builtIn: 'yes' } } }, 'needs true or false'],
+    [{ rules: { ms: { allowFrom: ['https://a.com'] } } }, 'a list of hosts'],
     [
       { rules: { moment: { needs: { node: 'latest' } } } },
       'the rule of "moment"'
@@ -169,11 +171,11 @@ describe('the list of a company', () => {
     expect(rules.get('request')).toStrictEqual(recommended.rules.request)
   })
 
-  it('blocks no install that brings it in, and says so', async () => {
+  it('blocks no install when it is missing, and says so', async () => {
     const warn = vi.fn<(message: string) => void>()
     const project = createCompanyProject()
     const rules = await loadRules(project, {
-      incoming: new Set([COMPANY_LIST]),
+      isInstall: true,
       warn
     })
 
@@ -181,14 +183,6 @@ describe('the list of a company', () => {
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining(`did not follow "${COMPANY_LIST}"`)
     )
-  })
-
-  it('stops an install when no dependency has its name, as with a typo', async () => {
-    const project = createProject({ extends: ['recomended'] })
-
-    await expect(
-      loadRules(project, { incoming: new Set(['ms']) })
-    ).rejects.toThrow('cannot find the list "recomended"')
   })
 
   it.each([
@@ -213,9 +207,9 @@ describe('the list of a company', () => {
         [`node_modules/${COMPANY_LIST}/rules.json`]: list
       })
 
-      await expect(
-        loadRules(project, { incoming: new Set([COMPANY_LIST]) })
-      ).rejects.toThrow(message)
+      await expect(loadRules(project, { isInstall: true })).rejects.toThrow(
+        message
+      )
     }
   )
 })
@@ -234,14 +228,6 @@ describe('the latest list', () => {
     }
   )
 })
-
-const judgeAddress = (address: string, use = recommended.rules.xlsx.use) => {
-  return judge(
-    [{ alias: 'xlsx', name: 'xlsx', workspace: '.', specifier: '', address }],
-    new Map([['xlsx', { use }]]),
-    readNewest
-  ).refusals
-}
 
 describe(judge, () => {
   it('lets one package of a refused scope in', () => {
@@ -285,17 +271,27 @@ describe(judge, () => {
   })
 
   it.each([
-    ['https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz', undefined, 0],
-    ['https://a.com/cdn.sheetjs.com/xlsx.tgz', undefined, 1],
-    ['http://build/xlsx.tgz', undefined, 1],
-    ['git+https://github.com/acme/xlsx.git', 'github.com/acme/xlsx', 0],
-    ['https://github.com/acme/xlsx-evil', 'github.com/acme/xlsx', 1]
-  ])(
-    'takes %s for the address of the advice, or not',
-    (address, use, count) => {
-      expect(judgeAddress(address, use)).toHaveLength(count)
-    }
-  )
+    ['https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz', 0],
+    ['https://a.com/cdn.sheetjs.com/xlsx.tgz', 1],
+    ['https://cdn.sheetjs.com.a.com/xlsx.tgz', 1],
+    ['', 1]
+  ])('takes the xlsx of "%s", or not', (address, count) => {
+    const { refusals } = judge(
+      [
+        {
+          alias: 'xlsx',
+          name: 'xlsx',
+          workspace: '.',
+          specifier: '',
+          address
+        }
+      ],
+      new Map([['xlsx', recommended.rules.xlsx]]),
+      readNewest
+    )
+
+    expect(refusals).toHaveLength(count)
+  })
 
   it.each([
     ['apps/web', 'apps/web', 0],

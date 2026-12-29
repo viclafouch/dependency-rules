@@ -894,7 +894,8 @@
     "xlsx": {
       "use": "the build that SheetJS hosts on cdn.sheetjs.com",
       "why": "The copy on npm stopped at version 0.18.5. SheetJS itself calls it out of date.",
-      "source": "https://docs.sheetjs.com/docs/getting-started/installation/nodejs"
+      "source": "https://docs.sheetjs.com/docs/getting-started/installation/nodejs",
+      "allowFrom": ["cdn.sheetjs.com"]
     }
   }
 }

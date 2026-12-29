@@ -6,41 +6,31 @@ export const MANAGERS = [
     id: 'npm',
     name: 'npm',
     runner: 'npx',
-    add: 'npm install',
-    ciRunner: 'npx --yes',
-    globalName: ''
+    add: 'npm install'
   },
   {
     id: 'pnpm',
     name: 'pnpm',
     runner: 'pnpm dlx',
-    add: 'pnpm add',
-    ciRunner: 'pnpm dlx',
-    globalName: 'pnpm'
+    add: 'pnpm add'
   },
   {
     id: 'bun',
     name: 'Bun',
     runner: 'bunx',
-    add: 'bun add',
-    ciRunner: 'bunx',
-    globalName: 'bun'
+    add: 'bun add'
   },
   {
     id: 'aube',
     name: 'aube',
     runner: 'aubx',
-    add: 'aube add',
-    ciRunner: 'aubx',
-    globalName: '@endevco/aube'
+    add: 'aube add'
   },
   {
     id: 'yarn',
     name: 'Yarn',
     runner: 'yarn dlx',
-    add: 'yarn add',
-    ciRunner: 'npx --yes',
-    globalName: ''
+    add: 'yarn add'
   }
 ] as const
 
@@ -93,53 +83,6 @@ export const printCommandInMarkdown = (command: string) => {
   })
 
   return `\`\`\`bash\n${lines.join('\n')}\n\`\`\``
-}
-
-const createGithubJob = ({ globalName, ciRunner }: Manager) => {
-  const setupStep =
-    globalName === '' ? '' : `\n      - run: npm install --global ${globalName}`
-
-  return `name: plutot
-on: pull_request
-
-jobs:
-  plutot:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0${setupStep}
-      - run: ${ciRunner} plutot check --base "origin/\${{ github.base_ref }}"`
-}
-
-const createGitlabJob = ({ globalName, ciRunner }: Manager) => {
-  const setupStep =
-    globalName === '' ? '' : `\n    - npm install --global ${globalName}`
-
-  return `plutot:
-  image: node:26
-  variables:
-    GIT_DEPTH: 0
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-  script:${setupStep}
-    - ${ciRunner} plutot check --base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"`
-}
-
-const JOBS = { github: createGithubJob, gitlab: createGitlabJob } as const
-
-export const printJob = (host: keyof typeof JOBS) => {
-  return printPicker(
-    printForEach((manager) => {
-      return printCode(JOBS[host](manager), 'yaml')
-    })
-  )
-}
-
-export const printJobInMarkdown = (host: keyof typeof JOBS) => {
-  return MANAGERS.map((manager) => {
-    return `With ${manager.name}:\n\n\`\`\`yaml\n${JOBS[host](manager)}\n\`\`\``
-  }).join('\n\n')
 }
 
 export const printHeroCommand = () => {

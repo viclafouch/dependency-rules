@@ -24,9 +24,7 @@ import { dropLogos, printLogos, readLogo } from './site/logos.ts'
 import {
   printCommand,
   printCommandInMarkdown,
-  printHeroCommand,
-  printJob,
-  printJobInMarkdown
+  printHeroCommand
 } from './site/managers.ts'
 import { printSwap, printSwaps } from './site/swaps.ts'
 import { printTerminal } from './site/terminal.ts'
@@ -165,8 +163,6 @@ const BLOCKS = {
     html: printCode(CONFIG, 'ts'),
     text: `\`\`\`ts\n${CONFIG}\n\`\`\``
   },
-  github: { html: printJob('github'), text: printJobInMarkdown('github') },
-  gitlab: { html: printJob('gitlab'), text: printJobInMarkdown('gitlab') },
   prompt: {
     html: `<pre class="wrap" tabindex="0" aria-label="The prompt">${escapeHtml(PROMPT)}</pre>${printCopyButton(PROMPT, 'Copy the audit prompt')}`,
     text: `\`\`\`text\n${PROMPT}\n\`\`\``

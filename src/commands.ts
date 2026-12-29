@@ -17,7 +17,7 @@ import type { ReadTarget } from './needs.ts'
 import { resolveOwnName } from './own-name.ts'
 import { paint } from './paint.ts'
 import { printList } from './print-list.ts'
-import { readAskedAddress, readAskedName } from './specifier.ts'
+import { readAddress, readAskedName } from './specifier.ts'
 import type { AskedTarget } from './target.ts'
 
 const HELP = `plutot check             List every package that breaks a rule. It installs and changes nothing.
@@ -116,14 +116,14 @@ const toDependencies = (names: readonly string[]): Dependency[] => {
       name,
       workspace: '.',
       specifier: '',
-      ...readAskedAddress(asked)
+      ...readAddress([asked])
     }
   })
 
   return [
     ...new Map(
       found.map((dependency) => {
-        return [dependency.name, dependency]
+        return [`${dependency.name} ${dependency.address}`, dependency]
       })
     ).values()
   ]

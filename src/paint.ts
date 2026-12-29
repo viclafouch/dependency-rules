@@ -4,7 +4,7 @@ const KINDS = [
   { kind: 'refused', line: /^✗ .*$/u },
   { kind: 'instead', line: /^ {2}Use instead: .*$/u },
   { kind: 'allowed', line: /^✓ .*$/u },
-  { kind: 'detail', line: /^ {2}(?:Why|Source|Allowed in): .*$/u }
+  { kind: 'detail', line: /^ {2}(?:Why|Source|Allowed in|Allowed from): .*$/u }
 ] as const
 
 type Kind = (typeof KINDS)[number]['kind']

@@ -93,7 +93,7 @@ describe('what plutot check prints', () => {
     expect(check(folder).output).toContain('2 to replace. 1 of them can go')
   })
 
-  it('accepts the address of an advice in a catalog, and by name', () => {
+  it('accepts an allowed address in a catalog, and by name', () => {
     const address = 'https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz'
     const folder = createTestFolder({
       'package.json': '{ "dependencies": { "xlsx": "catalog:" } }',
@@ -103,6 +103,7 @@ describe('what plutot check prints', () => {
     expect(check(folder).status).toBe(0)
     expect(check(folder, [`xlsx@${address}`]).status).toBe(0)
     expect(check(folder, ['xlsx@0.18.5']).status).toBe(1)
+    expect(check(folder, ['xlsx', `xlsx@${address}`]).status).toBe(1)
   })
 
   it('keeps fetch for later when Node.js has none', () => {
@@ -135,19 +136,19 @@ describe('what plutot check prints', () => {
 })
 
 describe('plutot check --base with an address', () => {
-  it('sees a package that leaves the address of the advice for the registry', () => {
-    const folder = createBranch({})
-    run(folder, 'git', ['switch', '-q', 'main'])
-    writeFiles(folder, {
-      'apps/web/package.json':
-        '{ "dependencies": { "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz" } }'
+  it('keeps an old package that leaves its address for the registry', () => {
+    const folder = createTestFolder({
+      'package.json':
+        '{ "dependencies": { "moment": "https://a.com/moment.tgz" } }'
     })
+    run(folder, 'git', ['init', '-q', '-b', 'main'])
     commit(folder)
     writeFiles(folder, {
-      'apps/web/package.json': '{ "dependencies": { "xlsx": "^0.18.5" } }'
+      'package.json': '{ "dependencies": { "moment": "^2.0.0" } }'
     })
 
-    expect(check(folder, ['--base', 'main']).output).toContain('✗ xlsx')
+    expect(check(folder, ['--base', 'main']).status).toBe(0)
+    expect(check(folder).status).toBe(1)
   })
 })
 

@@ -13,13 +13,8 @@ export const refuseNew = async (params: RefuseParams) => {
     return []
   }
 
-  const { projectDir, dependencies, warn } = params
-  const incoming = new Set(
-    dependencies.map(({ name }) => {
-      return name
-    })
-  )
-  const rules = await loadRules(projectDir, { incoming, warn })
+  const { projectDir, warn } = params
+  const rules = await loadRules(projectDir, { isInstall: true, warn })
   const ruled = added.filter((dependency) => {
     return findRule(dependency, rules) !== undefined
   })

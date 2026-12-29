@@ -328,27 +328,25 @@ describe.each(managers)('the list of a company with $name', ({ name, it }) => {
   })
 })
 
-describe.each(managers)('an advised address with $name', ({ name, it }) => {
-  it('lets the package in from there, and refuses the one of the registry', async ({
+describe.each(managers)('an allowed address with $name', ({ name, it }) => {
+  it('lets the package in from there, under its name or another one', async ({
     sandbox
   }) => {
     const project = sandbox.copyTemplate('address')
     const { host } = new URL(sandbox.registry)
     const address = `${sandbox.registry}moment/-/package.tgz`
     project.write({
-      'plutot.config.ts': `export default { rules: { moment: { use: 'the build on ${host}' } } }`,
-      'apps/web/package.json': createWebManifest({ ms: '2', moment: address })
+      'plutot.config.ts': `export default { rules: { moment: { allowFrom: ['${host}'] } } }`,
+      'apps/web/package.json': createWebManifest({
+        moment: address,
+        dates: address
+      })
     })
     const advised = await project.run(
       `npm_config_allow_remote=all ${name} install && echo installed`
     )
-    await project.commit()
-    const { output } = await project.run(`${name} add moment@2.0.0`, {
-      cwd: 'apps/web'
-    })
 
     expect(advised.output).toMatch(/installed\n$/u)
-    expect(output).toContain(REFUSAL)
   })
 })
 

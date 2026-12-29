@@ -8,6 +8,7 @@ export type Rule = {
   why?: string
   source?: string
   allowIn?: readonly string[]
+  allowFrom?: readonly string[]
 }
 export type Rules = Readonly<Record<string, Rule | 'off'>>
 

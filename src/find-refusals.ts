@@ -22,20 +22,11 @@ const readUse = ({ use, needs = {}, otherwise = '' }: Rule) => {
     : `${otherwise}, as ${use} needs ${printNeeds(needs)}`
 }
 
-const matchComesFromAdvisedAddress = (
+const matchComesFrom = (
   { address = '' }: Dependency,
-  { use = '' }: Rule
+  hosts: readonly string[] = []
 ) => {
-  const { host = '', pathname = '' } = URL.parse(address) ?? {}
-
-  return use.split(/[\s,]+/u).some((word) => {
-    return (
-      word.includes('.') &&
-      ['/', '.git'].some((end) => {
-        return `${host}${pathname}/`.startsWith(`${word}${end}`)
-      })
-    )
-  })
+  return hosts.includes(URL.parse(address)?.host ?? '')
 }
 
 type RuleOfName = ReadonlyMap<string, Rule | 'off'>
@@ -58,7 +49,7 @@ export const judge = (
     const isAllowed =
       rule === undefined ||
       rule === 'off' ||
-      matchComesFromAdvisedAddress(dependency, rule) ||
+      matchComesFrom(dependency, rule.allowFrom) ||
       rule.allowIn?.some((pattern) => {
         return matchWorkspace(pattern, workspace)
       })
@@ -117,12 +108,13 @@ const describeName = (group: readonly Refusal[], ending: string) => {
   })
 }
 
-const describeRule = ({ use, why, source, allowIn }: Rule) => {
+const describeRule = ({ use, why, source, allowIn, allowFrom }: Rule) => {
   return [
     ['Use instead', use] as const,
     ['Why', why] as const,
     ['Source', source] as const,
-    ['Allowed in', allowIn?.join(', ') || undefined] as const
+    ['Allowed in', allowIn?.join(', ') || undefined] as const,
+    ['Allowed from', allowFrom?.join(', ') || undefined] as const
   ]
     .flatMap(([title, text]) => {
       return text === undefined ? [] : [`  ${title}: ${removeInvisible(text)}`]

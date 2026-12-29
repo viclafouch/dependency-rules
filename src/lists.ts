@@ -6,7 +6,7 @@ import { matchIsPackageName } from './specifier.ts'
 
 export type LoadOptions = {
   lists?: readonly string[]
-  incoming?: ReadonlySet<string>
+  isInstall?: boolean
   warn?: (message: string) => void
 }
 
@@ -117,7 +117,7 @@ const findInstalledList = (name: string, projectDir: string) => {
 const readInstalledList = (
   name: string,
   projectDir: string,
-  { incoming, warn = console.warn }: LoadOptions
+  { isInstall = false, warn = console.warn }: LoadOptions
 ) => {
   const file = findInstalledList(name, projectDir)
 
@@ -125,14 +125,14 @@ const readInstalledList = (
     return parseList(readFileSync(file, 'utf8'), name)
   }
 
-  if (incoming?.has(name) !== true) {
+  if (!isInstall) {
     throw new Error(
       `plutot cannot find the list "${name}". Add this package to the dev dependencies of the project, and install it.`
     )
   }
 
   warn(
-    `plutot did not follow "${name}": it is not installed yet. Run \`plutot check\` after this install.`
+    `plutot did not follow "${name}": this package is not installed. Run \`plutot check\` after this install.`
   )
 
   return { lists: [], rules: [] }

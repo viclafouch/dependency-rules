@@ -13,6 +13,7 @@ export type ParsedConfig = {
 const CONFIG_FIELDS = ['extends', 'rules'] as const
 const LIST_FIELDS = ['$schema', 'rules'] as const
 const RULE_FIELDS = [
+  'allowFrom',
   'allowIn',
   'builtIn',
   'needs',
@@ -103,6 +104,15 @@ const findProblemOfRule = (rule: unknown) => {
 
   if (!matchIsOptionalTextList(rule.allowIn)) {
     return `needs a list of folders in "allowIn", such as ['apps/web']`
+  }
+
+  if (
+    !matchIsOptionalTextList(rule.allowFrom) ||
+    rule.allowFrom?.some((host) => {
+      return URL.parse(`https://${host}`)?.host !== host
+    })
+  ) {
+    return `needs a list of hosts in "allowFrom", such as ['cdn.example.com']`
   }
 
   return matchIsNeeds(rule.needs)

@@ -3,7 +3,7 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import type { Dependency } from './dependencies.ts'
 import { readManifest } from './manifest.ts'
-import { readAskedAddress, readAskedName } from './specifier.ts'
+import { readAddress, readAskedName } from './specifier.ts'
 
 const REMOVE_COMMANDS = new Set([
   'r',
@@ -208,6 +208,9 @@ export const listAsked = (params: AskedParams): Dependency[] => {
     return []
   }
 
+  const commandIndex = params.args.findIndex((argument) => {
+    return INSTALL_COMMANDS.has(argument)
+  })
   const asked = params.args.flatMap((argument, index) => {
     const isValueOfOption = [...WORKSPACE_OPTIONS, ...FOLDER_OPTIONS].some(
       (option) => {
@@ -215,9 +218,12 @@ export const listAsked = (params: AskedParams): Dependency[] => {
       }
     )
 
-    const name = isValueOfOption ? undefined : readAskedName(argument)
+    const name =
+      isValueOfOption || index === commandIndex
+        ? undefined
+        : readAskedName(argument)
 
-    return name === undefined ? [] : [{ name, ...readAskedAddress(argument) }]
+    return name === undefined ? [] : [{ name, ...readAddress([argument]) }]
   })
 
   return findWorkspaces(params).flatMap((workspace) => {

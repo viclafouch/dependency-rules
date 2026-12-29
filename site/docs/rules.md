@@ -27,6 +27,7 @@ The two lists of plutot change when you update it. Add `@latest`, as in `recomme
 | `why`       | The reason, in one or two sentences                       |
 | `source`    | The page that says it                                     |
 | `allowIn`   | The folders that keep the package, such as `apps/*`       |
+| `allowFrom` | The hosts whose copy is fine, such as `cdn.sheetjs.com`   |
 | `builtIn`   | `true` when the replacement needs no package              |
 | `needs`     | The Node.js and the browsers that the replacement needs   |
 | `otherwise` | The advice until the project has them                     |

@@ -157,10 +157,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - run: npx --yes plutot check --base "origin/${{ github.base_ref }}"
+      - run: npx --yes --force plutot check --base "origin/${{ github.base_ref }}"
 ```
 
-[The jobs for pnpm, Bun, aube, Yarn and GitLab](https://viclafouch.github.io/plutot/docs/ci/) are in the docs.
+It works with every package manager. [The one for GitLab](https://viclafouch.github.io/plutot/docs/ci/) is in the docs.
 
 </details>
 
