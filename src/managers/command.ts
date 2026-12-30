@@ -38,6 +38,10 @@ const WORKSPACE_OPTIONS_OF_NPM = [
   '-w'
 ] as const satisfies readonly string[]
 const WORKSPACE_OPTIONS = [...WORKSPACE_OPTIONS_OF_NPM, ...FILTER_OPTIONS]
+export const OPTIONS_WITH_A_FOLDER: ReadonlySet<string> = new Set([
+  ...WORKSPACE_OPTIONS,
+  ...FOLDER_OPTIONS
+])
 
 type AskedParams = {
   command: string | undefined
@@ -224,16 +228,19 @@ export const listAsked = (params: AskedParams): Dependency[] => {
     return INSTALL_COMMANDS.has(argument)
   })
   const asked = params.args.flatMap((argument, index) => {
-    const isValueOfOption = matchFollows(params.args, index, [
-      ...WORKSPACE_OPTIONS,
-      ...FOLDER_OPTIONS
-    ])
+    const isValueOfOption = OPTIONS_WITH_A_FOLDER.has(
+      params.args[index - 1] ?? ''
+    )
     const name =
-      isValueOfOption || index === commandIndex
+      isValueOfOption || index === commandIndex || argument.startsWith('-')
         ? undefined
         : readAskedName(argument)
 
-    return name === undefined ? [] : [{ name, ...readAddress([argument]) }]
+    const [, specifier = ''] = /^.[^@]*@(.+)$/u.exec(argument) ?? []
+
+    return name === undefined
+      ? []
+      : [{ name, specifier, ...readAddress([argument]) }]
   })
 
   return findWorkspaces(params).flatMap((workspace) => {
@@ -241,8 +248,7 @@ export const listAsked = (params: AskedParams): Dependency[] => {
       return {
         ...dependency,
         alias: dependency.name,
-        workspace,
-        specifier: ''
+        workspace
       }
     })
   })

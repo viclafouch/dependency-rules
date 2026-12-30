@@ -1,5 +1,5 @@
 import { keepNew } from '#src/project/history.ts'
-import { letProjectIn } from './allow-only.ts'
+import { approveWhatIsThere, matchIsApproved } from './allow-only.ts'
 import { findRule, judge } from './find-refusals.ts'
 import { addFilesThatNameIt } from './leftovers.ts'
 import type { LoadOptions } from './lists.ts'
@@ -15,14 +15,20 @@ export const refuseNew = async (params: RefuseParams) => {
   }
 
   const { projectDir, warn, committed, readLocked } = params
-  const rules = await loadRules(projectDir, { isInstall: true, warn })
-  await letProjectIn(rules, projectDir, async () => {
-    const { hasCommit, dependencies } = await committed
-
-    return hasCommit ? dependencies : readLocked()
+  const choices = await loadRules(projectDir, { isInstall: true, warn })
+  const { rules } = choices
+  const approved = await approveWhatIsThere({
+    approved: choices.approved,
+    dependencies: added,
+    projectDir,
+    committed,
+    readUncommitted: readLocked
   })
   const ruled = added.filter((dependency) => {
-    return findRule(dependency, rules) !== undefined
+    return (
+      findRule(dependency, rules) !== undefined ||
+      !matchIsApproved(dependency, approved)
+    )
   })
 
   if (ruled.length === 0) {
@@ -31,7 +37,11 @@ export const refuseNew = async (params: RefuseParams) => {
 
   const { createTargetReader } = await import('#src/project/target.ts')
 
-  const { refusals } = judge(ruled, rules, createTargetReader(projectDir))
+  const { refusals } = judge(
+    ruled,
+    { rules, approved },
+    createTargetReader(projectDir)
+  )
 
   return refusals.length === 0
     ? refusals

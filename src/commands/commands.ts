@@ -8,8 +8,9 @@ import { keepNew, readBase, readCommitted } from '#src/project/history.ts'
 import type { ReadTarget } from '#src/project/needs.ts'
 import { readAddress, readAskedName } from '#src/project/specifier.ts'
 import type { AskedTarget } from '#src/project/target.ts'
-import { EVERY_PACKAGE, letProjectIn } from '#src/rules/allow-only.ts'
+import { approveWhatIsThere } from '#src/rules/allow-only.ts'
 import {
+  type Choices,
   describeAudit,
   describeGroups,
   describeLater,
@@ -146,31 +147,34 @@ const readChecked = async (
     : keepNewSince(base, projectDir, project)
 }
 
-const readKnown = async (projectDir: string, base: string | undefined) => {
-  const { dependencies, workspaces } = await listDependencies(projectDir)
-  const committed =
-    base === undefined
-      ? await readCommitted(projectDir, workspaces)
-      : await readBase(projectDir, workspaces, base)
-
-  return committed?.hasCommit === true ? committed.dependencies : dependencies
-}
-
-const readRules = async (
+const readChoices = async (
   projectDir: string,
+  dependencies: readonly Dependency[],
   { names, base, lists }: Pick<CheckParams, 'names' | 'base' | 'lists'>
-) => {
-  const rules = await loadRules(projectDir, { lists })
+): Promise<Choices> => {
+  const { rules, approved } = await loadRules(projectDir, { lists })
 
-  if (names.length === 0 && base === undefined) {
-    rules.delete(EVERY_PACKAGE)
+  if (approved === null || (names.length === 0 && base === undefined)) {
+    return { rules }
   }
 
-  await letProjectIn(rules, projectDir, async () => {
-    return readKnown(projectDir, base)
-  })
+  const project = await listDependencies(projectDir)
 
-  return rules
+  return {
+    rules,
+    approved: await approveWhatIsThere({
+      approved,
+      dependencies,
+      projectDir,
+      committed:
+        base === undefined
+          ? readCommitted(projectDir, project.workspaces)
+          : readBase(projectDir, project.workspaces, base),
+      readUncommitted: async () => {
+        return base === undefined ? project.dependencies : []
+      }
+    })
+  }
 }
 
 const describeFree = (dependencies: readonly Dependency[]) => {
@@ -238,12 +242,12 @@ const check = async ({ names, lists, base, ...asked }: CheckParams) => {
   const dependencies = await readChecked(projectDir, { names, base })
   const { createTargetReader } = await import('#src/project/target.ts')
   const readTarget = createTargetReader(projectDir, asked)
-  const rules = await readRules(projectDir, {
+  const choices = await readChoices(projectDir, dependencies, {
     names,
     base,
     lists: hasConfig || lists.length > 0 ? lists : ['recommended']
   })
-  const { refusals, later } = judge(dependencies, rules, readTarget)
+  const { refusals, later } = judge(dependencies, choices, readTarget)
 
   if (dependencies.length > 0) {
     console.info(`${describeTargets(dependencies, readTarget)}\n`)

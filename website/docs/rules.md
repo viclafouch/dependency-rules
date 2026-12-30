@@ -87,9 +87,9 @@ export default defineConfig({
 
 An empty list, `allowOnly: []`, lets no new package in at all.
 
-These always come in: the packages that the project already has, even in another workspace, your own workspaces, and what an approved package brings with it.
+These always come in: the packages that the last commit has anywhere in the repository, your own workspaces and folders, and what an approved package brings with it.
 
-A name in `allowOnly` wins over `recommended`, and a rule of yours wins over both. A whole scope does not lift a fact: with `@types/*`, plutot still tells you that `@types/glob` is useless.
+A name in `allowOnly` wins over `recommended`, and a rule of yours wins over both: `'allow'`, `allowIn` and `allowFrom` let a package in there too. A whole scope does not lift a fact: with `@types/*`, plutot still tells you that `@types/glob` is useless.
 
 > [!TIP]
 > An agent can edit this file too. To approve each name yourself, protect `plutot.config.ts` with a `CODEOWNERS` file.

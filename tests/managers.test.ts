@@ -426,4 +426,16 @@ describe.each(managers)('allowOnly with $name', ({ name, it }) => {
 
     expect(output).toMatch(/installed\n$/u)
   })
+
+  it('lets the lockfile speak in a repository that has no project yet', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('first')
+    project.write({ 'plutot.config.ts': 'export default { allowOnly: [] }' })
+    const { output } = await project.run(
+      `rm -rf .git && git init -q && git -c user.name=t -c user.email=t@t.t commit -q --allow-empty -m first && ${name} install && node_modules/.bin/plutot init && echo done`
+    )
+
+    expect(output).toMatch(/done\n$/u)
+  })
 })

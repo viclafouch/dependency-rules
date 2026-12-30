@@ -78,6 +78,23 @@ const listManifestsThatName = async (
   return files.toString().split('\0').filter(Boolean)
 }
 
+export const listCommittedNames = async (
+  projectDir: string,
+  commit: string,
+  dependencies: readonly Dependency[]
+) => {
+  const manifests = await readRevisions(
+    projectDir,
+    await listManifestsThatName(projectDir, commit, dependencies)
+  )
+
+  return manifests.flatMap(({ text }) => {
+    return readDependencies(parseTolerantly(text), '.').map(({ name }) => {
+      return name
+    })
+  })
+}
+
 const readNow = (path: string) => {
   if (!existsSync(path)) {
     return { isFileGone: true, manifest: {} }

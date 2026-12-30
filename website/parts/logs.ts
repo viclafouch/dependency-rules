@@ -64,7 +64,7 @@ const refuse = (
   const dependencies = names.map((name) => {
     return { alias: name, name, workspace: '.', specifier: '' }
   })
-  const { refusals } = judge(dependencies, rules, readNewest)
+  const { refusals } = judge(dependencies, { rules }, readNewest)
 
   if (refusals.length !== names.length) {
     throw new Error(`A rule is missing for one of ${printList(names)}`)

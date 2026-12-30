@@ -2,7 +2,7 @@ import { type Dependency, listDependencies } from '#src/project/dependencies.ts'
 import { findProjectDir } from '#src/project/find-folders.ts'
 import { readCommitted } from '#src/project/history.ts'
 import { readLockedDependencies } from '#src/project/locked.ts'
-import { describeRefusals } from '#src/rules/find-refusals.ts'
+import { describeRefusals, readNextStep } from '#src/rules/find-refusals.ts'
 import { refuseNew } from '#src/rules/refuse.ts'
 import {
   dropRemoved,
@@ -29,7 +29,12 @@ const listAskedOfBun = (params: ReadAskedParams): Dependency[] => {
     })
   )
   const namesOfAddresses = packages.flatMap(({ name, requestedRange }) => {
-    return requestedRange !== undefined && args.includes(requestedRange)
+    return requestedRange !== undefined &&
+      args.some((argument) => {
+        return (
+          argument === requestedRange || argument.endsWith(`@${requestedRange}`)
+        )
+      })
       ? [`${name}@${requestedRange}`]
       : []
   })
@@ -81,7 +86,10 @@ export const scanner = {
         level: 'fatal',
         package: refusal.name,
         url: null,
-        description: describeRefusals([refusal], isLast ? undefined : '')
+        description: describeRefusals(
+          [refusal],
+          isLast ? readNextStep(refusals) : ''
+        )
       }
     })
 

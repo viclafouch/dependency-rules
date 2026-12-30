@@ -1,7 +1,9 @@
 import { spawnSync } from 'node:child_process'
+import { rmSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CLI } from './helpers/project.ts'
-import { createTestFolder } from './helpers/temporary-folder.ts'
+import { createTestFolder, writeFiles } from './helpers/temporary-folder.ts'
 
 const NOT_IN_LIST = 'It is not in `allowOnly`'
 
@@ -78,10 +80,68 @@ describe('plutot check with allowOnly', () => {
     expect(check('{ allowOnly: [] }', ['zod']).status).toBe(1)
   })
 
+  it('refuses a package whose rule still waits, and one that has the name of a list', () => {
+    const { output } = check(
+      `{
+        extends: ['recommended'],
+        allowOnly: [],
+        rules: { late: { use: 'x', needs: { node: '99' } } }
+      }`,
+      ['late', 'recommended']
+    )
+
+    expect(output).toContain(`✗ late\n✗ recommended\n  Why: ${NOT_IN_LIST}`)
+  })
+
   it('leaves the packages of the project alone', () => {
     const { output, status } = check('{ allowOnly: [] }', [])
 
     expect(output).toContain('✓ 1 dependency follows the rules.')
     expect(status).toBe(0)
+  })
+})
+
+const git = (folder: string, args: readonly string[]) => {
+  spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t.t', ...args], {
+    cwd: folder
+  })
+}
+
+const checkBranch = (dependencies: Readonly<Record<string, string>>) => {
+  const folder = createTestFolder({
+    'package.json': '{ "workspaces": ["apps/*"] }',
+    'apps/old/package.json': '{ "dependencies": { "react": "19" } }',
+    'apps/web/package.json': '{}',
+    'plutot.config.mjs': 'export default { allowOnly: [] }'
+  })
+  git(folder, ['init', '-q', '-b', 'main'])
+  git(folder, ['add', '-A'])
+  git(folder, ['commit', '-qm', 'old'])
+  rmSync(join(folder, 'apps/old'), { recursive: true })
+  writeFiles(folder, {
+    'apps/web/package.json': JSON.stringify({ dependencies })
+  })
+
+  return spawnSync('node', [CLI, 'check', '--base', 'main'], { cwd: folder })
+    .status
+}
+
+describe('plutot check --base with allowOnly', () => {
+  it.each([
+    ['a package of a workspace that is gone', { react: '19' }],
+    ['a folder', { a: '../../libs/a', b: './b', c: 'file:../c', d: 'link:d' }],
+    ['a workspace', { a: 'workspace:*' }]
+  ])('lets in %s', (_title, dependencies) => {
+    expect(checkBranch(dependencies)).toBe(0)
+  })
+
+  it.each([
+    ['a new package', { zod: '4' }],
+    ['a new package under a known name', { react: 'npm:preact@10' }],
+    ['an archive', { a: 'file:../a.tgz' }],
+    ['an archive in capitals', { a: './a.TGZ' }],
+    ['an archive with no compression', { a: 'file:a.tar' }]
+  ])('refuses %s', (_title, dependencies) => {
+    expect(checkBranch(dependencies)).toBe(1)
   })
 })

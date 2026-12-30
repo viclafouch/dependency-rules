@@ -5,7 +5,7 @@ import {
   printNeeds,
   type ReadTarget
 } from '#src/project/needs.ts'
-import { EVERY_PACKAGE, findNamedRule, matchIsLocal } from './allow-only.ts'
+import { type Approved, matchIsApproved, NOT_APPROVED } from './allow-only.ts'
 import type { Rule } from './config.ts'
 
 export type Refusal = Dependency & {
@@ -36,48 +36,61 @@ const matchComesFrom = (
 
 type RuleOfName = ReadonlyMap<string, Rule | 'allow'>
 
-export const findRule = (dependency: Dependency, rules: RuleOfName) => {
-  return (
-    findNamedRule(dependency.name, rules) ??
-    (matchIsLocal(dependency) ? undefined : rules.get(EVERY_PACKAGE))
-  )
+export type Choices = { rules: RuleOfName; approved?: Approved }
+
+export const findRule = ({ name }: Dependency, rules: RuleOfName) => {
+  return rules.get(name) ?? rules.get(`${name.split('/')[0]}/*`)
+}
+
+const applyRule = (
+  dependency: Dependency,
+  rule: Rule,
+  readTarget: ReadTarget
+) => {
+  const { workspace } = dependency
+  const isAllowed =
+    matchComesFrom(dependency, rule.allowFrom) ||
+    rule.allowIn?.some((pattern) => {
+      return matchWorkspace(pattern, workspace)
+    })
+
+  if (isAllowed) {
+    return 'allowed'
+  }
+
+  if (
+    rule.needs === undefined ||
+    matchHasNeeds(readTarget(workspace), rule.needs)
+  ) {
+    return rule
+  }
+
+  return rule.otherwise === undefined
+    ? 'later'
+    : { ...rule, use: readUse(rule), builtIn: false }
 }
 
 export const judge = (
   dependencies: readonly Dependency[],
-  rules: RuleOfName,
+  { rules, approved = null }: Choices,
   readTarget: ReadTarget
 ) => {
   const refusals: Refusal[] = []
   const later: Refusal[] = []
 
   for (const dependency of dependencies) {
-    const { workspace } = dependency
     const rule = findRule(dependency, rules)
-    const isAllowed =
-      rule === undefined ||
-      rule === 'allow' ||
-      matchComesFrom(dependency, rule.allowFrom) ||
-      rule.allowIn?.some((pattern) => {
-        return matchWorkspace(pattern, workspace)
-      })
+    const answer =
+      rule === undefined || rule === 'allow'
+        ? 'allowed'
+        : applyRule(dependency, rule, readTarget)
 
-    if (isAllowed) {
-      continue
-    }
-
-    if (
-      rule.needs === undefined ||
-      matchHasNeeds(readTarget(workspace), rule.needs)
-    ) {
-      refusals.push({ ...dependency, rule })
-    } else if (rule.otherwise === undefined) {
+    if (typeof answer === 'object') {
+      refusals.push({ ...dependency, rule: answer })
+    } else if (!matchIsApproved(dependency, approved)) {
+      refusals.push({ ...dependency, rule: NOT_APPROVED })
+    } else if (answer === 'later' && typeof rule === 'object') {
       later.push({ ...dependency, rule })
-    } else {
-      refusals.push({
-        ...dependency,
-        rule: { ...rule, use: readUse(rule), builtIn: false }
-      })
     }
   }
 
@@ -146,7 +159,7 @@ export const describeGroups = (refusals: readonly Refusal[], ending = '') => {
     .join('\n\n')
 }
 
-const readNextStep = (refusals: readonly Refusal[]) => {
+export const readNextStep = (refusals: readonly Refusal[]) => {
   return refusals.some(({ rule }) => {
     return rule.use !== undefined
   })
