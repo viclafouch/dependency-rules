@@ -66,86 +66,6 @@
       "why": "Emotion 11 renamed it. The old name no longer gets releases.",
       "source": "https://emotion.sh/docs/emotion-11"
     },
-    "@formatjs/intl-displaynames": {
-      "use": "Intl.DisplayNames",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "81",
-          "firefox": "86",
-          "safari": "14.5"
-        }
-      },
-      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DisplayNames"
-    },
-    "@formatjs/intl-listformat": {
-      "use": "Intl.ListFormat",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "79",
-          "firefox": "79",
-          "safari": "14.5"
-        }
-      },
-      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/ListFormat"
-    },
-    "@formatjs/intl-locale": {
-      "use": "Intl.Locale",
-      "builtIn": true,
-      "needs": {
-        "node": "24",
-        "browsers": {
-          "chrome": "130",
-          "firefox": "153",
-          "safari": "17"
-        }
-      },
-      "why": "It is built into your browsers and your Node.js now, week data included, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Locale"
-    },
-    "@formatjs/intl-pluralrules": {
-      "use": "Intl.PluralRules",
-      "builtIn": true,
-      "needs": {
-        "node": "19",
-        "browsers": {
-          "chrome": "106",
-          "firefox": "116",
-          "safari": "15.4"
-        }
-      },
-      "why": "It is built into your browsers and your Node.js now, ranges included, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules"
-    },
-    "@formatjs/intl-relativetimeformat": {
-      "use": "Intl.RelativeTimeFormat",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "79",
-          "firefox": "79",
-          "safari": "14"
-        }
-      },
-      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/RelativeTimeFormat"
-    },
-    "@formatjs/intl-segmenter": {
-      "use": "Intl.Segmenter",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "87",
-          "firefox": "125",
-          "safari": "14.5"
-        }
-      },
-      "why": "Intl.Segmenter is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter"
-    },
     "@google/generative-ai": {
       "use": "@google/genai",
       "why": "Google lists it as a legacy library, and asks to move to the new SDK.",
@@ -897,7 +817,7 @@
       "source": "https://www.npmjs.com/package/apollo-server-lambda"
     },
     "array-flatten": {
-      "use": "Array.prototype.flat()",
+      "use": "Array.prototype.flat(Infinity)",
       "builtIn": true,
       "why": "JavaScript does it with one built-in method. The last release of this package dates from 2019.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flat"
@@ -1281,8 +1201,8 @@
     },
     "error-stack-parser": {
       "use": "error-stack-parser-es",
-      "why": "Its last release dates from 2022. The other one is a maintained copy, as an ES module.",
-      "source": "https://www.npmjs.com/package/error-stack-parser"
+      "why": "Its last release dates from 2022. The other one is a maintained copy: an ES module, whose parse you import by its name.",
+      "source": "https://github.com/antfu-collective/error-stack-parser-es#readme"
     },
     "es5-shim": {
       "use": "JavaScript itself",
@@ -1512,11 +1432,6 @@
       "why": "Its author ended the project in 2025, and asks to move to another library.",
       "source": "https://github.com/aheckmann/gm#readme"
     },
-    "gray-matter": {
-      "use": "@11ty/gray-matter",
-      "why": "Its last release dates from 2021. The Eleventy team maintains this copy.",
-      "source": "https://www.npmjs.com/package/gray-matter"
-    },
     "gulp-util": {
       "use": "the small package behind each helper",
       "why": "It is deprecated. The article that npm links lists what replaces each function.",
@@ -1547,7 +1462,7 @@
     "http-proxy": {
       "use": "httpxy, or http-proxy-3",
       "why": "Its last release dates from 2020. Both continue its code, and get fixes.",
-      "source": "https://www.npmjs.com/package/http-proxy"
+      "source": "https://github.com/sagemathinc/http-proxy-3#readme"
     },
     "inflight": {
       "use": "lru-cache",
@@ -1577,7 +1492,7 @@
           "safari": "17"
         }
       },
-      "why": "JavaScript says whether a text is a URL. The last release of this package dates from 2018.",
+      "why": "JavaScript says whether a text is a URL. Check the protocol too, as foo:bar is one. The last release of this package dates from 2018.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/URL/canParse_static"
     },
     "isomorphic-fetch": {
@@ -1890,11 +1805,6 @@
       "builtIn": true,
       "why": "Node.js creates the parent folders itself since version 10.",
       "source": "https://nodejs.org/api/fs.html#fspromisesmkdirpath-options"
-    },
-    "mockdate": {
-      "use": "setSystemTime of Vitest or Jest",
-      "why": "Its last release dates from 2021, and test runners now set the date by themselves.",
-      "source": "https://vitest.dev/api/vi#vi-setsystemtime"
     },
     "moment": {
       "use": "Temporal",
@@ -2444,8 +2354,8 @@
       "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-behavior"
     },
     "source-map-explorer": {
-      "use": "sonda, or rollup-plugin-visualizer",
-      "why": "Its last release dates from 2022. Both show what a bundle holds, and get fixes.",
+      "use": "sonda, rollup-plugin-visualizer, or Expo Atlas in an Expo app",
+      "why": "Its last release dates from 2022. The others show what a bundle holds, and get fixes.",
       "source": "https://www.npmjs.com/package/source-map-explorer"
     },
     "sourcemap-codec": {

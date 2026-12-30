@@ -75,7 +75,8 @@ describe(listDockerfilesWithout, () => {
       Dockerfile: 'FROM node\nCOPY package*.json ./\nRUN npm ci\n',
       'apps/api/Dockerfile': 'COPY --chown=node package.json pnpm-lock.yaml ./',
       'apps/web/Dockerfile': 'COPY package.json .npm-extension.mjs ./',
-      'lines.Dockerfile': 'COPY \\\n  package.json \\\n  ./',
+      'lines.Dockerfile': 'COPY \\\n  package-lock.json \\\n  ./',
+      'python.Dockerfile': 'FROM python\nCOPY package.json /app/',
       'all.Dockerfile': 'COPY . .',
       'deploy/Dockerfile/notes.txt': 'a folder',
       'node_modules/x/Dockerfile': 'COPY package.json ./'
