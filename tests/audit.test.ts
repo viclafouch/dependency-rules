@@ -1,9 +1,13 @@
-import { describe, expect } from 'vitest'
+import { describe, expect, it as test } from 'vitest'
 import {
+  CLI,
   createSandboxTest,
   createWebManifest,
-  MANAGERS
+  MANAGERS,
+  RULES
 } from './helpers/project.ts'
+import { run } from './helpers/run.ts'
+import { createTestFolder } from './helpers/temporary-folder.ts'
 
 describe.each(
   [
@@ -44,5 +48,21 @@ describe.each(
       /✗ @js-temporal\/polyfill \(apps\/web\)\n[^✗]+✗ moment \(apps\/web\)\n[^✗]+\n2 to replace\./u
     )
     expect(status.output).toBe('')
+  })
+})
+
+describe('a check of a fresh clone', () => {
+  test('reads the config before anything is installed', async () => {
+    const folder = createTestFolder({
+      'package.json': '{ "type": "module", "dependencies": { "ms": "2" } }',
+      'plutot.config.ts': RULES
+    })
+    const { output } = await run({
+      command: `node ${CLI} check`,
+      cwd: folder,
+      sandbox: { folder, registry: '' }
+    })
+
+    expect(output).toContain('1 dependency follows the rules.')
   })
 })

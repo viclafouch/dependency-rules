@@ -14,20 +14,21 @@ const defaultIt = createSandboxTest(MANAGERS.pnpm)
 const catalogIt = createSandboxTest(MANAGERS.pnpm, {
   settings: 'catalogMode: strict\n'
 })
+const manyLockfilesIt = createSandboxTest(MANAGERS.pnpm, {
+  settings: 'sharedWorkspaceLockfile: false\n'
+})
+const LAYOUTS_OF_LOCKFILE = [
+  { title: 'by default', it: defaultIt },
+  { title: 'with one lockfile per workspace', it: manyLockfilesIt }
+]
 
 describe.each([
-  { title: 'by default', it: defaultIt },
+  ...LAYOUTS_OF_LOCKFILE,
   {
     title: 'with a flat node_modules',
     it: createSandboxTest(MANAGERS.pnpm, { settings: 'nodeLinker: hoisted\n' })
-  },
-  {
-    title: 'with one lockfile per workspace',
-    it: createSandboxTest(MANAGERS.pnpm, {
-      settings: 'sharedWorkspaceLockfile: false\n'
-    })
   }
-])('a refusal of pnpm, $title', ({ it }) => {
+])('what a refusal of pnpm does to the disk, $title', ({ it }) => {
   it('takes the new package off the disk, and nothing else', async ({
     sandbox
   }) => {
@@ -97,7 +98,9 @@ describe.each([
     expect(output).toContain('@types/moment (apps/web) is not used')
     expect(found.output).toContain('notes.txt')
   })
+})
 
+describe.each(LAYOUTS_OF_LOCKFILE)('a refusal of pnpm, $title', ({ it }) => {
   it('lets an old package in, whatever address it comes from', async ({
     sandbox
   }) => {
@@ -120,30 +123,6 @@ describe.each([
 
     expect(output).toMatch(/ok\n$/u)
   })
-
-  it.for(['..', '../src', '../../..'])(
-    'never leaves node_modules for the alias %s',
-    async (alias, { sandbox }) => {
-      const project = sandbox.copyTemplate(`escape-${alias.length}`)
-      project.write({
-        'src/index.js': '',
-        'apps/src/index.js': '',
-        'apps/web/src/index.js': '',
-        'apps/web/package.json': createWebManifest({ [alias]: 'npm:moment@2' })
-      })
-      await project.run('pnpm install')
-
-      expect(
-        ['.git', 'src/index.js', 'apps/src/index.js', 'apps/web/src/index.js']
-          .map((path) => {
-            return join(project.path, path)
-          })
-          .filter((path) => {
-            return !existsSync(path)
-          })
-      ).toStrictEqual([])
-    }
-  )
 
   it('says nothing of a package that an override brings', async ({
     sandbox

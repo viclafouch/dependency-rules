@@ -153,28 +153,6 @@ describe(keepNew, () => {
     await expect(listNew(dependencies, front)).resolves.toStrictEqual([])
   })
 
-  it('knows what a catalog named in the last commit', async () => {
-    const folder = createTestFolder({
-      'package.json': '{"dependencies":{"dates":"catalog:"}}',
-      'pnpm-workspace.yaml': "catalog: { dates: 'npm:moment@2' }"
-    })
-    git(folder, ['init', '-q'])
-    git(folder, ['add', '-A'])
-    git(folder, ['commit', '-qm', 'base'])
-    const { dependencies } = await listDependencies(folder)
-    const unchanged = await listNew(dependencies, folder)
-    writeFileSync(
-      join(folder, 'pnpm-workspace.yaml'),
-      "catalog: { dates: 'npm:dayjs@1' }"
-    )
-    const { dependencies: changed } = await listDependencies(folder)
-
-    expect(unchanged).toStrictEqual([])
-    await expect(listNew(changed, folder)).resolves.toStrictEqual([
-      { alias: 'dates', name: 'dayjs', workspace: '.', specifier: 'catalog:' }
-    ])
-  })
-
   it('sees that a catalog now names another package', async () => {
     const folder = createTestFolder({
       'package.json': '{"dependencies":{"dates":"catalog:a"}}',

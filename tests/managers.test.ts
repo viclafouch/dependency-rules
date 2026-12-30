@@ -1,7 +1,6 @@
 import { describe, expect } from 'vitest'
 import {
   AUTHOR,
-  CLI,
   createSandboxTest,
   createWebManifest,
   MANAGERS
@@ -293,14 +292,6 @@ describe.each(managers)('an install with $name', ({ name, ciInstall, it }) => {
     })
 
     await expect(project.canWebImport('moment')).resolves.toBe(false)
-  })
-
-  it('checks a fresh clone that has installed nothing', async ({ sandbox }) => {
-    const project = sandbox.copyTemplate('not-installed')
-    project.remove('node_modules')
-    const { output } = await project.run(`node ${CLI} check`)
-
-    expect(output).toContain('dependencies follow the rules')
   })
 })
 
