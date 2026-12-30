@@ -220,3 +220,22 @@ const demo = document.querySelector<HTMLElement>('.demo')
 if (demo !== null) {
   startSession(demo)
 }
+
+const diff = document.querySelector<HTMLElement>('.diff')
+
+if (
+  diff !== null &&
+  matchMedia('(prefers-reduced-motion: no-preference)').matches
+) {
+  diff.dataset.state = 'waiting'
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (entry?.isIntersecting === true) {
+        observer.disconnect()
+        diff.dataset.state = 'done'
+      }
+    },
+    { threshold: 0.6 }
+  )
+  observer.observe(diff)
+}
