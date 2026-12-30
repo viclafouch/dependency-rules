@@ -7,10 +7,11 @@ import type { Rule } from './config.ts'
 
 export type ParsedConfig = {
   lists: readonly string[]
-  rules: readonly (readonly [string, Rule | 'off'])[]
+  allowOnly?: readonly string[]
+  rules: readonly (readonly [string, Rule | 'allow'])[]
 }
 
-const CONFIG_FIELDS = ['extends', 'rules'] as const
+const CONFIG_FIELDS = ['allowOnly', 'extends', 'rules'] as const
 const LIST_FIELDS = ['$schema', 'rules'] as const
 const RULE_FIELDS = [
   'allowFrom',
@@ -81,7 +82,7 @@ const matchIsNeeds = (value: unknown): value is Needs | undefined => {
 
 const findProblemOfRule = (rule: unknown) => {
   if (!matchIsRecord(rule)) {
-    return "must be 'off', or an object such as { use: 'fetch', why: 'It is built in.' }"
+    return "must be 'allow', or an object such as { use: 'fetch', why: 'It is built in.' }"
   }
 
   const unknownField = findUnknownField(rule, RULE_FIELDS)
@@ -120,8 +121,16 @@ const findProblemOfRule = (rule: unknown) => {
     : `needs versions in "needs", such as { node: '22.17', browsers: { chrome: '120', firefox: '121', safari: '17.2' } }`
 }
 
-const matchIsRule = (rule: unknown): rule is Rule | 'off' => {
-  return rule === 'off' || findProblemOfRule(rule) === undefined
+const matchIsRule = (rule: unknown): rule is Rule | 'allow' => {
+  return rule === 'allow' || findProblemOfRule(rule) === undefined
+}
+
+const checkName = (name: string, source: string) => {
+  if (!matchIsPackageName(name) && !WHOLE_SCOPE.test(name)) {
+    throw new Error(
+      `${source}: "${name}" is not a package name. Write the whole name, or a whole scope such as "@acme/*"`
+    )
+  }
 }
 
 const parseRules = (rules: unknown, source: string) => {
@@ -132,11 +141,7 @@ const parseRules = (rules: unknown, source: string) => {
   }
 
   return Object.entries(rules).map(([name, rule]) => {
-    if (!matchIsPackageName(name) && !WHOLE_SCOPE.test(name)) {
-      throw new Error(
-        `${source}: "${name}" is not a package name. A rule takes one, or a whole scope such as "@acme/*"`
-      )
-    }
+    checkName(name, source)
 
     if (!matchIsRule(rule)) {
       throw new Error(
@@ -167,8 +172,17 @@ export const parseConfig = (config: unknown, source: string): ParsedConfig => {
     )
   }
 
+  if (!matchIsOptionalTextList(config.allowOnly)) {
+    throw new Error(`${source}: "allowOnly" must be a list, such as ['zod']`)
+  }
+
+  for (const name of config.allowOnly ?? []) {
+    checkName(name, source)
+  }
+
   return {
     lists: config.extends ?? [],
+    allowOnly: config.allowOnly,
     rules: parseRules(config.rules ?? {}, source)
   }
 }

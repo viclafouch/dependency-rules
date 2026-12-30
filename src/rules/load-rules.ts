@@ -2,8 +2,9 @@ import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { CONFIG_FILES, findConfigFile } from '#src/project/find-folders.ts'
 import { matchIsRecord } from '#src/project/manifest.ts'
+import type { Approved } from './allow-only.ts'
 import type { Rule } from './config.ts'
-import { type LoadOptions, readList } from './lists.ts'
+import { BUNDLED_LISTS, type LoadOptions, readList } from './lists.ts'
 import { parseConfig, type ParsedConfig } from './parse-config.ts'
 
 const importConfigFile = async (file: string) => {
@@ -34,12 +35,12 @@ const importConfig = async (
     throw new Error(`plutot found no ${CONFIG_FILES[0]}`)
   }
 
-  const { lists, rules } = parseConfig(
+  const { lists, ...choices } = parseConfig(
     await importConfigFile(configFile),
     basename(configFile)
   )
 
-  return { lists: askedLists.length > 0 ? askedLists : lists, rules }
+  return { ...choices, lists: askedLists.length > 0 ? askedLists : lists }
 }
 
 const mergeRules = (known: Rule, rule: Rule): Rule => {
@@ -57,6 +58,12 @@ const mergeRules = (known: Rule, rule: Rule): Rule => {
   return { ...kept, ...rule }
 }
 
+const listAllowed = (rules: ParsedConfig['rules']) => {
+  return rules.flatMap(([name, rule]) => {
+    return rule === 'allow' ? [name] : []
+  })
+}
+
 export const loadRules = async (
   projectDir: string,
   options: LoadOptions = {}
@@ -67,7 +74,7 @@ export const loadRules = async (
       return readList(name, projectDir, options)
     })
   )
-  const rules = new Map<string, Rule | 'off'>()
+  const rules = new Map<string, Rule | 'allow'>()
 
   for (const [name, rule] of [...lists, config].flatMap((list) => {
     return list.rules
@@ -75,11 +82,32 @@ export const loadRules = async (
     const known = rules.get(name)
     rules.set(
       name,
-      rule === 'off' || known === 'off' || known === undefined
+      rule === 'allow' || known === 'allow' || known === undefined
         ? rule
         : mergeRules(known, rule)
     )
   }
 
-  return rules
+  const named = new Set(config.allowOnly)
+  const own = new Set(
+    config.rules.map(([name]) => {
+      return name
+    })
+  )
+
+  for (const name of named.difference(own)) {
+    rules.set(name, 'allow')
+  }
+
+  const approved: Approved =
+    config.allowOnly === undefined
+      ? null
+      : new Set([
+          'plutot',
+          ...named,
+          ...listAllowed(config.rules),
+          ...new Set(config.lists).difference(BUNDLED_LISTS)
+        ])
+
+  return { rules, approved }
 }

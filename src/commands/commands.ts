@@ -4,11 +4,13 @@ import { parseArgs } from 'node:util'
 import { resolveOwnName } from '#src/managers/own-name.ts'
 import { type Dependency, listDependencies } from '#src/project/dependencies.ts'
 import { findProjectDir, matchHasConfig } from '#src/project/find-folders.ts'
-import { keepNew, readBase } from '#src/project/history.ts'
+import { keepNew, readBase, readCommitted } from '#src/project/history.ts'
 import type { ReadTarget } from '#src/project/needs.ts'
 import { readAddress, readAskedName } from '#src/project/specifier.ts'
 import type { AskedTarget } from '#src/project/target.ts'
+import { approveWhatIsThere } from '#src/rules/allow-only.ts'
 import {
+  type Choices,
   describeAudit,
   describeGroups,
   describeLater,
@@ -145,6 +147,36 @@ const readChecked = async (
     : keepNewSince(base, projectDir, project)
 }
 
+const readChoices = async (
+  projectDir: string,
+  dependencies: readonly Dependency[],
+  { names, base, lists }: Pick<CheckParams, 'names' | 'base' | 'lists'>
+): Promise<Choices> => {
+  const { rules, approved } = await loadRules(projectDir, { lists })
+
+  if (approved === null || (names.length === 0 && base === undefined)) {
+    return { rules }
+  }
+
+  const project = await listDependencies(projectDir)
+
+  return {
+    rules,
+    approved: await approveWhatIsThere({
+      approved,
+      dependencies,
+      projectDir,
+      committed:
+        base === undefined
+          ? readCommitted(projectDir, project.workspaces)
+          : readBase(projectDir, project.workspaces, base),
+      readUncommitted: async () => {
+        return base === undefined ? project.dependencies : []
+      }
+    })
+  }
+}
+
 const describeFree = (dependencies: readonly Dependency[]) => {
   const names = dependencies.map(({ name }) => {
     return name
@@ -210,10 +242,12 @@ const check = async ({ names, lists, base, ...asked }: CheckParams) => {
   const dependencies = await readChecked(projectDir, { names, base })
   const { createTargetReader } = await import('#src/project/target.ts')
   const readTarget = createTargetReader(projectDir, asked)
-  const rules = await loadRules(projectDir, {
+  const choices = await readChoices(projectDir, dependencies, {
+    names,
+    base,
     lists: hasConfig || lists.length > 0 ? lists : ['recommended']
   })
-  const { refusals, later } = judge(dependencies, rules, readTarget)
+  const { refusals, later } = judge(dependencies, choices, readTarget)
 
   if (dependencies.length > 0) {
     console.info(`${describeTargets(dependencies, readTarget)}\n`)

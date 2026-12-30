@@ -152,14 +152,20 @@ A project follows lists, then its own rules. The last one wins.
 | [`recommended`](rules/recommended.json) | **Facts** that everybody can check: deprecated, abandoned, renamed, or built into the platform. On by default |
 | `@acme/plutot-config` | **Yours**: a small package that all your projects follow. [Share your rules](https://viclafouch.github.io/plutot/docs/share/) |
 
-Every rule of `recommended` has a reason and a source. Keep a package in one folder, refuse a whole scope, or lift a rule:
+Every rule of `recommended` has a reason and a source. Keep a package in one folder, refuse a whole scope, or let one in that a list refuses:
 
 ```ts
 rules: {
   moment: { allowIn: ['apps/legacy'] },
   '@acme-legacy/*': { use: '@acme/ui' },
-  'ts-node': 'off'
+  'ts-node': 'allow'
 }
+```
+
+Or turn it around, and let in **only what you approved**. For any other package, your agent has to ask you:
+
+```ts
+allowOnly: ['zod', 'hono', '@types/*']
 ```
 
 [Everything that a rule can say](https://viclafouch.github.io/plutot/docs/rules/)

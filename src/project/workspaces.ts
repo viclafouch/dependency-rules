@@ -128,6 +128,16 @@ export const readCatalogs = async (projectDir: string) => {
   }
 }
 
+export const readWorkspaceNames = async (projectDir: string) => {
+  const { folders } = await readWorkspaces(projectDir)
+
+  return folders.flatMap((folder) => {
+    const { name } = readManifest(join(projectDir, folder, 'package.json'))
+
+    return typeof name === 'string' ? [name] : []
+  })
+}
+
 export const readWorkspaces = async (projectDir: string) => {
   const settings = await readSettings(projectDir)
   const patterns = settings.flatMap(({ packages }) => {

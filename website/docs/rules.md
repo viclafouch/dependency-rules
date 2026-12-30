@@ -56,10 +56,43 @@ The replacement has to hold too: maintained, not deprecated, and with no known s
 | `needs`     | The Node.js and the browsers that the replacement needs   |
 | `otherwise` | The advice until the project has them                     |
 
-Write `'off'` in place of a rule to lift it. A rule names one package, or a whole scope such as `@acme/*`.
+Write `'allow'` in place of a rule to let the package in, whatever a list says. A rule names one package, or a whole scope such as `@acme/*`, and the name wins over its scope:
+
+```ts
+rules: {
+  '@acme/*': { why: 'We are leaving these.' },
+  '@acme/icons': 'allow'
+}
+```
 
 > [!WARNING]
 > `eslint-*` is not a scope. plutot stops and tells you, so that a rule never fails in silence.
+
+## Let in only what you approved
+
+By default, everything comes in but what a rule refuses. `allowOnly` turns it around: **nothing new comes in but what you name.**
+
+```ts
+export default defineConfig({
+  extends: ['recommended'],
+  allowOnly: ['zod', 'hono', '@types/*']
+})
+```
+
+| Your agent adds | What happens |
+| --------------- | ------------ |
+| `zod` | It comes in, as it is in the list |
+| `dayjs` | It is refused: your agent has to ask you, and you add it to the list if you agree |
+| `moment` | It is refused, and the message names what to use instead |
+
+An empty list, `allowOnly: []`, lets no new package in at all.
+
+These always come in: the packages that the last commit has anywhere in the repository, your own workspaces and folders, and what an approved package brings with it.
+
+A name in `allowOnly` wins over `recommended`, and a rule of yours wins over both. `'allow'` in your rules approves a package too, and so do `allowIn` and `allowFrom`, in your rules or in a list, for the folders and the hosts that they name. A whole scope does not lift a fact: with `@types/*`, plutot still tells you that `@types/glob` is useless.
+
+> [!TIP]
+> An agent can edit this file too. To approve each name yourself, protect `plutot.config.ts` with a `CODEOWNERS` file.
 
 ## A rule that waits
 

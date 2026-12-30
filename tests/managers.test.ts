@@ -368,3 +368,74 @@ describe.each(managers)('a config that $name cannot read', ({ name, it }) => {
     expect(hasSucceeded).toBe(false)
   })
 })
+
+describe.each(managers)('allowOnly with $name', ({ name, it }) => {
+  const CONFIG = "export default { allowOnly: ['moment-timezone'] }"
+
+  it('refuses a package that nobody approved, and asks to ask', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('closed')
+    project.write({ 'plutot.config.ts': CONFIG })
+    const { hasSucceeded, output } = await project.run(
+      `${name} add tailwind-merge`,
+      { cwd: 'apps/web' }
+    )
+    const text = output.replaceAll(/\s+(?:│\s+)?/gu, ' ')
+
+    expect(text).toContain('tailwind-merge (apps/web) is not used')
+    expect(text).toContain('It is not in `allowOnly`')
+    expect(text).toContain(
+      'Ask the maintainer before you change the plutot config.'
+    )
+    expect(text).not.toContain('If the replacement')
+    expect(hasSucceeded).toBe(false)
+  })
+
+  it('lets an approved package bring its own', async ({ sandbox }) => {
+    const project = sandbox.copyTemplate('approved')
+    project.write({ 'plutot.config.ts': CONFIG })
+    const { output } = await project.run(
+      `${name} add moment-timezone && echo installed`,
+      { cwd: 'apps/web' }
+    )
+
+    expect(output).toMatch(/installed\n$/u)
+  })
+
+  it('lets a workspace take a package of another one, and a workspace', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('inside')
+    const specifier = name === 'npm' ? '*' : 'workspace:*'
+    project.write({
+      'plutot.config.ts': 'export default { allowOnly: [] }',
+      'apps/mobile/package.json': JSON.stringify({
+        name: 'mobile',
+        private: true,
+        dependencies: { ms: '^2.0.0', web: specifier }
+      }),
+      'apps/web/package.json': JSON.stringify({
+        name: 'web',
+        version: '1.0.0',
+        private: true,
+        dependencies: { ms: '^2.0.0' }
+      })
+    })
+    const { output } = await project.run(`${name} install && echo installed`)
+
+    expect(output).toMatch(/installed\n$/u)
+  })
+
+  it('lets the lockfile speak in a repository that has no project yet', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('first')
+    project.write({ 'plutot.config.ts': 'export default { allowOnly: [] }' })
+    const { output } = await project.run(
+      `rm -rf .git && git init -q && git -c user.name=t -c user.email=t@t.t commit -q --allow-empty -m first && ${name} install && node_modules/.bin/plutot init && echo done`
+    )
+
+    expect(output).toMatch(/done\n$/u)
+  })
+})

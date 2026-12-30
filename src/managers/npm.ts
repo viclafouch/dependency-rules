@@ -4,11 +4,24 @@ import { readLockedDependencies } from '#src/project/locked.ts'
 import { createRefusalError } from '#src/rules/find-refusals.ts'
 import { refuseNew } from '#src/rules/refuse.ts'
 import { dropRemoved, listAsked } from './command.ts'
+import { NPM_OPTIONS_WITH_A_VALUE } from './npm-options.ts'
 import { leaveProof } from './proof.ts'
+
+const dropValuesOfOptions = (args: readonly string[]) => {
+  return args.filter((argument, index) => {
+    const option = args[index - 1] ?? ''
+    const isSwitch = argument === 'true' || argument === 'false'
+
+    return !(
+      option.startsWith('--') &&
+      (isSwitch || NPM_OPTIONS_WITH_A_VALUE.has(option.slice(2)))
+    )
+  })
+}
 
 export const refuseNewPackages = async (projectDir: string) => {
   leaveProof()
-  const args = process.argv.slice(2)
+  const args = dropValuesOfOptions(process.argv.slice(2))
   const command = process.env.npm_command
   const { dependencies, workspaces } = await listDependencies(projectDir)
   const committed = readCommitted(projectDir, workspaces)

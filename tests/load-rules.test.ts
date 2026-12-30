@@ -82,7 +82,7 @@ const createProject = (config: unknown) => {
 const createCompanyProject = () => {
   return createProject({
     extends: ['recommended', COMPANY_LIST],
-    rules: { ky: 'off' }
+    rules: { ky: 'allow' }
   } satisfies Config)
 }
 
@@ -90,16 +90,16 @@ describe(loadRules, () => {
   it('completes one field of an extended rule, and lifts another rule', async () => {
     const project = createProject({
       extends: ['recommended', 'viclafouch/opinionated'],
-      rules: { moment: { allowIn: ['apps/old'] }, sass: 'off' }
+      rules: { moment: { allowIn: ['apps/old'] }, sass: 'allow' }
     } satisfies Config)
-    const rules = await loadRules(project)
+    const { rules } = await loadRules(project)
 
     expect(rules.get('moment')).toStrictEqual({
       ...recommended.rules.moment,
       ...opinionated.rules.moment,
       allowIn: ['apps/old']
     })
-    expect(rules.get('sass')).toBe('off')
+    expect(rules.get('sass')).toBe('allow')
   })
 
   it('forgets what the old replacement needed when a rule names another one', async () => {
@@ -107,7 +107,7 @@ describe(loadRules, () => {
       extends: ['recommended'],
       rules: { moment: { use: 'our own dates' } }
     } satisfies Config)
-    const rules = await loadRules(project)
+    const { rules } = await loadRules(project)
 
     expect(rules.get('moment')).toStrictEqual({
       use: 'our own dates',
@@ -124,8 +124,8 @@ describe(loadRules, () => {
       .mockResolvedValueOnce(Response.json({ rules: { moment: { use: 'A' } } }))
       .mockRejectedValueOnce(new TypeError('fetch failed'))
     vi.stubGlobal('fetch', fetchList)
-    const online = await loadRules(project)
-    const offline = await loadRules(project)
+    const { rules: online } = await loadRules(project)
+    const { rules: offline } = await loadRules(project)
 
     expect(online.get('moment')).toStrictEqual({ use: 'A' })
     expect(offline).toStrictEqual(online)
@@ -138,12 +138,18 @@ describe(loadRules, () => {
   it.each([
     [{ rules: { moment: { uses: 'Temporal' } } }, 'the rule of "moment"'],
     [{ rules: { moment: 'Temporal' } }, 'the rule of "moment"'],
-    [{ rule: {} }, 'has no field "rule": it takes extends and rules'],
+    [
+      { rule: {} },
+      'has no field "rule": it takes allowOnly, extends and rules'
+    ],
     [{ extends: ['strict'] }, 'cannot find the list "strict"'],
     [{ extends: ['acme/rules'] }, "such as '@acme/plutot-config'"],
     [{ extends: ['https://a.com/list.json'] }, 'cannot extend "https:'],
     [{ extends: 'recommended' }, '"extends" must be a list'],
-    [{ rules: { 'eslint-*': 'off' } }, '"eslint-*" is not a package name'],
+    [{ rules: { 'eslint-*': 'allow' } }, '"eslint-*" is not a package name'],
+    [{ allowOnly: 'zod' }, '"allowOnly" must be a list'],
+    [{ allowOnly: ['eslint-*'] }, '"eslint-*" is not a package name'],
+    [{ rules: { ms: 'off' } }, "must be 'allow'"],
     [{ rules: { ms: { allowIn: 'apps/web' } } }, 'a list of folders'],
     [{ rules: { ms: { use: 1 } } }, 'needs a text in "use"'],
     [{ rules: { ms: { builtIn: 'yes' } } }, 'needs true or false'],
@@ -168,21 +174,33 @@ describe('the list of a company', () => {
       [`node_modules/${COMPANY_LIST}/package.json`]:
         '{ "exports": "./rules.json" }',
       [`node_modules/${COMPANY_LIST}/rules.json`]: JSON.stringify({
-        rules: { moment: { use: '@acme/dates' }, 'left-pad': 'off', ky: {} }
+        rules: { moment: { use: '@acme/dates' }, 'left-pad': 'allow', ky: {} }
       })
     })
-    const rules = await loadRules(project)
+    const { rules } = await loadRules(project)
 
     expect(rules.get('moment')).toMatchObject({ use: '@acme/dates' })
-    expect(rules.get('left-pad')).toBe('off')
-    expect(rules.get('ky')).toBe('off')
+    expect(rules.get('left-pad')).toBe('allow')
+    expect(rules.get('ky')).toBe('allow')
     expect(rules.get('request')).toStrictEqual(recommended.rules.request)
+  })
+
+  it('comes in without a word in allowOnly', async () => {
+    const { approved } = await loadRules(
+      createProject({
+        extends: ['recommended', COMPANY_LIST],
+        allowOnly: []
+      } satisfies Config),
+      { isInstall: true, warn: vi.fn<(message: string) => void>() }
+    )
+
+    expect(approved).toStrictEqual(new Set(['plutot', COMPANY_LIST]))
   })
 
   it('blocks no install when it is missing, and says so', async () => {
     const warn = vi.fn<(message: string) => void>()
     const project = createCompanyProject()
-    const rules = await loadRules(project, {
+    const { rules } = await loadRules(project, {
       isInstall: true,
       warn
     })
@@ -230,7 +248,7 @@ describe('the latest list', () => {
     'gives way to the one of the package when it %s',
     async (_title, answer) => {
       vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(answer))
-      const rules = await loadRules(createProject({ extends: [LIST] }))
+      const { rules } = await loadRules(createProject({ extends: [LIST] }))
 
       expect(rules.get('moment')).toStrictEqual(opinionated.rules.moment)
     }
@@ -239,13 +257,13 @@ describe('the latest list', () => {
 
 describe(judge, () => {
   it('lets one package of a refused scope in', () => {
-    const rules = new Map<string, Rule | 'off'>([
+    const rules = new Map<string, Rule | 'allow'>([
       ['@radix-ui/*', { use: '@base-ui/react' }],
-      ['@radix-ui/react-slot', 'off']
+      ['@radix-ui/react-slot', 'allow']
     ])
     const { refusals } = judge(
       createDependencies(['@radix-ui/react-slot', '@radix-ui/react-dialog']),
-      rules,
+      { rules },
       readNewest
     )
 
@@ -259,8 +277,8 @@ describe(judge, () => {
       ['moment', { use: 'Temporal', needs, otherwise: 'date-fns' }]
     ])
     const dependencies = createDependencies(rules.keys())
-    const before = judge(dependencies, rules, readOldest)
-    const after = judge(dependencies, rules, readNewest)
+    const before = judge(dependencies, { rules }, readOldest)
+    const after = judge(dependencies, { rules }, readNewest)
 
     expect(listNames(before.later)).toStrictEqual(['dotenv'])
     expect(before.refusals).toMatchObject([
@@ -294,7 +312,7 @@ describe(judge, () => {
           address
         }
       ],
-      new Map([['xlsx', recommended.rules.xlsx]]),
+      { rules: new Map([['xlsx', recommended.rules.xlsx]]) },
       readNewest
     )
 
@@ -312,7 +330,7 @@ describe(judge, () => {
   ])('reads allowIn %s in %s', (pattern, workspace, count) => {
     const { refusals } = judge(
       [{ alias: 'moment', name: 'moment', workspace, specifier: '2' }],
-      new Map([['moment', { allowIn: [pattern] }]]),
+      { rules: new Map([['moment', { allowIn: [pattern] }]]) },
       readNewest
     )
 
@@ -353,16 +371,16 @@ describe(judge, () => {
 
 describe('the lists of the package', () => {
   it('never let an opinion lift a fact', async () => {
-    const rules = await loadRules(
+    const { rules } = await loadRules(
       createProject({ extends: ['recommended', 'viclafouch/opinionated'] })
     )
     const facts = createDependencies(Object.keys(recommended.rules))
     const alone = judge(
       facts,
-      new Map<string, Rule>(Object.entries(recommended.rules)),
+      { rules: new Map<string, Rule>(Object.entries(recommended.rules)) },
       readOldest
     )
-    const together = judge(facts, rules, readOldest)
+    const together = judge(facts, { rules }, readOldest)
 
     expect(listNames(together.refusals)).toStrictEqual(
       expect.arrayContaining(listNames(alone.refusals))
@@ -380,7 +398,7 @@ describe('the lists of the package', () => {
         'request',
         'url-parse'
       ]),
-      new Map<string, Rule>(Object.entries(recommended.rules)),
+      { rules: new Map<string, Rule>(Object.entries(recommended.rules)) },
       createTargetReader(project, { node: '26' })
     )
 
@@ -441,12 +459,12 @@ describe('the lists of the package', () => {
   ])(
     'never advise a package that they refuse, on %s platforms',
     async (_title, readTarget) => {
-      const rules = await loadRules(
+      const { rules } = await loadRules(
         createProject({ extends: ['recommended', 'viclafouch/opinionated'] })
       )
       const { refusals } = judge(
         createDependencies(rules.keys()),
-        rules,
+        { rules },
         readTarget
       )
       const refused = new Set(listNames(refusals))

@@ -17,9 +17,16 @@ const createFetchOptions = (): RequestInit => {
   return { redirect: 'error', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }
 }
 
+const RECOMMENDED = 'recommended'
+const OPINIONATED = 'viclafouch/opinionated'
+export const BUNDLED_LISTS: ReadonlySet<string> = new Set([
+  RECOMMENDED,
+  OPINIONATED
+])
+
 const LATEST_LISTS = new Map([
   [
-    'recommended@latest',
+    `${RECOMMENDED}@latest`,
     async () => {
       return fetch(
         'https://raw.githubusercontent.com/viclafouch/plutot/main/rules/recommended.json',
@@ -28,7 +35,7 @@ const LATEST_LISTS = new Map([
     }
   ],
   [
-    'viclafouch/opinionated@latest',
+    `${OPINIONATED}@latest`,
     async () => {
       return fetch(
         'https://raw.githubusercontent.com/viclafouch/plutot/main/rules/viclafouch/opinionated.json',
@@ -144,7 +151,7 @@ export const readList = async (
   projectDir: string,
   options: LoadOptions
 ) => {
-  if (name === 'recommended' || name === 'viclafouch/opinionated') {
+  if (BUNDLED_LISTS.has(name)) {
     return readBundledList(name)
   }
 
