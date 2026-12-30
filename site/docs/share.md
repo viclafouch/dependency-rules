@@ -60,4 +60,4 @@ A new rule blocks no install: the packages that a repository already has stay, a
 
 ## Start from an opinion
 
-`viclafouch/opinionated` is the list of the author of plutot. You can follow it, copy the rules that you like, or read it to see how each reason is written: [the file is on GitHub](https://github.com/viclafouch/plutot/blob/main/viclafouch/opinionated.json).
+`viclafouch/opinionated` is the list of the author of plutot. You can follow it, copy the rules that you like, or read it to see how each reason is written: [here is the file](https://viclafouch.github.io/plutot/viclafouch/opinionated.json).

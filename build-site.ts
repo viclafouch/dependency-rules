@@ -17,6 +17,7 @@ import {
   SESSION,
   VERSIONS
 } from './build-logs.ts'
+import { checkLinks } from './check-links.ts'
 import recommended from './recommended.json' with { type: 'json' }
 import { DOCS, printSidebar, readAccent } from './site/docs.ts'
 import { FONT_FILES } from './site/fonts.ts'
@@ -213,7 +214,7 @@ const wrapInDocs = (folder: string, markdown: string, content: string) => {
 ${printSidebar(folder)}
 <main class="sheet">
 <p class="about"><b>plutot</b> refuses the packages that you do not want during the install, and names the ones to use instead. <a href="/plutot/">See how</a></p>
-<div class="page-tools">${printCopyButton(markdown, 'Copy page', 'quiet')}<a href="index.md">${readLogo('markdown')} View as Markdown</a></div>
+<div class="page-tools">${printCopyButton(markdown, 'Copy page', 'quiet')}<a href="index.txt">${readLogo('markdown')} View as Markdown</a></div>
 ${content}
 </main>
 ${printContents(content)}
@@ -233,7 +234,10 @@ const createDocsPages = () => {
       html: wrapInDocs(
         folder,
         markdown,
-        renderPage(text, createBlocks(text, 'html'))
+        renderPage(text, createBlocks(text, 'html')).replaceAll(
+          `href="${HOME_URL}`,
+          'href="/plutot/'
+        )
       )
     }
   })
@@ -334,6 +338,7 @@ for (const { folder, title, description, html, markdown } of [
     })
   )
   write(`${folder}index.md`, markdown)
+  write(`${folder}index.txt`, markdown)
 }
 
 write('llms.txt', guide)
@@ -362,3 +367,5 @@ for (const file of [
 for (const [file, url] of Object.entries(FONT_FILES)) {
   copyFileSync(fileURLToPath(url), join(OUT, file))
 }
+
+checkLinks({ root: ROOT, out: OUT })
