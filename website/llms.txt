@@ -12,7 +12,7 @@ Run it with the package manager of the project, which its lockfile names: `npx p
 
 `check` reads the names of the packages, and not how the project uses them, in the workspaces of the project alone. Before you size the work, find the imports, the scripts, the config and the plugins that use each one. When the project already has a package that does the job, take that one.
 
-When an install refuses a package, use the replacement that the message names. When it cannot do the job, tell the user what is missing, and wait: lifting a rule or skipping the check is their decision. With `newPackages: 'ask'`, a project approves each new package: the message then names no replacement, and you ask the user before you add the name to `allow`.
+When an install refuses a package, use the replacement that the message names. When it cannot do the job, tell the user what is missing, and wait: lifting a rule or skipping the check is their decision. With `newPackages: 'ask'`, a project approves each new package. Name every package that the task needs before the first install, run `plutot check` on all of them at once, and ask the user about those that wait in one question, with your question tool when you have one. Then add the names that they accept to `allow`.
 
 A rule speaks of the latest versions. When the project is too old for the replacement, such as `glob` 7 for the types that `glob` 9 brings, the upgrade is part of the answer: offer it to the user, with what it would break and what it lets the project remove.
 

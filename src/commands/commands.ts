@@ -9,6 +9,7 @@ import type { ReadTarget } from '#src/project/needs.ts'
 import { readAddress, readAskedName } from '#src/project/specifier.ts'
 import type { AskedTarget } from '#src/project/target.ts'
 import {
+  describeApproval,
   describeAudit,
   describeGroups,
   describeLater,
@@ -258,6 +259,12 @@ const reportAskedNames = (
 
   if (everywhere.length > 0) {
     console.info(paint(`\n${describeFree(everywhere, book)}`))
+  }
+
+  const approval = describeApproval(refusals)
+
+  if (approval !== '') {
+    console.info(`\n${approval}`)
   }
 }
 

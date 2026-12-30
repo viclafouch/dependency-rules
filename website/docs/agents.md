@@ -16,7 +16,9 @@ An agent can ask about a package before it installs it. It works in any project,
 
 <!-- run plutot check moment axios -->
 
-It says which of them a rule refuses, and what to use instead.
+It says which of them a rule refuses, and what to use instead. Your agent can name every package of a task at once.
+
+Do you want to say yes to each new package? With [`newPackages: 'ask'`](https://viclafouch.github.io/plutot/docs/config/#newpackages), it gathers them, and asks you one question for all of them.
 
 ## Install the skill
 

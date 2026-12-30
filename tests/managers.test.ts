@@ -388,7 +388,7 @@ describe.each(managers)(
       expect(text).toContain('tailwind-merge (apps/web) is not used')
       expect(text).toContain('This project approves each new package')
       expect(text).toContain(
-        'Ask the maintainer before you change the plutot config.'
+        'Ask the user about those that need it in one question'
       )
       expect(text).not.toContain('If the replacement')
       expect(hasSucceeded).toBe(false)

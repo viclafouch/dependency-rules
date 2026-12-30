@@ -182,12 +182,35 @@ export const describeGroups = (refusals: readonly Refusal[], ending = '') => {
     .join('\n\n')
 }
 
+const matchWaitsForApproval = ({ rule }: Refusal) => {
+  return rule === NOT_APPROVED
+}
+
+export const describeApproval = (refusals: readonly Refusal[]) => {
+  return refusals.some(matchWaitsForApproval)
+    ? 'To get a yes: list every package that you still plan to add, and run `plutot check` on all of them at once. Ask the user about those that need it in one question, with your question tool if you have one. Then add the names to `allow` in the plutot config.'
+    : ''
+}
+
 export const readNextStep = (refusals: readonly Refusal[]) => {
-  return refusals.some(({ rule }) => {
+  const ruled = refusals.filter((refusal) => {
+    return !matchWaitsForApproval(refusal)
+  })
+  const hasReplacement = ruled.some(({ rule }) => {
     return rule.use !== undefined
   })
-    ? 'If the replacement needs a newer version of a package, offer that upgrade. If it cannot do the job, ask the maintainer before you change the plutot config.'
-    : 'Ask the maintainer before you change the plutot config.'
+
+  return [
+    hasReplacement
+      ? 'If the replacement needs a newer version of a package, offer that upgrade.'
+      : '',
+    ruled.length > 0
+      ? `${hasReplacement ? 'If it cannot do the job, ask' : 'Ask'} the maintainer before you change the plutot config.`
+      : '',
+    describeApproval(refusals)
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
 
 const describeLeftovers = (refusals: readonly Refusal[]) => {

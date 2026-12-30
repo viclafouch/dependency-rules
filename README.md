@@ -154,7 +154,7 @@ export default defineConfig({
 })
 ```
 
-Do you want to approve **each new package**? One more line, and your agent has to ask you first:
+Do you want to approve **each new package**? One more line, and your agent asks you first, in one question for all the packages of a task:
 
 ```ts
 newPackages: 'ask',
