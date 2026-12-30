@@ -66,86 +66,6 @@
       "why": "Emotion 11 renamed it. The old name no longer gets releases.",
       "source": "https://emotion.sh/docs/emotion-11"
     },
-    "@formatjs/intl-displaynames": {
-      "use": "Intl.DisplayNames",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "81",
-          "firefox": "86",
-          "safari": "14.5"
-        }
-      },
-      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DisplayNames"
-    },
-    "@formatjs/intl-listformat": {
-      "use": "Intl.ListFormat",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "79",
-          "firefox": "79",
-          "safari": "14.5"
-        }
-      },
-      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/ListFormat"
-    },
-    "@formatjs/intl-locale": {
-      "use": "Intl.Locale",
-      "builtIn": true,
-      "needs": {
-        "node": "24",
-        "browsers": {
-          "chrome": "130",
-          "firefox": "153",
-          "safari": "17"
-        }
-      },
-      "why": "It is built into your browsers and your Node.js now, week data included, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Locale"
-    },
-    "@formatjs/intl-pluralrules": {
-      "use": "Intl.PluralRules",
-      "builtIn": true,
-      "needs": {
-        "node": "19",
-        "browsers": {
-          "chrome": "106",
-          "firefox": "116",
-          "safari": "15.4"
-        }
-      },
-      "why": "It is built into your browsers and your Node.js now, ranges included, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules"
-    },
-    "@formatjs/intl-relativetimeformat": {
-      "use": "Intl.RelativeTimeFormat",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "79",
-          "firefox": "79",
-          "safari": "14"
-        }
-      },
-      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/RelativeTimeFormat"
-    },
-    "@formatjs/intl-segmenter": {
-      "use": "Intl.Segmenter",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "87",
-          "firefox": "125",
-          "safari": "14.5"
-        }
-      },
-      "why": "Intl.Segmenter is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter"
-    },
     "@google/generative-ai": {
       "use": "@google/genai",
       "why": "Google lists it as a legacy library, and asks to move to the new SDK.",
@@ -896,6 +816,18 @@
       "why": "Apollo Server 2 and 3 reached their end of life. Version 4 and later use the new name.",
       "source": "https://www.npmjs.com/package/apollo-server-lambda"
     },
+    "array-flatten": {
+      "use": "Array.prototype.flat(Infinity)",
+      "builtIn": true,
+      "why": "JavaScript does it with one built-in method. The last release of this package dates from 2019.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flat"
+    },
+    "atob": {
+      "use": "atob()",
+      "builtIn": true,
+      "why": "It is built into every browser and into Node.js. The last release of this package dates from 2018.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/atob"
+    },
     "autosize": {
       "use": "field-sizing: content",
       "builtIn": true,
@@ -1017,6 +949,12 @@
       "why": "BroadcastChannel is built into your browsers and your Node.js now, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel"
     },
+    "btoa": {
+      "use": "btoa()",
+      "builtIn": true,
+      "why": "It is built into every browser and into Node.js. The last release of this package dates from 2018.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/btoa"
+    },
     "clean-webpack-plugin": {
       "use": "output.clean in webpack.config.js",
       "why": "webpack 5 cleans its folder by itself. The repository is archived.",
@@ -1034,6 +972,32 @@
       },
       "why": "Every browser copies a text with one call. The page has to be on HTTPS. The last release of this package dates from 2022.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText"
+    },
+    "clone": {
+      "use": "structuredClone()",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "98",
+          "firefox": "94",
+          "safari": "15.4"
+        }
+      },
+      "why": "Every browser and Node.js clone an object by themselves. It refuses functions, and drops classes. The last release of this package dates from 2018.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
+    },
+    "clone-deep": {
+      "use": "structuredClone()",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "98",
+          "firefox": "94",
+          "safari": "15.4"
+        }
+      },
+      "why": "Every browser and Node.js clone an object by themselves. It refuses functions, and drops classes. The last release of this package dates from 2018.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
     },
     "codecov": {
       "use": "the CLI of Codecov",
@@ -1054,6 +1018,12 @@
       "otherwise": "picocolors",
       "why": "Its author shipped an infinite loop in it on purpose in January 2022, which froze every program that installed the update.",
       "source": "https://snyk.io/blog/open-source-npm-packages-colors-faker/"
+    },
+    "concat-stream": {
+      "use": "text, json and buffer from node:stream/consumers",
+      "builtIn": true,
+      "why": "Node.js reads a whole stream by itself. The last release of this package dates from 2018.",
+      "source": "https://nodejs.org/api/webstreams.html#utility-consumers"
     },
     "construct-style-sheets-polyfill": {
       "use": "new CSSStyleSheet() and adoptedStyleSheets",
@@ -1160,6 +1130,11 @@
       "why": "Its author deprecated it as insecure, and points to this one.",
       "source": "https://www.npmjs.com/package/cuid"
     },
+    "deep-equal": {
+      "use": "isDeepStrictEqual from node:util, or isEqual from es-toolkit in a browser",
+      "why": "Its last release dates from 2023, and Node.js compares two values by itself.",
+      "source": "https://nodejs.org/api/util.html#utilisdeepstrictequalval1-val2-options"
+    },
     "deepcopy": {
       "use": "structuredClone()",
       "builtIn": true,
@@ -1224,11 +1199,34 @@
       "why": "Its official adapters stop at React 16.",
       "source": "https://enzymejs.github.io/enzyme/docs/installation/"
     },
+    "error-stack-parser": {
+      "use": "error-stack-parser-es",
+      "why": "Its last release dates from 2022. The other one is a maintained copy: an ES module, whose parse you import by its name.",
+      "source": "https://github.com/antfu-collective/error-stack-parser-es#readme"
+    },
+    "es5-shim": {
+      "use": "JavaScript itself",
+      "builtIn": true,
+      "why": "Every browser and Node.js have had these methods for more than ten years. The last release of this package dates from 2022.",
+      "source": "https://www.npmjs.com/package/es5-shim"
+    },
     "es6-promise": {
       "use": "Promise",
       "builtIn": true,
       "why": "It is part of JavaScript, and every browser has it.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise"
+    },
+    "es6-promisify": {
+      "use": "promisify from node:util",
+      "builtIn": true,
+      "why": "Node.js does it by itself. The last release of this package dates from 2021.",
+      "source": "https://nodejs.org/api/util.html#utilpromisifyoriginal"
+    },
+    "es6-shim": {
+      "use": "JavaScript itself",
+      "builtIn": true,
+      "why": "Every browser and Node.js have these methods, and its repository is archived.",
+      "source": "https://github.com/paulmillr/es6-shim"
     },
     "escape-string-regexp": {
       "use": "RegExp.escape()",
@@ -1304,6 +1302,12 @@
       "builtIn": true,
       "why": "Node.js runs ES modules itself. The repository of this loader is archived, and its last release dates from 2019.",
       "source": "https://nodejs.org/api/esm.html"
+    },
+    "event-stream": {
+      "use": "pipeline and Transform from node:stream",
+      "builtIn": true,
+      "why": "Its repository is archived. In 2018, one of its releases carried a package that stole bitcoins.",
+      "source": "https://github.com/dominictarr/event-stream/issues/116"
     },
     "event-target-shim": {
       "use": "EventTarget",
@@ -1433,6 +1437,12 @@
       "why": "It is deprecated. The article that npm links lists what replaces each function.",
       "source": "https://www.npmjs.com/package/gulp-util"
     },
+    "gzip-size": {
+      "use": "gzipSync from node:zlib",
+      "builtIn": true,
+      "why": "Node.js compresses a text by itself, and its length is the size. The last release of this package dates from 2021.",
+      "source": "https://nodejs.org/api/zlib.html#zlibgzipsyncbuffer-options"
+    },
     "har-validator": {
       "use": "ajv",
       "why": "It is no longer supported.",
@@ -1448,6 +1458,11 @@
       "builtIn": true,
       "why": "It is a module of Node.js. This package of the same name is empty: npm holds it so that nobody misuses it.",
       "source": "https://www.npmjs.com/package/http"
+    },
+    "http-proxy": {
+      "use": "httpxy, or http-proxy-3",
+      "why": "Its last release dates from 2020. Both continue its code, and get fixes.",
+      "source": "https://github.com/sagemathinc/http-proxy-3#readme"
     },
     "inflight": {
       "use": "lru-cache",
@@ -1465,6 +1480,20 @@
       "builtIn": true,
       "why": "It is built into every browser and into Node.js. The last release of this polyfill dates from 2016.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl"
+    },
+    "is-url": {
+      "use": "URL.canParse()",
+      "builtIn": true,
+      "needs": {
+        "node": "18.17 || 19.9",
+        "browsers": {
+          "chrome": "120",
+          "firefox": "115",
+          "safari": "17"
+        }
+      },
+      "why": "JavaScript says whether a text is a URL. Check the protocol too, as foo:bar is one. The last release of this package dates from 2018.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/URL/canParse_static"
     },
     "isomorphic-fetch": {
       "use": "fetch",
@@ -1761,6 +1790,11 @@
       "why": "Node.js creates the parent folders by itself since version 10. The page of this package says that you probably want that instead.",
       "source": "https://nodejs.org/api/fs.html#fspromisesmkdirpath-options"
     },
+    "md5": {
+      "use": "createHash from node:crypto, or @noble/hashes in a browser",
+      "why": "Its last release dates from 2020, and Node.js does it by itself. MD5 is not safe for a password.",
+      "source": "https://nodejs.org/api/crypto.html#cryptocreatehashalgorithm-options"
+    },
     "mini-css-extract-plugin": {
       "use": "the native CSS of the bundler",
       "why": "It is deprecated: webpack extracts the CSS by itself since version 5.109.",
@@ -1899,6 +1933,12 @@
       "why": "Its own page sends webpack 5 users to css-minimizer-webpack-plugin, which is now archived in favor of this one.",
       "source": "https://github.com/webpack/minimizer-webpack-plugin"
     },
+    "path-exists": {
+      "use": "existsSync from node:fs",
+      "builtIn": true,
+      "why": "Node.js does it by itself. The last release of this package dates from 2021.",
+      "source": "https://nodejs.org/api/fs.html#fsexistssyncpath"
+    },
     "paypal-rest-sdk": {
       "use": "@paypal/paypal-server-sdk",
       "why": "PayPal deprecated it, and points to this one.",
@@ -1990,6 +2030,19 @@
       "use": "randomBytes from node:crypto",
       "builtIn": true,
       "why": "Node.js gives random bytes by itself. The last release of this package dates from 2016.",
+      "source": "https://nodejs.org/api/crypto.html#cryptorandombytessize-callback"
+    },
+    "randombytes": {
+      "use": "randomBytes from node:crypto, or crypto.getRandomValues()",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "37",
+          "firefox": "34",
+          "safari": "11"
+        }
+      },
+      "why": "Node.js and the browsers give random bytes by themselves. The last release of this package dates from 2019.",
       "source": "https://nodejs.org/api/crypto.html#cryptorandombytessize-callback"
     },
     "raw-loader": {
@@ -2300,6 +2353,11 @@
       "why": "Smooth scrolling is built into your browsers now, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-behavior"
     },
+    "source-map-explorer": {
+      "use": "sonda, rollup-plugin-visualizer, or Expo Atlas in an Expo app",
+      "why": "Its last release dates from 2022. The others show what a bundle holds, and get fixes.",
+      "source": "https://www.npmjs.com/package/source-map-explorer"
+    },
     "sourcemap-codec": {
       "use": "@jridgewell/sourcemap-codec",
       "why": "It moved to a new name.",
@@ -2330,6 +2388,12 @@
       "why": "It is deprecated. Google continued the work in Workbox.",
       "source": "https://www.npmjs.com/package/sw-precache"
     },
+    "temp": {
+      "use": "mkdtemp from node:fs/promises",
+      "builtIn": true,
+      "why": "Node.js makes a temporary folder by itself. Remove it with rm when you are done. The last release of this package dates from 2020.",
+      "source": "https://nodejs.org/api/fs.html#fspromisesmkdtempprefix-options"
+    },
     "text-encoding": {
       "use": "TextEncoder and TextDecoder",
       "builtIn": true,
@@ -2343,10 +2407,25 @@
       "why": "Both are built into your browsers and your Node.js, and this package is deprecated.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/TextEncoder"
     },
+    "then-request": {
+      "use": "fetch",
+      "builtIn": true,
+      "needs": {
+        "node": "18"
+      },
+      "why": "Node.js and the browsers do it by themselves. The last release of this package dates from 2019.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+    },
     "tippy.js": {
       "use": "@floating-ui/dom, or @floating-ui/react in React",
       "why": "Its repository is archived, so nobody fixes it any more.",
       "source": "https://github.com/atomiks/tippyjs"
+    },
+    "tmp-promise": {
+      "use": "mkdtemp from node:fs/promises",
+      "builtIn": true,
+      "why": "Node.js makes a temporary folder by itself. Remove it with rm when you are done. The last release of this package dates from 2021.",
+      "source": "https://nodejs.org/api/fs.html#fspromisesmkdtempprefix-options"
     },
     "ts-node": {
       "use": "node, or tsx for enums and path aliases",
@@ -2562,6 +2641,11 @@
       "use": "@xmldom/xmldom",
       "why": "It moved to a new name in 2021. This one has known security holes that will never be fixed.",
       "source": "https://github.com/xmldom/xmldom#readme"
+    },
+    "yamljs": {
+      "use": "yaml",
+      "why": "Its last release dates from 2017. The other one follows the current version of YAML.",
+      "source": "https://www.npmjs.com/package/yamljs"
     },
     "zod-to-json-schema": {
       "use": "z.toJSONSchema() from zod 4",
