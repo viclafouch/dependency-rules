@@ -173,6 +173,13 @@
     "@juggle/resize-observer": {
       "use": "ResizeObserver",
       "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "79",
+          "safari": "13.4"
+        }
+      },
       "why": "It is built into every browser, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver"
     },
@@ -201,15 +208,10 @@
       "why": "It is deprecated, and its message points to this one.",
       "source": "https://www.npmjs.com/package/@mui/base"
     },
-    "@mui/joy": {
-      "use": "@mui/material",
-      "why": "Its development is on hold, and its own page advises Material UI for a new project.",
-      "source": "https://mui.com/joy-ui/getting-started/"
-    },
     "@mui/styles": {
       "use": "the styled and sx of @mui/material",
       "why": "It is deprecated, and does not work with React 18 or later.",
-      "source": "https://mui.com/material-ui/migration/migrating-from-jss/"
+      "source": "https://v6.mui.com/system/styles/basics/"
     },
     "@next-auth/prisma-adapter": {
       "use": "@auth/prisma-adapter",
@@ -262,6 +264,16 @@
       "why": "It does not accept React 18 or later, and its last release dates from 2022.",
       "source": "https://www.npmjs.com/package/@reach/dialog"
     },
+    "@reach/router": {
+      "use": "react-router",
+      "why": "It does not accept React 17 or later, and its last release dates from 2020. Its authors also make React Router.",
+      "source": "https://www.npmjs.com/package/@reach/router"
+    },
+    "@react-email/components": {
+      "use": "react-email, from version 6",
+      "why": "React Email 6 moved the components into its main package, and this one is no longer supported.",
+      "source": "https://resend.com/blog/react-email-6"
+    },
     "@react-native-community/async-storage": {
       "use": "@react-native-async-storage/async-storage",
       "why": "The project moved to its own organization, and this name is deprecated.",
@@ -292,6 +304,16 @@
       "why": "Sentry 8 removed it: tracing is part of the main package.",
       "source": "https://github.com/getsentry/sentry-javascript/blob/develop/docs/migration/v7-to-v8.md"
     },
+    "@sentry/types": {
+      "use": "@sentry/core",
+      "why": "Sentry 9 deprecated it, and moved all of it to this one.",
+      "source": "https://github.com/getsentry/sentry-javascript/blob/develop/docs/migration/v8-to-v9.md"
+    },
+    "@sentry/utils": {
+      "use": "@sentry/core",
+      "why": "Sentry 9 moved all of it to this one, and no longer publishes the old package.",
+      "source": "https://github.com/getsentry/sentry-javascript/blob/develop/docs/migration/v8-to-v9.md"
+    },
     "@slack/client": {
       "use": "@slack/web-api, or @slack/webhook",
       "why": "Slack deprecated it, and split it by API.",
@@ -310,6 +332,11 @@
     "@storybook/blocks": {
       "use": "@storybook/addon-docs/blocks, from Storybook 9",
       "why": "Storybook 9 moved the blocks into the docs addon, and publishes this package only for version 8.",
+      "source": "https://github.com/storybookjs/storybook/blob/v9.0.0/MIGRATION.md"
+    },
+    "@storybook/experimental-addon-test": {
+      "use": "@storybook/addon-vitest, from Storybook 9",
+      "why": "Storybook 9 renamed it.",
       "source": "https://github.com/storybookjs/storybook/blob/v9.0.0/MIGRATION.md"
     },
     "@storybook/manager-api": {
@@ -358,7 +385,7 @@
       "source": "https://github.com/supabase/auth-helpers#readme"
     },
     "@supabase/auth-ui-react": {
-      "use": "the auth blocks of Supabase UI",
+      "use": "the auth blocks of the Supabase Library",
       "why": "Supabase stopped its maintenance in February 2024, and its repository is archived.",
       "source": "https://github.com/supabase-community/auth-ui"
     },
@@ -681,6 +708,11 @@
       "why": "sequelize has had its own types since version 5. In a project on an older one, update sequelize first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/sequelize"
     },
+    "@types/set-cookie-parser": {
+      "use": "the types of the package itself, from version 3.1",
+      "why": "set-cookie-parser has had its own types since version 3.1. In a project on an older one, update set-cookie-parser first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/set-cookie-parser"
+    },
     "@types/sharp": {
       "use": "the types of the package itself, from version 0.32",
       "why": "sharp has had its own types since version 0.32. In a project on an older one, update sharp first, then remove this package.",
@@ -783,11 +815,6 @@
       "use": "@vitejs/plugin-react",
       "why": "It is deprecated, and its message points to this one.",
       "source": "https://www.npmjs.com/package/@vitejs/plugin-react-refresh"
-    },
-    "@vitejs/plugin-react-swc": {
-      "use": "@vitejs/plugin-react",
-      "why": "Its own page advises this one, which covers most projects. Keep it for a plugin of SWC.",
-      "source": "https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react-swc"
     },
     "@vitest/coverage-c8": {
       "use": "@vitest/coverage-v8",
@@ -1109,7 +1136,7 @@
     },
     "css-loader": {
       "use": "the native CSS of the bundler",
-      "why": "It is deprecated: webpack reads CSS by itself.",
+      "why": "It is deprecated: webpack reads CSS by itself since version 5.109.",
       "source": "https://webpack.js.org/guides/native-css/"
     },
     "css-minimizer-webpack-plugin": {
@@ -1390,6 +1417,12 @@
       "why": "Framer Motion is now Motion. Install motion, and import from motion/react.",
       "source": "https://motion.dev/docs/react-upgrade-guide"
     },
+    "fs": {
+      "use": "node:fs",
+      "builtIn": true,
+      "why": "It is a module of Node.js. This package of the same name is empty: npm holds it so that nobody misuses it.",
+      "source": "https://www.npmjs.com/package/fs"
+    },
     "gm": {
       "use": "sharp",
       "why": "Its author ended the project in 2025, and asks to move to another library.",
@@ -1407,8 +1440,14 @@
     },
     "html-webpack-plugin": {
       "use": "output.html in webpack.config.js",
-      "why": "It is deprecated: webpack writes the HTML page by itself.",
+      "why": "It is deprecated: webpack writes the HTML page by itself since version 5.109.",
       "source": "https://webpack.js.org/guides/native-html/"
+    },
+    "http": {
+      "use": "node:http",
+      "builtIn": true,
+      "why": "It is a module of Node.js. This package of the same name is empty: npm holds it so that nobody misuses it.",
+      "source": "https://www.npmjs.com/package/http"
     },
     "inflight": {
       "use": "lru-cache",
@@ -1768,7 +1807,7 @@
       "source": "https://nextjs.org/docs/app/api-reference/config/next-config-js/transpilePackages"
     },
     "ng-packagr": {
-      "use": "the library builder of @angular/build",
+      "use": "the library builder of @angular/build, from version 22.3",
       "why": "It is deprecated. The CLI of Angular builds a library by itself.",
       "source": "https://www.npmjs.com/package/ng-packagr"
     },
@@ -2066,11 +2105,6 @@
       "why": "The last release dates from 2018.",
       "source": "https://www.npmjs.com/package/react-reveal"
     },
-    "react-router-dom": {
-      "use": "react-router, from version 7",
-      "why": "React Router 7 moved it all into one package, and version 8 no longer publishes this one.",
-      "source": "https://reactrouter.com/upgrading/v7"
-    },
     "react-scripts": {
       "use": "Vite, or a React framework",
       "why": "The React team deprecated Create React App in February 2025.",
@@ -2170,6 +2204,13 @@
     "resize-observer-polyfill": {
       "use": "ResizeObserver",
       "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "79",
+          "safari": "13.4"
+        }
+      },
       "why": "It is built into every browser, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver"
     },
@@ -2280,8 +2321,8 @@
       "source": "https://github.com/conventional-changelog/standard-version"
     },
     "style-loader": {
-      "use": "the native CSS of the bundler",
-      "why": "It is deprecated: webpack puts the CSS in the page by itself.",
+      "use": "the native CSS of the bundler, with exportType: \"style\"",
+      "why": "It is deprecated: webpack puts the CSS in the page by itself since version 5.109. Keep it for its insert and attributes options.",
       "source": "https://webpack.js.org/guides/native-css/"
     },
     "subscriptions-transport-ws": {
@@ -2317,7 +2358,7 @@
           "safari": "27.3"
         }
       },
-      "why": "Temporal is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for FullCalendar 7, which asks for it.",
+      "why": "Temporal is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for FullCalendar 7 or Schedule-X, which ask for it.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal"
     },
     "terser-webpack-plugin": {
@@ -2557,6 +2598,11 @@
       "use": "@xmldom/xmldom",
       "why": "It moved to a new name in 2021. This one has known security holes that will never be fixed.",
       "source": "https://github.com/xmldom/xmldom#readme"
+    },
+    "zod-to-json-schema": {
+      "use": "z.toJSONSchema() from zod 4",
+      "why": "Its repository is archived, and its author points to this function of Zod.",
+      "source": "https://github.com/StefanTerdell/zod-to-json-schema#readme"
     }
   }
 }

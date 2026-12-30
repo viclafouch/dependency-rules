@@ -158,6 +158,11 @@
       "why": "This rule is about one family of icons for the whole app, more than about a better one. Lucide ships only the icons that you import. Simple Icons has the logos of brands.",
       "source": "https://lucide.dev/guide/react"
     },
+    "@reach/router": {
+      "use": "@tanstack/react-router",
+      "why": "Search params are validated and typed, so a filter in the URL is as safe as a prop. React Router leaves that to you.",
+      "source": "https://tanstack.com/router/latest/docs/comparison"
+    },
     "@react-spring/web": {
       "use": "CSS first, then motion",
       "why": "CSS covers most animations. Motion covers the rest, such as gestures, layout and exits, and hands the work to the browser, so it stays smooth.",
