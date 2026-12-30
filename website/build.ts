@@ -68,7 +68,6 @@ const write = (file: string, content: string) => {
 }
 
 const PROMPT = readWebsite('snippets/prompt.txt').trim()
-const CONFIG = readWebsite('snippets/config.txt').trim()
 const SHORT_CONFIG = readWebsite('snippets/config-short.txt').trim()
 
 const BLOCKS = {
@@ -76,10 +75,6 @@ const BLOCKS = {
   audit: {
     html: printTerminal('What plutot check prints', colorLog(AUDIT)),
     text: `\`\`\`text\n${AUDIT}\n\`\`\``
-  },
-  config: {
-    html: printCode(CONFIG, 'ts'),
-    text: `\`\`\`ts\n${CONFIG}\n\`\`\``
   },
   prompt: {
     html: `<pre class="wrap prompt" tabindex="0" aria-label="The prompt">${escapeHtml(PROMPT)}</pre>${printCopyButton(PROMPT, 'Copy the audit prompt')}`,

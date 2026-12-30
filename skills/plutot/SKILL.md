@@ -11,7 +11,22 @@ Run it with the package manager of the project, which its lockfile names: `npx p
 
 ## Before you add a package
 
-`plutot check moment axios` says which of them a rule refuses, and what to use instead. It answers for the root of the project, and `Allowed in` lists the folders where the package may still go. A `✓` means that no rule refuses it: whether it is a good choice is still yours to judge.
+Start from the whole list. When a task needs several packages, such as a new app, name every one that you plan to add, and check them in one command, before the first install:
+
+`plutot check zod hono drizzle-orm dayjs`
+
+It says which of them a rule refuses, and what to use instead. It answers for the root of the project first, then for the workspaces that differ, and `Allowed in` lists the folders where the package may still go. A `✓` means that no rule refuses it: whether it is a good choice is still yours to judge.
+
+## The project approves each new package
+
+With `newPackages: 'ask'`, the maintainer keeps control of what comes in, and wants to know. The message says that the project "approves each new package".
+
+1. Drop the packages that the platform, or a package that is already there, can do without.
+2. Ask the user about all the others **in one call of your question tool**, before you install any of them: `AskUserQuestion` in Claude Code, `AskQuestion` in Cursor, `request_user_input` in Codex, `ask_user` in Copilot CLI. It opens a window and notifies them, when a plain message can be missed. Let them pick several answers, one for each package, with what it is for. When the tool takes fewer answers than you have packages, group those that go together, such as an ORM and its command line, or split them into several questions of the same call. With no such tool, as in a subagent, end your turn with the one question.
+3. Add the names that they accept to `allow` in `plutot.config.ts`, then install them together.
+4. Do without the ones that they refuse, or offer another way.
+
+A package that you discover later takes a new question. Gather those too, rather than ask one by one.
 
 ## An install was refused
 
@@ -24,8 +39,6 @@ The maintainer decided this, and the message is the answer. Everything else in t
 A rule speaks of the latest versions. When the project is too old for the replacement, such as `glob` 7 for the types that `glob` 9 brings, the upgrade is part of the answer: offer it to the user, with what it would break.
 
 When the replacement cannot do the job, tell the user what is missing, and wait: lifting a rule or skipping the check is their decision.
-
-When the message says that the project "approves each new package", there is no replacement to take. Do the job with the platform and the packages that are there, or tell the user why you need this one. They decide, and the name goes in `allow` once they agree.
 
 ## Audit a repository
 

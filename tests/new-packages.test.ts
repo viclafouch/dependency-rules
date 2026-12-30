@@ -73,6 +73,17 @@ describe('plutot check when a project approves each new package', () => {
     expect(output).toContain(`Use instead: ${advice}`)
   })
 
+  it('asks one question for all the packages that wait', () => {
+    const { output } = check("{ newPackages: 'ask', allow: ['zod'] }", [
+      'zod',
+      'dayjs',
+      'hono'
+    ])
+
+    expect(output).toContain(`✗ dayjs\n✗ hono\n  Why: ${NOT_APPROVED}`)
+    expect(output.match(/all in one question/gu)).toHaveLength(1)
+  })
+
   it('refuses every new package when it approves none', () => {
     expect(check("{ newPackages: 'ask' }", ['zod']).status).toBe(1)
   })

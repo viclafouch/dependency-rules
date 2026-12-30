@@ -1,82 +1,193 @@
 # Config
 
-The config is one file, `plutot.config.ts`, at the root of the project.
+`plutot.config.ts` is one file at the root of your project. It says which packages may come in. `plutot init` creates it for you.
 
-<!-- config -->
+**Every field is optional.** This one is enough to start, as plutot already has [default rules](https://viclafouch.github.io/plutot/rules/):
 
-An empty config works too: it has [the default rules](https://viclafouch.github.io/plutot/rules/), and yours come on top.
+```ts
+// plutot.config.ts
+import { defineConfig } from 'plutot'
 
-## replace, block, allow
+export default defineConfig({})
+```
 
-| Field | What it does |
-| ----- | ------------ |
-| `replace` | Refuses a package, and names what to use instead |
-| `block` | Refuses a package that nothing replaces, and says why |
-| `allow` | Lets in a package that a default rule or a shared list refuses |
+| You want to | Field |
+| ----------- | ----- |
+| Use one package rather than another | [`replace`](#replace) |
+| Refuse a package, with nothing instead | [`block`](#block) |
+| Let in a package that a rule refuses | [`allow`](#allow) |
+| Say yes to each new package yourself | [`newPackages`](#newpackages) |
+| Have other rules in one folder | [`overrides`](#overrides) |
+| Turn the default rules off | [`recommended`](#recommended) |
+| Share your rules between projects | [`extends`](#extends) |
 
-A reason helps the next person, and the next agent: `plutot check ts-node` prints the one of an `allow` too.
+## replace
 
-Each field takes the name of a package, or a whole scope such as `@acme/*`. **The name wins over its scope**: with the config above, `@acme/icons` comes in, and the rest of `@acme` does not. Your config wins over the default rules.
-
-> [!WARNING]
-> `eslint-*` is not a scope. plutot stops and tells you, so that a rule never fails in silence. It also stops when one package is in two of these fields.
-
-## newPackages
-
-By default, everything comes in but what a rule refuses. One line turns it around:
+**Not this package, rather that one.** Your project uses `fetch`, and your agent installs `axios` out of habit. With this field, the install fails, and the message tells your agent to use `fetch`.
 
 ```ts
 export default defineConfig({
+  replace: {
+    // Not this one: rather that one
+    axios: 'fetch',
+
+    // The same, with a reason
+    prisma: {
+      with: 'drizzle-orm',
+      why: 'Our schema is in Drizzle.'
+    },
+
+    // Every package that starts with @acme-old/
+    '@acme-old/*': '@acme/ui'
+  }
+})
+```
+
+Your agent then reads:
+
+```text
+✗ axios is not used in this project.
+  Use instead: fetch
+```
+
+What you write after the name is a text, for a person or an agent to read. It can be a package, or a sentence such as `'the Button of our design system'`.
+
+## block
+
+**Not this package, and nothing instead.** Use it when there is no replacement to name. The reason is required: without it, nobody knows what to do next.
+
+```ts
+export default defineConfig({
+  block: {
+    // The package: the reason
+    lodash: 'We write these helpers ourselves.',
+
+    // Every package that starts with @acme-old/
+    '@acme-old/*': 'We are leaving these.'
+  }
+})
+```
+
+## allow
+
+**This package may come in, although a rule refuses it.** The rule can be a default one, one of a shared list, or one of yours such as `@acme-old/*`.
+
+```ts
+export default defineConfig({
+  block: {
+    '@acme-old/*': 'We are leaving these.'
+  },
+  allow: [
+    // The name alone
+    '@acme-old/icons',
+
+    // The same, with a reason
+    { name: 'ts-node', why: 'NestJS needs it.' },
+
+    // Every package that starts with @types/
+    '@types/*'
+  ]
+})
+```
+
+**The exact name wins.** Here `@acme-old/icons` comes in, and the rest of `@acme-old` does not.
+
+The reason is for the next person, and the next agent: `plutot check ts-node` prints it, so nobody removes the package by mistake.
+
+> [!WARNING]
+> The star works after an `@name/` alone. plutot stops at `eslint-*`, and tells you. It also stops when one package is in two of these three fields.
+
+## newPackages
+
+**What happens to a package that no rule names?** By default it comes in. An agent that builds a page can add five of them before you notice. With `'ask'`, you keep control, and you know what comes in.
+
+```ts
+export default defineConfig({
+  // 'allow'  It comes in, unless a rule refuses it.
+  //          This is the default.
+  // 'ask'    It waits until you say yes.
   newPackages: 'ask',
+
+  // The packages that you have said yes to
   allow: ['zod', 'hono', '@types/*']
 })
 ```
 
-| Your agent adds | What happens |
-| --------------- | ------------ |
-| `zod` | It comes in, as you allow it |
-| `dayjs` | It is refused: your agent has to ask you, and you add it to `allow` if you agree |
-| `moment` | It is refused, and the message names what to use instead |
+You ask your agent for a booking page. With `'ask'`:
 
-With no `allow`, in your config or in a shared list, no new package comes in at all.
+1. It lists **every package that it plans to add**, and checks them all at once.
+2. It asks you **one question for all of them**, and not one by one. plutot tells it to open its question tool, the window where an agent lets you pick an answer, so you are notified.
+3. It adds the names that you accept to `allow`, and installs them.
 
-These need no approval: the packages that the last commit has anywhere in the repository, your own workspaces and folders, and what an approved package brings with it. A whole scope does not turn a default rule off: with `@types/*`, plutot still tells you that `@types/glob` is useless.
+| Your agent wants | What happens |
+| ---------------- | ------------ |
+| `zod` | It comes in, as it is in `allow` |
+| `dayjs` | It waits for your yes |
+| `moment` | It is refused, as a default rule names what to use instead |
+
+With `'ask'` and no `allow`, nothing new comes in at all.
+
+You are never asked about the packages that the last commit has anywhere in the repository, about your own workspaces and folders, or about what an accepted package brings with it.
 
 > [!TIP]
-> An agent can edit this file too. To approve each name yourself, protect `plutot.config.ts` with a `CODEOWNERS` file.
+> An agent can also edit this file. To be the only one who can, protect `plutot.config.ts` with a `CODEOWNERS` file. The [skill](https://viclafouch.github.io/plutot/docs/agents/#install-the-skill) teaches your agent to ask once, and to ask early.
 
 ## overrides
 
-Rules for some folders alone:
+**Other rules, for some folders alone.** An old app of your monorepo still needs `moment`, and you do not want it anywhere else.
 
 ```ts
-overrides: [
-  {
-    workspaces: ['apps/legacy'],
-    allow: ['moment']
-  },
-  {
-    workspaces: ['apps/*'],
-    replace: { jsdom: 'vitest' }
-  }
-]
+export default defineConfig({
+  overrides: [
+    {
+      // 'apps/legacy'  This folder
+      // 'apps/*'       Every folder inside apps
+      // '*'            Every folder
+      workspaces: ['apps/legacy'],
+
+      // The same three fields as above
+      allow: ['moment']
+    },
+    {
+      workspaces: ['apps/web', 'apps/admin'],
+      replace: { jsdom: 'vitest' },
+      block: { express: 'No server here.' }
+    }
+  ]
+})
 ```
 
-`workspaces` takes a folder such as `apps/web`, `apps/*` for those inside, or `*` for all. Each override takes `replace`, `block` and `allow`, and the last one wins.
+A folder is one of your **workspaces**: it has its own `package.json`. When two overrides speak of the same package, the last one wins.
 
 ## recommended
 
-The default rules. They change when you update plutot.
+**The default rules of plutot**: [packages](https://viclafouch.github.io/plutot/rules/) that are deprecated, abandoned, renamed, or built into the platform. Your own rules win over them.
 
-| Value | What it does |
-| ----- | ------------ |
-| `true` | On. This is the default |
-| `false` | Off: your rules alone |
-| `'latest'` | On, and downloaded again each time a new package comes in |
+```ts
+export default defineConfig({
+  // true      Those of the plutot that you have.
+  //           This is the default.
+  // 'latest'  The newest, with no update of plutot.
+  //           It downloads them when a package
+  //           comes in.
+  // false     No default rule: yours alone.
+  recommended: true
+})
+```
 
 ## extends
 
-The same rules for several projects: write them **once**, in a package, and let each project follow it.
+**The same rules in several projects.** You write them once, in a small package, and each project follows it.
+
+```ts
+export default defineConfig({
+  // The names of the packages that hold your rules.
+  // The last one wins over the others.
+  extends: ['@acme/plutot-config']
+})
+```
+
+Your list wins over the default rules, and what a project writes itself wins over your list.
 
 > [!TIP]
 > [viclafouch/plutot-config](https://github.com/viclafouch/plutot-config) is a repository to copy, with its tests and its release. Click **Use this template**, then write the rules of your team.
@@ -94,7 +205,7 @@ It holds two files. The rules are plain data, so there is nothing to build.
 }
 ```
 
-And `rules.json`, with the same fields as your config:
+And `rules.json`, with `replace`, `block` and `allow`:
 
 ```json
 {
@@ -114,17 +225,7 @@ Publish it where your other packages live. *A private registry works: your packa
 
 ### 2. Follow it
 
-In each project, add `@acme/plutot-config` to the dev dependencies, then name it in `plutot.config.ts`:
-
-```ts
-import { defineConfig } from 'plutot'
-
-export default defineConfig({
-  extends: ['@acme/plutot-config']
-})
-```
-
-Your list wins over the default rules, and the last list wins over the others. A project can still add rules of its own, on top.
+In each project, add `@acme/plutot-config` to the dev dependencies, then name it in `extends`.
 
 ### 3. Change a rule once
 
@@ -138,36 +239,49 @@ A new rule blocks no install: the packages that a project already has stay, and 
 > [!WARNING]
 > The list has to be installed, and named in the dev dependencies of the project. On a fresh clone, run a plain install before you add a package. In your CI, install the dependencies before `plutot check`.
 
-## The fields of a replacement
+## Every field of a replacement
 
-`axios: 'fetch'` is enough. An object says more:
-
-| Field       | What it does                                              |
-| ----------- | --------------------------------------------------------- |
-| `with`      | The replacement                                           |
-| `why`       | The reason, in one or two sentences                       |
-| `source`    | The page that says it                                     |
-| `builtIn`   | `true` when the replacement needs no package              |
-| `needs`     | The Node.js and the browsers that the replacement needs   |
-| `otherwise` | The advice until the project has them                     |
-| `allowFrom` | The hosts whose copy is fine, such as `cdn.sheetjs.com`   |
-
-## A replacement that needs a recent version
-
-*Temporal* is the new date API of JavaScript. Not every project can run it yet, so the rule names what it needs, and what to take until then.
+`axios: 'fetch'` is enough most of the time. An object says more, and only `with` is required:
 
 ```ts
-replace: {
-  moment: {
-    with: 'Temporal',
-    builtIn: true,
-    needs: {
-      node: '26',
-      browsers: { chrome: '144', firefox: '139', safari: '27.3' }
-    },
-    otherwise: 'date-fns'
+export default defineConfig({
+  replace: {
+    moment: {
+      // What to use instead. Required.
+      with: 'Temporal',
+
+      // The reason, in one or two sentences
+      why: 'JavaScript has its own dates now.',
+
+      // The page that says it
+      source: 'https://momentjs.com/news/',
+
+      // true   Nothing to install: Node.js or
+      //        the browser has it.
+      // false  It is a package.
+      //        This is the default.
+      builtIn: true,
+
+      // The versions that have the replacement.
+      // The rule waits until you run them.
+      needs: {
+        node: '26',
+        browsers: {
+          chrome: '144',
+          firefox: '139',
+          safari: '27.3'
+        }
+      },
+
+      // What to use until then. Without it,
+      // the package comes in for now.
+      otherwise: 'date-fns',
+
+      // The websites whose copy is fine
+      allowFrom: ['cdn.example.com']
+    }
   }
-}
+})
 ```
 
-plutot compares it with the versions of your project. [Check and CI](https://viclafouch.github.io/plutot/docs/check/#it-follows-your-versions) says where it reads them.
+plutot reads the versions of your project by itself. [Check and CI](https://viclafouch.github.io/plutot/docs/check/#it-follows-your-versions) says where.
