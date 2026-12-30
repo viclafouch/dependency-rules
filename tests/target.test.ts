@@ -44,7 +44,10 @@ const FEATURES = {
   'CSS scroll-driven animations': 'scroll-driven-animations',
   Temporal: 'temporal',
   URL: 'url',
+  'URL.canParse()': 'url-canparse',
   URLPattern: 'urlpattern',
+  'randomBytes from node:crypto, or crypto.getRandomValues()':
+    'web-cryptography',
   'anchor-name and position-anchor': 'anchor-positioning',
   'native CSS': 'nesting',
   'scroll-behavior: smooth': 'scroll-behavior',

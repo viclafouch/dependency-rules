@@ -397,32 +397,6 @@
       "why": "clsx takes the same arguments, in a smaller package.",
       "source": "https://github.com/lukeed/clsx"
     },
-    "clone": {
-      "use": "structuredClone()",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "98",
-          "firefox": "94",
-          "safari": "15.4"
-        }
-      },
-      "why": "Every browser and Node.js clone an object by themselves, dates and maps included. A function throws, and an instance of a class becomes a plain object.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
-    },
-    "clone-deep": {
-      "use": "structuredClone()",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "98",
-          "firefox": "94",
-          "safari": "15.4"
-        }
-      },
-      "why": "Every browser and Node.js clone an object by themselves, dates and maps included. A function throws, and an instance of a class becomes a plain object.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
-    },
     "cmdk": {
       "use": "the Autocomplete of @base-ui/react",
       "needs": {

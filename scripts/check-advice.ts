@@ -21,6 +21,7 @@ const NAMES_OF_ONE_WORD = new Set([
   'crawlee',
   'fallow',
   'hono',
+  'httpxy',
   'joi',
   'jose',
   'knip',
@@ -41,6 +42,7 @@ const NAMES_OF_ONE_WORD = new Set([
   'pug',
   'sass',
   'sharp',
+  'sonda',
   'sonner',
   'srvx',
   'terser',
@@ -51,6 +53,7 @@ const NAMES_OF_ONE_WORD = new Set([
   'vike',
   'vite',
   'vitest',
+  'yaml',
   'zod'
 ])
 const NO_PACKAGES = new Set(['built-in', 'line-clamp'])
