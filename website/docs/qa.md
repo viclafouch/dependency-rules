@@ -20,7 +20,7 @@ You commit this file, so the check follows the project to every machine, for eve
 
 - **Your code.** It never edits it. You, or your agent, make the change.
 - **The packages of your packages.** It looks only at those that your project asks for by name.
-- **Your data.** It sends nothing. It downloads something in one case: the default rules, with `recommended: 'latest'`.
+- **Your data.** It sends nothing. It downloads the default rules if you write `recommended: 'latest'`, and [Git can fetch old files](https://github.com/viclafouch/plutot/blob/main/SECURITY.md) of a partial clone.
 
 ## Do I need an AI agent, a team or a CI?
 
@@ -73,6 +73,16 @@ It runs on :apple: macOS and :linux: Linux. `plutot check` works with every pack
 
 > [!WARNING]
 > On Windows an install goes on, but some refusals are missing. Run `plutot check` there.
+
+## Someone on my team still has npm 11
+
+It skips the rules without a word, and writes a lockfile that `npm ci` then refuses. Node.js can come with it, so ask for npm 12 in `package.json`. Every npm from 10.9 to 11 then stops with an error:
+
+```json
+"devEngines": {
+  "packageManager": { "name": "npm", "version": ">=12" }
+}
+```
 
 ## :docker: My Docker image stops building
 

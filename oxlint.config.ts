@@ -27,6 +27,7 @@ export default defineConfig({
       files: [
         'src/commands/commands.ts',
         'src/commands/init.ts',
+        'src/managers/npm-workspaces.ts',
         'src/managers/npm.ts',
         'src/managers/proof.ts',
         'src/managers/scanner.ts',

@@ -90,7 +90,7 @@ export default defineConfig({
 })
 ```
 
-**The exact name wins.** Here `@acme-old/icons` comes in, and the rest of `@acme-old` does not.
+**The exact name wins**, whoever wrote it. Here `@acme-old/icons` comes in, and the rest of `@acme-old` does not. In the same way, `@types/*` leaves `@types/glob` out, as a default rule has its exact name: write `'@types/glob'` to let it in.
 
 The reason is for the next person, and the next agent: `plutot check ts-node` prints it, so nobody removes the package by mistake.
 
@@ -161,7 +161,7 @@ A folder is one of your **workspaces**: it has its own `package.json`. When two 
 
 ## recommended
 
-**The default rules of plutot**: [packages](https://viclafouch.github.io/plutot/rules/) that are deprecated, abandoned, renamed, or built into the platform. Your own rules win over them.
+**The default rules of plutot**: [packages](https://viclafouch.github.io/plutot/rules/) that are deprecated, abandoned, renamed, or built into the platform. For the same name, your own rules win over them.
 
 ```ts
 export default defineConfig({
@@ -187,7 +187,7 @@ export default defineConfig({
 })
 ```
 
-Your list wins over the default rules, and what a project writes itself wins over your list.
+For the same name, your list wins over the default rules, and what a project writes itself wins over your list.
 
 > [!TIP]
 > [viclafouch/plutot-config](https://github.com/viclafouch/plutot-config) is a repository to copy, with its tests and its release. Click **Use this template**, then write the rules of your team.

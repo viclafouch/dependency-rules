@@ -1,5 +1,6 @@
 import { describe, expect } from 'vitest'
 import {
+  AUTHOR,
   CLI,
   createSandboxTest,
   createWebManifest,
@@ -441,6 +442,47 @@ describe.each(managers)(
       )
 
       expect(output).toMatch(/done\n$/u)
+    })
+  }
+)
+
+describe.each(managers)(
+  'a workspace that Git does not track, with $name',
+  ({ name, it }) => {
+    it('keeps its old packages, and refuses a new one', async ({ sandbox }) => {
+      const project = sandbox.copyTemplate('untracked')
+      await project.commitOldMoment(name)
+      project.write({ '.gitignore': 'node_modules\napps/web\n' })
+      await project.run(
+        `git rm -rq --cached apps/web && git init -q apps/web && cd apps/web && git add package.json && git ${AUTHOR} commit -qm own`
+      )
+      await project.commit()
+      const nested = await project.run(`${name} install && echo installed`)
+      const base = await project.run(
+        'node_modules/.bin/plutot check --base HEAD'
+      )
+      project.remove('apps/web/.git')
+      const ignored = await project.run(`${name} install && echo installed`)
+      const added = await project.run(`${name} add tailwind-merge`, {
+        cwd: 'apps/web'
+      })
+
+      expect(nested.output).toMatch(/installed\n$/u)
+      expect(base.hasSucceeded).toBe(true)
+      expect(ignored.output).toMatch(/installed\n$/u)
+      expect(added.output).toContain('tailwind-merge (apps/web) is not used')
+      expect(added.output).not.toContain('moment')
+    })
+
+    it('follows an old package that moves into it', async ({ sandbox }) => {
+      const project = sandbox.copyTemplate('untracked-move')
+      await project.commitOldMoment(name)
+      project.write({ '.gitignore': 'node_modules\napps/generated\n' })
+      const { output } = await project.run(
+        `mkdir apps/generated && mv apps/web/package.json apps/generated && rm -r apps/web && ${name} install && echo installed`
+      )
+
+      expect(output).toMatch(/installed\n$/u)
     })
   }
 )

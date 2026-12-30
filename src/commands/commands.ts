@@ -8,6 +8,7 @@ import { keepNew, readBase, readCommitted } from '#src/project/history.ts'
 import type { ReadTarget } from '#src/project/needs.ts'
 import { readAddress, readAskedName } from '#src/project/specifier.ts'
 import type { AskedTarget } from '#src/project/target.ts'
+import { listNestedSince } from '#src/project/untracked.ts'
 import {
   describeApproval,
   describeAudit,
@@ -95,12 +96,16 @@ const keepNewSince = async (
     )
   }
 
+  const added = await listNestedSince(projectDir, committed.commit, workspaces)
+
   return keepNew({
     dependencies,
     projectDir,
     committed: Promise.resolve(committed),
     readLocked: async () => {
-      return []
+      return dependencies.filter(({ workspace }) => {
+        return !added.has(workspace)
+      })
     }
   })
 }

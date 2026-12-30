@@ -8,6 +8,7 @@ import {
 import { git, readRevisions } from './git.ts'
 import { parseTolerantly } from './manifest.ts'
 import { dropMoved, EVERY_MANIFEST, listCommittedNames } from './moved.ts'
+import { listTrackedPaths, listUntracked } from './untracked.ts'
 import {
   createCatalogReader,
   createSettings,
@@ -36,6 +37,12 @@ const readCommittedTexts = async (
   commit: string,
   workspaces: readonly string[]
 ) => {
+  const manifests = workspaces.map((workspace) => {
+    return {
+      workspace,
+      paths: listTrackedPaths(projectDir, workspace).map(toManifestPath)
+    }
+  })
   const answers = await readRevisions(projectDir, [
     ...OTHER_COMMITS,
     commit,
@@ -44,7 +51,9 @@ const readCommittedTexts = async (
       ...YAML_FILES.map((file) => {
         return `./${file}`
       }),
-      ...workspaces.map(toManifestPath)
+      ...manifests.flatMap(({ paths }) => {
+        return paths
+      })
     ].map((path) => {
       return `${commit}:${path}`
     })
@@ -69,8 +78,12 @@ const readCommittedTexts = async (
       yamlTexts: YAML_FILES.flatMap((file) => {
         return readText(`./${file}`) ?? []
       }),
-      manifests: workspaces.map((workspace) => {
-        return { workspace, text: readText(toManifestPath(workspace)) }
+      manifests: manifests.map(({ workspace, paths }) => {
+        const text = paths.map(readText).find((content) => {
+          return content !== null
+        })
+
+        return { workspace, text: text ?? null }
       })
     }
   }
@@ -318,12 +331,35 @@ export const keepNew = async (params: KeepNewParams) => {
     return committedWorkspaces.has(workspace)
   }
 
-  const { true: known = [], false: arrivals = [] } = Object.groupBy(
+  const { true: known = [], false: unknown = [] } = Object.groupBy(
     uncommitted,
     (dependency) => {
       return isInCommittedWorkspace(dependency) ? 'true' : 'false'
     }
   )
+
+  if (unknown.length === 0) {
+    return known
+  }
+
+  const untracked = await listUntracked(projectDir, [
+    ...new Set(
+      unknown.map(({ workspace }) => {
+        return workspace
+      })
+    )
+  ])
+  const { true: outside = [], false: inside = [] } = Object.groupBy(
+    unknown,
+    ({ workspace }) => {
+      return untracked.has(workspace) ? 'true' : 'false'
+    }
+  )
+
+  const arrivals = [
+    ...inside,
+    ...(outside.length === 0 ? [] : dropKnown(outside, await readLocked()))
+  ]
 
   if (arrivals.length === 0) {
     return known
