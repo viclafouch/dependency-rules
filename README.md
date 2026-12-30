@@ -21,7 +21,7 @@ $ npm install moment   # in a project on Node.js 26 and the browsers of 2026
     Source: https://momentjs.com/news/
 ```
 
-A prompt can be forgotten, *a failed install cannot*. Your linter checks how the code is written, your tests check what it does, and plutot checks which packages come in.
+A prompt can be forgotten, *a failed install cannot*. You ask your agent for the feature, and not for the packages.
 
 It also **cleans**: it reads which Node.js and which browsers you support, and tells you the packages that they made useless.
 

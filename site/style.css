@@ -754,8 +754,14 @@ button:active {
   padding-block: 0.25rem;
 }
 
-.bubble strong {
+.bubble b {
   color: var(--ink);
+}
+
+.after {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
 }
 
 .script .code {
@@ -804,56 +810,6 @@ button:active {
   margin: 0.5rem 0 0;
   color: var(--soft-ink);
   text-wrap: pretty;
-}
-
-.holds,
-.holds ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.holds {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 2.5rem;
-}
-
-.holds > li {
-  padding: 1.25rem;
-  border-radius: 1rem;
-  background: var(--code);
-}
-
-.holds h3 {
-  color: var(--soft-ink);
-  font-size: 1rem;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-.holds ul {
-  display: grid;
-  gap: 0.625rem;
-  margin-top: 1rem;
-  font-weight: 700;
-}
-
-.holds ul li {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-}
-
-.holds .ours {
-  background: color-mix(in oklab, var(--green) 14%, transparent);
-  color: var(--green);
-  font-size: 1.25rem;
-}
-
-.holds .ours h3 {
-  color: inherit;
 }
 
 .swaps {
@@ -1816,14 +1772,6 @@ footer p:last-child {
 }
 
 @media (width < 62rem) {
-  .holds {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .holds .ours {
-    grid-column: 1 / -1;
-  }
-
   .hero,
   .closing,
   .lists {
@@ -1985,10 +1933,6 @@ footer p:last-child {
   .refused-name,
   .instead-name {
     font-size: 0.8125rem;
-  }
-
-  .holds > li {
-    padding: 1rem;
   }
 
   .versions label {

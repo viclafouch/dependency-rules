@@ -22,7 +22,7 @@ import { checkLinks } from './check-links.ts'
 import recommended from './recommended.json' with { type: 'json' }
 import { DOCS, printSidebar, readAccent } from './site/docs.ts'
 import { FONT_FILES } from './site/fonts.ts'
-import { printDiff, printHolds, printSteps } from './site/home.ts'
+import { printDiff, printSteps } from './site/home.ts'
 import {
   escapeHtml,
   fill,
@@ -187,7 +187,6 @@ const home: Page = {
     count: COUNT,
     heroCommand: printHeroCommand(),
     closingCommand: printHeroCommand(),
-    holds: printHolds(),
     diff: printDiff(),
     steps: printSteps(),
     opinionatedCount: String(Object.keys(opinionated.rules).length),

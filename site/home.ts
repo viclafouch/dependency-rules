@@ -1,32 +1,3 @@
-import { readLogo } from './logos.ts'
-
-type Tool = { name: string; logo?: Parameters<typeof readLogo>[0] }
-
-const HOLDS: readonly { what: string; tools: readonly Tool[] }[] = [
-  {
-    what: 'How it is written',
-    tools: [
-      { name: 'ESLint', logo: 'eslint' },
-      { name: 'Oxlint', logo: 'oxlint' },
-      { name: 'Biome', logo: 'biome' }
-    ]
-  },
-  {
-    what: 'What fits together',
-    tools: [{ name: 'TypeScript', logo: 'typescript' }]
-  },
-  {
-    what: 'What nobody uses',
-    tools: [{ name: 'Knip', logo: 'knip' }, { name: 'Fallow' }]
-  },
-  {
-    what: 'What it does',
-    tools: [
-      { name: 'Vitest', logo: 'vitest' },
-      { name: 'Jest', logo: 'jest' }
-    ]
-  }
-]
 const STEPS = [
   {
     title: 'Plug it in, once',
@@ -63,18 +34,6 @@ const DEPENDENCIES = [
   { name: 'uuid', version: '^13.0.0', isDropped: true },
   { name: 'zod', version: '^4.1.12', isDropped: false }
 ] as const
-
-const printTool = ({ name, logo }: Tool) => {
-  return `<li>${logo === undefined ? '' : readLogo(logo)}${name}</li>`
-}
-
-export const printHolds = () => {
-  const columns = HOLDS.map(({ what, tools }) => {
-    return `<li><h3>${what}</h3><ul role="list">${tools.map(printTool).join('')}</ul></li>`
-  })
-
-  return `<ul class="holds" role="list">${columns.join('')}<li class="ours"><h3>What comes in</h3><ul role="list"><li><img src="/plutot/icon.svg" alt="" width="24" height="24">plutot</li></ul></li></ul>`
-}
 
 export const printSteps = () => {
   const steps = STEPS.map(({ title, text, screen }) => {
