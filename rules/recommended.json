@@ -6,6 +6,16 @@
       "why": "The Angular team deprecated it, and points to modern CSS.",
       "source": "https://www.npmjs.com/package/@angular/flex-layout"
     },
+    "@angular/http": {
+      "use": "@angular/common",
+      "why": "Angular moved its HTTP client there, and deprecated this package.",
+      "source": "https://www.npmjs.com/package/@angular/http"
+    },
+    "@apollo/react-hooks": {
+      "use": "@apollo/client",
+      "why": "It is deprecated. Apollo Client has its own hooks since version 3.",
+      "source": "https://github.com/apollographql/react-apollo#readme"
+    },
     "@babel/plugin-proposal-class-properties": {
       "use": "@babel/preset-env, or @babel/plugin-transform-class-properties",
       "why": "The syntax is part of JavaScript now. The preset handles it, and this plugin, no longer maintained, goes on under the other name.",
@@ -31,6 +41,21 @@
       "why": "Babel deprecated it, and tells you to import core-js yourself.",
       "source": "https://babeljs.io/docs/babel-polyfill"
     },
+    "@base-ui-components/react": {
+      "use": "@base-ui/react",
+      "why": "Base UI took a shorter name for its first stable version, and this one is deprecated.",
+      "source": "https://www.npmjs.com/package/@base-ui-components/react"
+    },
+    "@clerk/clerk-expo": {
+      "use": "@clerk/expo",
+      "why": "It moved to a new name, and this one is deprecated.",
+      "source": "https://www.npmjs.com/package/@clerk/clerk-expo"
+    },
+    "@clerk/clerk-react": {
+      "use": "@clerk/react",
+      "why": "It moved to a new name, and this one is deprecated.",
+      "source": "https://www.npmjs.com/package/@clerk/clerk-react"
+    },
     "@clerk/clerk-sdk-node": {
       "use": "@clerk/express",
       "why": "Clerk ended its support in January 2025, and points to this one.",
@@ -40,6 +65,86 @@
       "use": "@emotion/react",
       "why": "Emotion 11 renamed it. The old name no longer gets releases.",
       "source": "https://emotion.sh/docs/emotion-11"
+    },
+    "@formatjs/intl-displaynames": {
+      "use": "Intl.DisplayNames",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "81",
+          "firefox": "86",
+          "safari": "14.5"
+        }
+      },
+      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DisplayNames"
+    },
+    "@formatjs/intl-listformat": {
+      "use": "Intl.ListFormat",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "79",
+          "safari": "14.5"
+        }
+      },
+      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/ListFormat"
+    },
+    "@formatjs/intl-locale": {
+      "use": "Intl.Locale",
+      "builtIn": true,
+      "needs": {
+        "node": "24",
+        "browsers": {
+          "chrome": "130",
+          "firefox": "153",
+          "safari": "17"
+        }
+      },
+      "why": "It is built into your browsers and your Node.js now, week data included, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Locale"
+    },
+    "@formatjs/intl-pluralrules": {
+      "use": "Intl.PluralRules",
+      "builtIn": true,
+      "needs": {
+        "node": "19",
+        "browsers": {
+          "chrome": "106",
+          "firefox": "116",
+          "safari": "15.4"
+        }
+      },
+      "why": "It is built into your browsers and your Node.js now, ranges included, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules"
+    },
+    "@formatjs/intl-relativetimeformat": {
+      "use": "Intl.RelativeTimeFormat",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "79",
+          "safari": "14"
+        }
+      },
+      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/RelativeTimeFormat"
+    },
+    "@formatjs/intl-segmenter": {
+      "use": "Intl.Segmenter",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "87",
+          "firefox": "125",
+          "safari": "14.5"
+        }
+      },
+      "why": "Intl.Segmenter is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter"
     },
     "@google/generative-ai": {
       "use": "@google/genai",
@@ -65,6 +170,12 @@
       "why": "Temporal is built into your browsers and your Node.js now, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal"
     },
+    "@juggle/resize-observer": {
+      "use": "ResizeObserver",
+      "builtIn": true,
+      "why": "It is built into every browser, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver"
+    },
     "@material-ui/core": {
       "use": "@mui/material",
       "why": "Material UI has used this new name since version 5. Version 4 has had no active development since September 2021.",
@@ -84,6 +195,26 @@
       "use": "@mui/x-date-pickers",
       "why": "It is deprecated, and its message points to this one.",
       "source": "https://www.npmjs.com/package/@material-ui/pickers"
+    },
+    "@mui/base": {
+      "use": "@base-ui/react",
+      "why": "It is deprecated, and its message points to this one.",
+      "source": "https://www.npmjs.com/package/@mui/base"
+    },
+    "@mui/joy": {
+      "use": "@mui/material",
+      "why": "Its development is on hold, and its own page advises Material UI for a new project.",
+      "source": "https://mui.com/joy-ui/getting-started/"
+    },
+    "@mui/styles": {
+      "use": "the styled and sx of @mui/material",
+      "why": "It is deprecated, and does not work with React 18 or later.",
+      "source": "https://mui.com/material-ui/migration/migrating-from-jss/"
+    },
+    "@next-auth/prisma-adapter": {
+      "use": "@auth/prisma-adapter",
+      "why": "Auth.js moved its adapters to this scope. The last release under the old name dates from 2023.",
+      "source": "https://authjs.dev/getting-started/migrating-to-v5"
     },
     "@next/font": {
       "use": "next/font",
@@ -121,20 +252,100 @@
       "why": "The attribute is built into your browsers now, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Popover_API"
     },
+    "@paypal/checkout-server-sdk": {
+      "use": "@paypal/paypal-server-sdk",
+      "why": "PayPal deprecated it, and points to this one.",
+      "source": "https://www.npmjs.com/package/@paypal/checkout-server-sdk"
+    },
+    "@reach/*": {
+      "use": "a maintained library, such as @base-ui/react or react-aria-components",
+      "why": "It does not accept React 18 or later, and its last release dates from 2022.",
+      "source": "https://www.npmjs.com/package/@reach/dialog"
+    },
     "@react-native-community/async-storage": {
       "use": "@react-native-async-storage/async-storage",
       "why": "The project moved to its own organization, and this name is deprecated.",
       "source": "https://www.npmjs.com/package/@react-native-community/async-storage"
+    },
+    "@react-native-community/masked-view": {
+      "use": "@react-native-masked-view/masked-view",
+      "why": "It moved to a new name, and this one is deprecated.",
+      "source": "https://www.npmjs.com/package/@react-native-community/masked-view"
+    },
+    "@react-native-community/viewpager": {
+      "use": "react-native-pager-view",
+      "why": "It moved to a new name, and this one is deprecated.",
+      "source": "https://www.npmjs.com/package/@react-native-community/viewpager"
+    },
+    "@remix-run/react": {
+      "use": "react-router, from version 7",
+      "why": "The project moved: the version after Remix 2 is React Router 7.",
+      "source": "https://reactrouter.com/upgrading/remix"
+    },
+    "@sentry/integrations": {
+      "use": "the main Sentry package, such as @sentry/browser or @sentry/node",
+      "why": "Sentry 8 removed it: the integrations are part of the main package.",
+      "source": "https://github.com/getsentry/sentry-javascript/blob/develop/docs/migration/v7-to-v8.md"
     },
     "@sentry/tracing": {
       "use": "the main Sentry package, such as @sentry/react or @sentry/node",
       "why": "Sentry 8 removed it: tracing is part of the main package.",
       "source": "https://github.com/getsentry/sentry-javascript/blob/develop/docs/migration/v7-to-v8.md"
     },
+    "@slack/client": {
+      "use": "@slack/web-api, or @slack/webhook",
+      "why": "Slack deprecated it, and split it by API.",
+      "source": "https://www.npmjs.com/package/@slack/client"
+    },
+    "@storybook/addon-essentials": {
+      "use": "storybook, from version 9",
+      "why": "Storybook 9 has most of these addons built in, and publishes this package only for version 8. The docs are in @storybook/addon-docs.",
+      "source": "https://github.com/storybookjs/storybook/blob/v9.0.0/MIGRATION.md"
+    },
+    "@storybook/addon-interactions": {
+      "use": "storybook, from version 9",
+      "why": "Storybook 9 has it built in, and publishes this package only for version 8.",
+      "source": "https://github.com/storybookjs/storybook/blob/v9.0.0/MIGRATION.md"
+    },
+    "@storybook/blocks": {
+      "use": "@storybook/addon-docs/blocks, from Storybook 9",
+      "why": "Storybook 9 moved the blocks into the docs addon, and publishes this package only for version 8.",
+      "source": "https://github.com/storybookjs/storybook/blob/v9.0.0/MIGRATION.md"
+    },
+    "@storybook/manager-api": {
+      "use": "storybook/manager-api, from Storybook 9",
+      "why": "Storybook 9 moved it into its main package, and publishes this one only for version 8.",
+      "source": "https://github.com/storybookjs/storybook/blob/v9.0.0/MIGRATION.md"
+    },
+    "@storybook/preview-api": {
+      "use": "storybook/preview-api, from Storybook 9",
+      "why": "Storybook 9 moved it into its main package, and publishes this one only for version 8.",
+      "source": "https://github.com/storybookjs/storybook/blob/v9.0.0/MIGRATION.md"
+    },
+    "@storybook/test": {
+      "use": "storybook/test, from Storybook 9",
+      "why": "Storybook 9 moved it into its main package, and publishes this one only for version 8.",
+      "source": "https://github.com/storybookjs/storybook/blob/v9.0.0/MIGRATION.md"
+    },
     "@storybook/testing-library": {
-      "use": "@storybook/test in Storybook 8, or storybook/test from Storybook 9",
+      "use": "storybook/test, from Storybook 9",
       "why": "Storybook now ships these helpers itself, and deprecated this package.",
       "source": "https://www.npmjs.com/package/@storybook/testing-library"
+    },
+    "@storybook/theming": {
+      "use": "storybook/theming, from Storybook 9",
+      "why": "Storybook 9 moved it into its main package, and publishes this one only for version 8.",
+      "source": "https://github.com/storybookjs/storybook/blob/v9.0.0/MIGRATION.md"
+    },
+    "@stylistic/eslint-plugin-js": {
+      "use": "@stylistic/eslint-plugin",
+      "why": "Version 5 moved every rule into one plugin, and removed the separate packages.",
+      "source": "https://github.com/eslint-stylistic/eslint-stylistic/releases/tag/v5.0.0"
+    },
+    "@stylistic/eslint-plugin-ts": {
+      "use": "@stylistic/eslint-plugin",
+      "why": "Version 5 moved every rule into one plugin, and removed the separate packages.",
+      "source": "https://github.com/eslint-stylistic/eslint-stylistic/releases/tag/v5.0.0"
     },
     "@supabase/auth-helpers-nextjs": {
       "use": "@supabase/ssr",
@@ -145,6 +356,11 @@
       "use": "@supabase/ssr",
       "why": "Supabase deprecated the auth helpers, and moved them to one package.",
       "source": "https://github.com/supabase/auth-helpers#readme"
+    },
+    "@supabase/auth-ui-react": {
+      "use": "the auth blocks of Supabase UI",
+      "why": "Supabase stopped its maintenance in February 2024, and its repository is archived.",
+      "source": "https://github.com/supabase-community/auth-ui"
     },
     "@tailwindcss/aspect-ratio": {
       "use": "the aspect classes of Tailwind CSS",
@@ -158,10 +374,37 @@
       "why": "Tailwind CSS has had them built in since version 3, and the page of the plugin says that it is no longer required.",
       "source": "https://github.com/tailwindlabs/tailwindcss-aspect-ratio#readme"
     },
+    "@tailwindcss/container-queries": {
+      "use": "the @container classes of Tailwind CSS 4",
+      "needs": {
+        "browsers": {
+          "chrome": "111",
+          "firefox": "128",
+          "safari": "16.4"
+        }
+      },
+      "why": "Tailwind CSS has had them built in since version 4. Keep the plugin for a project on version 3.",
+      "source": "https://tailwindcss.com/docs/responsive-design#container-queries"
+    },
     "@tailwindcss/line-clamp": {
       "use": "the line-clamp classes of Tailwind CSS",
       "why": "Tailwind CSS has had them built in since version 3.3.",
       "source": "https://tailwindcss.com/docs/line-clamp"
+    },
+    "@tanstack/router-devtools": {
+      "use": "@tanstack/react-router-devtools",
+      "why": "It moved to one package for each framework, and this one only passes on the new one.",
+      "source": "https://tanstack.com/router/latest/docs/framework/react/devtools"
+    },
+    "@tanstack/router-vite-plugin": {
+      "use": "@tanstack/router-plugin",
+      "why": "The plugin moved to this name, as it now covers every bundler. The old one only passes it on.",
+      "source": "https://www.npmjs.com/package/@tanstack/router-vite-plugin"
+    },
+    "@tanstack/start": {
+      "use": "@tanstack/react-start",
+      "why": "It moved to one package for each framework. The last release under this name dates from June 2025.",
+      "source": "https://tanstack.com/start/latest/docs/framework/react/overview"
     },
     "@testing-library/jest-native": {
       "use": "the matchers of @testing-library/react-native",
@@ -183,15 +426,50 @@
       "why": "bcryptjs has had its own types since version 3. In a project on an older one, update bcryptjs first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/bcryptjs"
     },
+    "@types/bull": {
+      "use": "the types of the package itself, from version 4.10",
+      "why": "bull has had its own types since version 4.10. In a project on an older one, update bull first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/bull"
+    },
     "@types/chalk": {
       "use": "the types of the package itself, from version 2.2",
       "why": "chalk has had its own types since version 2.2. In a project on an older one, update chalk first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/chalk"
     },
+    "@types/cheerio": {
+      "use": "the types of the package itself, from version 1",
+      "why": "cheerio has had its own types since version 1. In a project on an older one, update cheerio first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/cheerio"
+    },
+    "@types/chokidar": {
+      "use": "the types of the package itself, from version 2.1",
+      "why": "chokidar has had its own types since version 2.1. In a project on an older one, update chokidar first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/chokidar"
+    },
+    "@types/classnames": {
+      "use": "the types of the package itself, from version 2.3",
+      "why": "classnames has had its own types since version 2.3. In a project on an older one, update classnames first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/classnames"
+    },
     "@types/commander": {
       "use": "the types of the package itself, from version 2.12",
       "why": "commander has had its own types since version 2.12. In a project on an older one, update commander first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/commander"
+    },
+    "@types/cookie": {
+      "use": "the types of the package itself, from version 1",
+      "why": "cookie has had its own types since version 1. In a project on an older one, update cookie first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/cookie"
+    },
+    "@types/cron": {
+      "use": "the types of the package itself, from version 2.4",
+      "why": "cron has had its own types since version 2.4. In a project on an older one, update cron first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/cron"
+    },
+    "@types/cypress": {
+      "use": "the types of the package itself",
+      "why": "The library ships its own types, so remove this one.",
+      "source": "https://www.npmjs.com/package/@types/cypress"
     },
     "@types/date-fns": {
       "use": "the types of the package itself",
@@ -213,6 +491,11 @@
       "why": "The library ships its own types, so remove this one.",
       "source": "https://www.npmjs.com/package/@types/dotenv"
     },
+    "@types/eslint": {
+      "use": "the types of the package itself, from version 9.10",
+      "why": "eslint has had its own types since version 9.10. In a project on an older one, update eslint first, then remove this package.",
+      "source": "https://eslint.org/blog/2024/09/eslint-v9.10.0-released/"
+    },
     "@types/form-data": {
       "use": "the types of the package itself, from version 2.5",
       "why": "form-data has had its own types since version 2.5. In a project on an older one, update form-data first, then remove this package.",
@@ -223,10 +506,30 @@
       "why": "glob has had its own types since version 9. In a project on an older one, update glob first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/glob"
     },
+    "@types/handlebars": {
+      "use": "the types of the package itself, from version 4.1",
+      "why": "handlebars has had its own types since version 4.1. In a project on an older one, update handlebars first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/handlebars"
+    },
     "@types/helmet": {
       "use": "the types of the package itself, from version 4",
       "why": "helmet has had its own types since version 4. In a project on an older one, update helmet first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/helmet"
+    },
+    "@types/highlight.js": {
+      "use": "the types of the package itself, from version 10.1",
+      "why": "highlight.js has had its own types since version 10.1. In a project on an older one, update highlight.js first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/highlight.js"
+    },
+    "@types/history": {
+      "use": "the types of the package itself, from version 5",
+      "why": "history has had its own types since version 5. In a project on an older one, update history first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/history"
+    },
+    "@types/i18next": {
+      "use": "the types of the package itself, from version 13",
+      "why": "i18next has had its own types since version 13. In a project on an older one, update i18next first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/i18next"
     },
     "@types/inquirer": {
       "use": "the types of the package itself, from version 10",
@@ -243,10 +546,40 @@
       "why": "joi has had its own types since version 17.2. In a project on an older one, update joi first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/joi"
     },
+    "@types/jspdf": {
+      "use": "the types of the package itself, from version 2",
+      "why": "jspdf has had its own types since version 2. In a project on an older one, update jspdf first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/jspdf"
+    },
+    "@types/jwt-decode": {
+      "use": "the types of the package itself, from version 3.1",
+      "why": "jwt-decode has had its own types since version 3.1. In a project on an older one, update jwt-decode first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/jwt-decode"
+    },
+    "@types/keyv": {
+      "use": "the types of the package itself, from version 4.2",
+      "why": "keyv has had its own types since version 4.2. In a project on an older one, update keyv first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/keyv"
+    },
+    "@types/lru-cache": {
+      "use": "the types of the package itself, from version 7.10",
+      "why": "lru-cache has had its own types since version 7.10. In a project on an older one, update lru-cache first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/lru-cache"
+    },
+    "@types/mapbox-gl": {
+      "use": "the types of the package itself, from version 3.5",
+      "why": "mapbox-gl has had its own types since version 3.5. In a project on an older one, update mapbox-gl first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/mapbox-gl"
+    },
     "@types/marked": {
       "use": "the types of the package itself, from version 6",
       "why": "marked has had its own types since version 6. In a project on an older one, update marked first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/marked"
+    },
+    "@types/mime": {
+      "use": "the types of the package itself, from version 4",
+      "why": "mime has had its own types since version 4. In a project on an older one, update mime first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/mime"
     },
     "@types/minimatch": {
       "use": "the types of the package itself, from version 6",
@@ -258,15 +591,50 @@
       "why": "moment has had its own types since version 2.13. In a project on an older one, update moment first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/moment"
     },
+    "@types/mongodb": {
+      "use": "the types of the package itself, from version 4",
+      "why": "mongodb has had its own types since version 4. In a project on an older one, update mongodb first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/mongodb"
+    },
     "@types/mongoose": {
       "use": "the types of the package itself, from version 5.11",
       "why": "mongoose has had its own types since version 5.11. In a project on an older one, update mongoose first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/mongoose"
     },
+    "@types/nanoid": {
+      "use": "the types of the package itself, from version 3",
+      "why": "nanoid has had its own types since version 3. In a project on an older one, update nanoid first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/nanoid"
+    },
+    "@types/next": {
+      "use": "the types of the package itself, from version 9",
+      "why": "next has had its own types since version 9. In a project on an older one, update next first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/next"
+    },
+    "@types/next-auth": {
+      "use": "the types of the package itself, from version 3.15",
+      "why": "next-auth has had its own types since version 3.15. In a project on an older one, update next-auth first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/next-auth"
+    },
     "@types/pako": {
       "use": "the types of the package itself, from version 3",
       "why": "pako has had its own types since version 3. In a project on an older one, update pako first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/pako"
+    },
+    "@types/parse5": {
+      "use": "the types of the package itself, from version 7",
+      "why": "parse5 has had its own types since version 7. In a project on an older one, update parse5 first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/parse5"
+    },
+    "@types/pino": {
+      "use": "the types of the package itself, from version 7",
+      "why": "pino has had its own types since version 7. In a project on an older one, update pino first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/pino"
+    },
+    "@types/prettier": {
+      "use": "the types of the package itself, from version 3",
+      "why": "prettier has had its own types since version 3. In a project on an older one, update prettier first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/prettier"
     },
     "@types/puppeteer": {
       "use": "the types of the package itself, from version 7",
@@ -298,6 +666,21 @@
       "why": "redis has had its own types since version 4. In a project on an older one, update redis first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/redis"
     },
+    "@types/rimraf": {
+      "use": "the types of the package itself, from version 4",
+      "why": "rimraf has had its own types since version 4. In a project on an older one, update rimraf first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/rimraf"
+    },
+    "@types/sass": {
+      "use": "the types of the package itself, from version 1.45",
+      "why": "sass has had its own types since version 1.45. In a project on an older one, update sass first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/sass"
+    },
+    "@types/sequelize": {
+      "use": "the types of the package itself, from version 5",
+      "why": "sequelize has had its own types since version 5. In a project on an older one, update sequelize first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/sequelize"
+    },
     "@types/sharp": {
       "use": "the types of the package itself, from version 0.32",
       "why": "sharp has had its own types since version 0.32. In a project on an older one, update sharp first, then remove this package.",
@@ -308,10 +691,25 @@
       "why": "socket.io has had its own types since version 3. In a project on an older one, update socket.io first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/socket.io"
     },
+    "@types/socket.io-client": {
+      "use": "the types of the package itself, from version 3",
+      "why": "socket.io-client has had its own types since version 3. In a project on an older one, update socket.io-client first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/socket.io-client"
+    },
     "@types/stripe": {
       "use": "the types of the package itself, from version 8",
       "why": "stripe has had its own types since version 8. In a project on an older one, update stripe first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/stripe"
+    },
+    "@types/swiper": {
+      "use": "the types of the package itself, from version 6",
+      "why": "swiper has had its own types since version 6. In a project on an older one, update swiper first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/swiper"
+    },
+    "@types/tailwindcss": {
+      "use": "the types of the package itself, from version 3.1",
+      "why": "tailwindcss has had its own types since version 3.1. In a project on an older one, update tailwindcss first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/tailwindcss"
     },
     "@types/testing-library__jest-dom": {
       "use": "the types of the package itself",
@@ -328,6 +726,11 @@
       "why": "uuid has had its own types since version 11. In a project on an older one, update uuid first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/uuid"
     },
+    "@types/webpack-dev-server": {
+      "use": "the types of the package itself, from version 4.7",
+      "why": "webpack-dev-server has had its own types since version 4.7. In a project on an older one, update webpack-dev-server first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/webpack-dev-server"
+    },
     "@types/winston": {
       "use": "the types of the package itself, from version 2.4",
       "why": "winston has had its own types since version 2.4. In a project on an older one, update winston first, then remove this package.",
@@ -338,10 +741,33 @@
       "why": "The package has its own types now, so remove this one.",
       "source": "https://www.npmjs.com/package/@types/xlsx"
     },
+    "@types/yup": {
+      "use": "the types of the package itself, from version 0.32",
+      "why": "yup has had its own types since version 0.32. In a project on an older one, update yup first, then remove this package.",
+      "source": "https://www.npmjs.com/package/@types/yup"
+    },
     "@typescript/native-preview": {
       "use": "typescript 7",
       "why": "It was the preview of TypeScript 7, which is out.",
       "source": "https://github.com/microsoft/typescript-go#readme"
+    },
+    "@ungap/structured-clone": {
+      "use": "structuredClone()",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "98",
+          "firefox": "94",
+          "safari": "15.4"
+        }
+      },
+      "why": "Browsers and Node.js clone an object by themselves. Keep the package for its serialize(), which makes JSON out of dates and maps.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
+    },
+    "@vercel/edge-config": {
+      "use": "@vercel/global-config",
+      "why": "It moved to a new name, and this one is deprecated.",
+      "source": "https://www.npmjs.com/package/@vercel/edge-config"
     },
     "@vercel/kv": {
       "use": "@upstash/redis",
@@ -357,6 +783,16 @@
       "use": "@vitejs/plugin-react",
       "why": "It is deprecated, and its message points to this one.",
       "source": "https://www.npmjs.com/package/@vitejs/plugin-react-refresh"
+    },
+    "@vitejs/plugin-react-swc": {
+      "use": "@vitejs/plugin-react",
+      "why": "Its own page advises this one, which covers most projects. Keep it for a plugin of SWC.",
+      "source": "https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react-swc"
+    },
+    "@vitest/coverage-c8": {
+      "use": "@vitest/coverage-v8",
+      "why": "It moved to a new name, and this one is deprecated.",
+      "source": "https://www.npmjs.com/package/@vitest/coverage-c8"
     },
     "@vue/composition-api": {
       "use": "Vue 2.7 or later",
@@ -388,15 +824,50 @@
       "why": "JavaScript formats prices, percentages and units in every language. The last release of this package dates from 2014.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat"
     },
+    "adal-node": {
+      "use": "@azure/msal-node",
+      "why": "Microsoft no longer supports it, and points to this one.",
+      "source": "https://www.npmjs.com/package/adal-node"
+    },
+    "apollo-boost": {
+      "use": "@apollo/client",
+      "why": "Apollo Client has it all under this name since version 3. The last release of the old one dates from 2020.",
+      "source": "https://www.npmjs.com/package/apollo-boost"
+    },
+    "apollo-cache-inmemory": {
+      "use": "@apollo/client",
+      "why": "Apollo Client has it all under this name since version 3. The last release of the old one dates from 2020.",
+      "source": "https://www.npmjs.com/package/apollo-cache-inmemory"
+    },
+    "apollo-client": {
+      "use": "@apollo/client",
+      "why": "Apollo Client has it all under this name since version 3. The last release of the old one dates from 2020.",
+      "source": "https://www.npmjs.com/package/apollo-client"
+    },
+    "apollo-link": {
+      "use": "@apollo/client",
+      "why": "It is deprecated, and part of Apollo Client since version 3.",
+      "source": "https://github.com/apollographql/apollo-link#readme"
+    },
     "apollo-server": {
       "use": "@apollo/server",
       "why": "Apollo Server 2 and 3 reached their end of life. Version 4 and later use the new name.",
       "source": "https://www.npmjs.com/package/apollo-server"
     },
+    "apollo-server-core": {
+      "use": "@apollo/server",
+      "why": "Apollo Server 2 and 3 reached their end of life. Version 4 and later use the new name.",
+      "source": "https://www.npmjs.com/package/apollo-server-core"
+    },
     "apollo-server-express": {
       "use": "@apollo/server",
       "why": "Apollo Server 2 and 3 reached their end of life. Version 4 and later use the new name.",
       "source": "https://www.npmjs.com/package/apollo-server-express"
+    },
+    "apollo-server-lambda": {
+      "use": "@apollo/server, with @as-integrations/aws-lambda",
+      "why": "Apollo Server 2 and 3 reached their end of life. Version 4 and later use the new name.",
+      "source": "https://www.npmjs.com/package/apollo-server-lambda"
     },
     "autosize": {
       "use": "field-sizing: content",
@@ -420,6 +891,16 @@
       "use": "retry-axios, or p-retry",
       "why": "It is deprecated and archived. Its page calls retry-axios the closest replacement.",
       "source": "https://github.com/softonic/axios-retry#readme"
+    },
+    "azure-storage": {
+      "use": "@azure/storage-blob, or the package of each service",
+      "why": "Microsoft deprecated it, and split it by service.",
+      "source": "https://www.npmjs.com/package/azure-storage"
+    },
+    "babel": {
+      "use": "@babel/core and @babel/cli",
+      "why": "Babel 6 deprecated it and split it in two, and Babel 7 moved both to these names.",
+      "source": "https://babeljs.io/docs/v7-migration"
     },
     "babel-cli": {
       "use": "@babel/cli",
@@ -456,11 +937,21 @@
       "why": "Babel 7 moved it to this name in 2018. The old one stays on Babel 6.",
       "source": "https://babeljs.io/docs/v7-migration"
     },
+    "babel-runtime": {
+      "use": "@babel/runtime",
+      "why": "Babel 7 moved it to this name in 2018. The old one stays on Babel 6.",
+      "source": "https://babeljs.io/docs/v7-migration"
+    },
     "base-64": {
       "use": "atob() and btoa(), or Buffer in Node.js",
       "builtIn": true,
       "why": "Both are built in, and do the same job. The last release of this package dates from 2020.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/btoa"
+    },
+    "bcrypt-nodejs": {
+      "use": "bcryptjs, or bcrypt",
+      "why": "It is no longer maintained, and points to these two. Its last release dates from 2013.",
+      "source": "https://www.npmjs.com/package/bcrypt-nodejs"
     },
     "bluebird": {
       "use": "Promise",
@@ -522,6 +1013,11 @@
       "why": "Codecov deprecated the package in favor of one binary.",
       "source": "https://docs.codecov.com/docs/the-codecov-cli"
     },
+    "coffee-script": {
+      "use": "coffeescript",
+      "why": "It moved to a new name, and this one is deprecated.",
+      "source": "https://www.npmjs.com/package/coffee-script"
+    },
     "colors": {
       "use": "styleText from node:util",
       "builtIn": true,
@@ -531,6 +1027,19 @@
       "otherwise": "picocolors",
       "why": "Its author shipped an infinite loop in it on purpose in January 2022, which froze every program that installed the update.",
       "source": "https://snyk.io/blog/open-source-npm-packages-colors-faker/"
+    },
+    "construct-style-sheets-polyfill": {
+      "use": "new CSSStyleSheet() and adoptedStyleSheets",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "101",
+          "safari": "16.4"
+        }
+      },
+      "why": "Both are built into your browsers now, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet/CSSStyleSheet"
     },
     "container-query-polyfill": {
       "use": "@container",
@@ -544,6 +1053,11 @@
       },
       "why": "Container queries are built into your browsers now, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries"
+    },
+    "conventional-changelog-cli": {
+      "use": "conventional-changelog",
+      "why": "It is no longer maintained: the main package has the command.",
+      "source": "https://www.npmjs.com/package/conventional-changelog-cli"
     },
     "copyfiles": {
       "use": "cp from node:fs/promises, with { recursive: true }",
@@ -593,10 +1107,49 @@
       "why": "Its development has stopped. Browsers and Node.js have their own cryptography, and the two packages cover the rest, such as MD5 or a call that does not wait.",
       "source": "https://www.npmjs.com/package/crypto-js"
     },
+    "css-loader": {
+      "use": "the native CSS of the bundler",
+      "why": "It is deprecated: webpack reads CSS by itself.",
+      "source": "https://webpack.js.org/guides/native-css/"
+    },
+    "css-minimizer-webpack-plugin": {
+      "use": "minimizer-webpack-plugin",
+      "why": "It is deprecated and archived, and points to this one.",
+      "source": "https://github.com/webpack/minimizer-webpack-plugin#css"
+    },
+    "css-vars-ponyfill": {
+      "use": "var()",
+      "builtIn": true,
+      "why": "It brings CSS variables to Internet Explorer, and every other browser has them.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables"
+    },
+    "csurf": {
+      "use": "csrf-csrf, or a check of the Sec-Fetch-Site header",
+      "why": "The Express team deprecated and archived it.",
+      "source": "https://www.npmjs.com/package/csurf"
+    },
     "cuid": {
       "use": "@paralleldrive/cuid2",
       "why": "Its author deprecated it as insecure, and points to this one.",
       "source": "https://www.npmjs.com/package/cuid"
+    },
+    "deepcopy": {
+      "use": "structuredClone()",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "98",
+          "firefox": "94",
+          "safari": "15.4"
+        }
+      },
+      "why": "Its author deprecated it, and points to this function. A function in the object throws, and an instance of a class becomes a plain object.",
+      "source": "https://www.npmjs.com/package/deepcopy"
+    },
+    "depcheck": {
+      "use": "knip, or fallow",
+      "why": "Its repository is archived, and its own page says that it is no longer maintained.",
+      "source": "https://github.com/depcheck/depcheck"
     },
     "dialog-polyfill": {
       "use": "the <dialog> element",
@@ -610,6 +1163,11 @@
       },
       "why": "The element is built into your browsers now, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog"
+    },
+    "dom-testing-library": {
+      "use": "@testing-library/dom",
+      "why": "It moved to a new name, and this one is deprecated.",
+      "source": "https://www.npmjs.com/package/dom-testing-library"
     },
     "domexception": {
       "use": "DOMException",
@@ -674,20 +1232,45 @@
       "why": "Its author archived it in 2025, with no time left to maintain it. The first one is a community version of the same rules, for ESLint 9.",
       "source": "https://github.com/iamturns/eslint-config-airbnb-typescript"
     },
+    "eslint-config-standard": {
+      "use": "neostandard",
+      "why": "It does not take the config of ESLint 9, and has had no release since 2023. neostandard carries on the same style.",
+      "source": "https://github.com/neostandard/neostandard#readme"
+    },
     "eslint-loader": {
       "use": "eslint-webpack-plugin, or diagnostics-webpack-plugin",
       "why": "It is deprecated, and names the first one as its replacement. The second one is its new name, from webpack 5.106 on.",
       "source": "https://www.npmjs.com/package/eslint-loader"
+    },
+    "eslint-plugin-es": {
+      "use": "eslint-plugin-es-x",
+      "why": "Its last release dates from 2020. The ESLint community continues it under this name.",
+      "source": "https://github.com/eslint-community/eslint-plugin-es-x#readme"
+    },
+    "eslint-plugin-eslint-comments": {
+      "use": "@eslint-community/eslint-plugin-eslint-comments",
+      "why": "Its last release dates from 2020. The ESLint community continues it under this name.",
+      "source": "https://github.com/eslint-community/eslint-plugin-eslint-comments#readme"
     },
     "eslint-plugin-node": {
       "use": "eslint-plugin-n",
       "why": "It is no longer maintained. The ESLint community continues it under this name.",
       "source": "https://github.com/mysticatea/eslint-plugin-node"
     },
+    "eslint-plugin-react-compiler": {
+      "use": "eslint-plugin-react-hooks",
+      "why": "The React team moved its rules into this one, and says to remove the old one.",
+      "source": "https://react.dev/blog/2025/10/07/react-compiler-1"
+    },
     "eslint-plugin-standard": {
       "use": "neostandard",
       "why": "It is deprecated, and the config that used it stopped before ESLint 9. neostandard carries on the same style.",
       "source": "https://github.com/neostandard/neostandard#readme"
+    },
+    "eslint-plugin-vitest": {
+      "use": "@vitest/eslint-plugin",
+      "why": "It moved to a new name. The last release under this one dates from 2024.",
+      "source": "https://github.com/vitest-dev/eslint-plugin-vitest#readme"
     },
     "esm": {
       "use": "import and export, with \"type\": \"module\"",
@@ -718,6 +1301,11 @@
       "why": "Expo deprecated it, and split it in two.",
       "source": "https://www.npmjs.com/package/expo-av"
     },
+    "expo-background-fetch": {
+      "use": "expo-background-task",
+      "why": "Expo deprecated it, and replaces it with this one.",
+      "source": "https://docs.expo.dev/versions/latest/sdk/background-fetch/"
+    },
     "expo-barcode-scanner": {
       "use": "expo-camera",
       "why": "Expo removed it from its SDK, and expo-camera reads barcodes.",
@@ -732,6 +1320,16 @@
       "use": "the permission methods of each Expo package",
       "why": "Each Expo package now asks for its own permissions. The last release of this one dates from 2023.",
       "source": "https://docs.expo.dev/guides/permissions/"
+    },
+    "expo-random": {
+      "use": "expo-crypto",
+      "why": "Expo deprecated it, as expo-crypto does the same.",
+      "source": "https://www.npmjs.com/package/expo-random"
+    },
+    "express-graphql": {
+      "use": "graphql-http",
+      "why": "It is deprecated, and its message points to this one.",
+      "source": "https://www.npmjs.com/package/express-graphql"
     },
     "extract-text-webpack-plugin": {
       "use": "the native CSS of the bundler",
@@ -792,6 +1390,11 @@
       "why": "Framer Motion is now Motion. Install motion, and import from motion/react.",
       "source": "https://motion.dev/docs/react-upgrade-guide"
     },
+    "gm": {
+      "use": "sharp",
+      "why": "Its author ended the project in 2025, and asks to move to another library.",
+      "source": "https://github.com/aheckmann/gm#readme"
+    },
     "gulp-util": {
       "use": "the small package behind each helper",
       "why": "It is deprecated. The article that npm links lists what replaces each function.",
@@ -801,6 +1404,11 @@
       "use": "ajv",
       "why": "It is no longer supported.",
       "source": "https://www.npmjs.com/package/har-validator"
+    },
+    "html-webpack-plugin": {
+      "use": "output.html in webpack.config.js",
+      "why": "It is deprecated: webpack writes the HTML page by itself.",
+      "source": "https://webpack.js.org/guides/native-html/"
     },
     "inflight": {
       "use": "lru-cache",
@@ -828,6 +1436,15 @@
       "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
+    "isomorphic-unfetch": {
+      "use": "fetch",
+      "builtIn": true,
+      "needs": {
+        "node": "18"
+      },
+      "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+    },
     "isomorphic-ws": {
       "use": "WebSocket",
       "builtIn": true,
@@ -846,6 +1463,11 @@
       "use": "pug",
       "why": "It moved to a new name.",
       "source": "https://www.npmjs.com/package/jade"
+    },
+    "jest-dom": {
+      "use": "@testing-library/jest-dom",
+      "why": "It moved to a new name, and this one is deprecated.",
+      "source": "https://www.npmjs.com/package/jest-dom"
     },
     "karma": {
       "use": "the browser mode of Vitest, or Web Test Runner",
@@ -871,6 +1493,21 @@
       "why": "JavaScript does it with one built-in method.",
       "source": "https://www.npmjs.com/package/left-pad"
     },
+    "lodash.camelcase": {
+      "use": "camelCase from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.capitalize": {
+      "use": "capitalize from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.chunk": {
+      "use": "chunk from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
     "lodash.clonedeep": {
       "use": "structuredClone()",
       "builtIn": true,
@@ -883,6 +1520,21 @@
       },
       "why": "Every browser and Node.js clone an object by themselves. It refuses functions, and drops classes. The last release of this package dates from 2016.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
+    },
+    "lodash.debounce": {
+      "use": "debounce from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.defaults": {
+      "use": "defaults from es-toolkit/compat",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.difference": {
+      "use": "difference from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
     },
     "lodash.escaperegexp": {
       "use": "RegExp.escape()",
@@ -897,6 +1549,18 @@
       },
       "why": "JavaScript escapes a text for a regular expression by itself.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/escape"
+    },
+    "lodash.flatten": {
+      "use": "Array.prototype.flat()",
+      "builtIn": true,
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flat"
+    },
+    "lodash.flattendeep": {
+      "use": "Array.prototype.flat(Infinity)",
+      "builtIn": true,
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flat"
     },
     "lodash.get": {
       "use": "optional chaining, as in user?.address?.city",
@@ -918,10 +1582,72 @@
       "why": "JavaScript groups a list by itself. The last release of this package dates from 2016.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/groupBy"
     },
+    "lodash.includes": {
+      "use": "Array.prototype.includes()",
+      "builtIn": true,
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/includes"
+    },
+    "lodash.isempty": {
+      "use": "isEmpty from es-toolkit/compat",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
     "lodash.isequal": {
       "use": "isDeepStrictEqual from node:util, or isEqual from es-toolkit in a browser",
       "why": "The package is deprecated, and its message points to Node.js.",
       "source": "https://www.npmjs.com/package/lodash.isequal"
+    },
+    "lodash.isplainobject": {
+      "use": "isPlainObject from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.isstring": {
+      "use": "typeof value === 'string'",
+      "builtIn": true,
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.kebabcase": {
+      "use": "kebabCase from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.mapvalues": {
+      "use": "mapValues from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.memoize": {
+      "use": "memoize from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.merge": {
+      "use": "merge from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.mergewith": {
+      "use": "mergeWith from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.omit": {
+      "use": "omit from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.once": {
+      "use": "once from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.orderby": {
+      "use": "orderBy from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
     },
     "lodash.pick": {
       "use": "destructuring",
@@ -929,16 +1655,66 @@
       "why": "The package is deprecated, and its message points to this syntax.",
       "source": "https://www.npmjs.com/package/lodash.pick"
     },
+    "lodash.pickby": {
+      "use": "pickBy from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.set": {
+      "use": "set from es-toolkit/compat",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.snakecase": {
+      "use": "snakeCase from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.sortby": {
+      "use": "sortBy from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.startcase": {
+      "use": "startCase from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.throttle": {
+      "use": "throttle from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.union": {
+      "use": "union from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
     "lodash.uniq": {
       "use": "[...new Set(list)]",
       "builtIn": true,
       "why": "A Set keeps each value once. The last release of this package dates from 2016.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
     },
+    "lodash.uniqby": {
+      "use": "uniqBy from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
+    "lodash.upperfirst": {
+      "use": "upperFirst from es-toolkit",
+      "why": "Lodash advises against its packages of one method, and removes them in version 5.",
+      "source": "https://lodash.com/per-method-packages"
+    },
     "lucia": {
       "use": "better-auth, or the guides of lucia-auth.com",
       "why": "The library is deprecated. Its site now teaches how to write sessions yourself.",
       "source": "https://www.npmjs.com/package/lucia"
+    },
+    "mailgun-js": {
+      "use": "mailgun.js",
+      "why": "It is no longer supported. Mailgun maintains this other one.",
+      "source": "https://www.npmjs.com/package/mailgun-js"
     },
     "make-dir": {
       "use": "mkdir from node:fs/promises, with { recursive: true }",
@@ -972,6 +1748,11 @@
       "why": "Its team calls it a legacy project in maintenance mode, and accepts no new feature. A few packages still ask for it, such as react-datetime.",
       "source": "https://momentjs.com/news/"
     },
+    "msal": {
+      "use": "@azure/msal-browser",
+      "why": "Microsoft no longer supports it, and points to this one.",
+      "source": "https://www.npmjs.com/package/msal"
+    },
     "ncp": {
       "use": "cp from node:fs/promises, with { recursive: true }",
       "builtIn": true,
@@ -980,6 +1761,16 @@
       },
       "why": "Node.js copies a whole folder by itself, and its filter option picks the files. The last release of this package dates from 2015.",
       "source": "https://nodejs.org/api/fs.html#fspromisescpsrc-dest-options"
+    },
+    "next-transpile-modules": {
+      "use": "transpilePackages in the Next.js config",
+      "why": "Next.js does it itself since version 13.1, and this package is deprecated.",
+      "source": "https://nextjs.org/docs/app/api-reference/config/next-config-js/transpilePackages"
+    },
+    "ng-packagr": {
+      "use": "the library builder of @angular/build",
+      "why": "It is deprecated. The CLI of Angular builds a library by itself.",
+      "source": "https://www.npmjs.com/package/ng-packagr"
     },
     "node-abort-controller": {
       "use": "AbortController",
@@ -1053,6 +1844,12 @@
       "why": "JavaScript has it built in, and every browser supports it.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/assign"
     },
+    "object-fit-images": {
+      "use": "object-fit",
+      "builtIn": true,
+      "why": "It is one line of CSS in every browser.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/object-fit"
+    },
     "openai-edge": {
       "use": "openai",
       "why": "The official SDK now runs on edge runtimes, so this one is deprecated.",
@@ -1068,6 +1865,11 @@
       "why": "Its own page sends webpack 5 users to css-minimizer-webpack-plugin, which is now archived in favor of this one.",
       "source": "https://github.com/webpack/minimizer-webpack-plugin"
     },
+    "paypal-rest-sdk": {
+      "use": "@paypal/paypal-server-sdk",
+      "why": "PayPal deprecated it, and points to this one.",
+      "source": "https://www.npmjs.com/package/paypal-rest-sdk"
+    },
     "phantomjs": {
       "use": "playwright",
       "why": "Its repository has been archived since 2023, so its browser no longer follows the web.",
@@ -1078,15 +1880,31 @@
       "why": "Its repository has been archived since 2023, so its browser no longer follows the web.",
       "source": "https://github.com/ariya/phantomjs"
     },
+    "phosphor-react": {
+      "use": "@phosphor-icons/react",
+      "why": "It moved to a new name. The last release under this one dates from 2022.",
+      "source": "https://github.com/phosphor-icons/react#readme"
+    },
     "popper.js": {
       "use": "@floating-ui/dom",
       "why": "Popper is now called Floating UI, and this version is deprecated. Bootstrap 4, which had its last release in 2022, still asks for it.",
       "source": "https://floating-ui.com/docs/migration"
     },
+    "postcss-cssnext": {
+      "use": "postcss-preset-env",
+      "why": "Its author deprecated it, and points to this one.",
+      "source": "https://www.npmjs.com/package/postcss-cssnext"
+    },
     "preact-compat": {
       "use": "preact/compat",
       "why": "It moved into Preact itself in version 10.",
       "source": "https://preactjs.com/guide/v10/upgrade-guide/"
+    },
+    "promise-polyfill": {
+      "use": "Promise",
+      "builtIn": true,
+      "why": "It is part of JavaScript, and every browser has it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise"
     },
     "promise.allsettled": {
       "use": "Promise.allSettled()",
@@ -1128,6 +1946,12 @@
       "why": "The API is legacy. The standard one works the same in browsers and in Node.js.",
       "source": "https://www.npmjs.com/package/querystring"
     },
+    "raf": {
+      "use": "requestAnimationFrame()",
+      "builtIn": true,
+      "why": "Every browser has it. The last release of this package dates from 2018.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame"
+    },
     "random-bytes": {
       "use": "randomBytes from node:crypto",
       "builtIn": true,
@@ -1138,6 +1962,11 @@
       "use": "the built-in asset modules",
       "why": "webpack 5 does it itself, with no loader. The repository of this one is archived.",
       "source": "https://webpack.js.org/guides/asset-modules/"
+    },
+    "react-apollo": {
+      "use": "@apollo/client",
+      "why": "It is deprecated. Apollo Client has its own hooks since version 3.",
+      "source": "https://github.com/apollographql/react-apollo#readme"
     },
     "react-app-polyfill": {
       "use": "Vite, or a React framework",
@@ -1161,6 +1990,11 @@
       },
       "why": "CSS styles the scrollbar of the browser. The last release of this package dates from 2017.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scrollbar-color"
+    },
+    "react-dates": {
+      "use": "react-day-picker",
+      "why": "It does not accept React 17 or later, and its last release dates from 2020.",
+      "source": "https://www.npmjs.com/package/react-dates"
     },
     "react-dev-utils": {
       "use": "Vite, or a React framework",
@@ -1197,10 +2031,20 @@
       "why": "The last release dates from 2017.",
       "source": "https://www.npmjs.com/package/react-motion"
     },
+    "react-native-camera": {
+      "use": "react-native-vision-camera, or expo-camera",
+      "why": "It is deprecated for lack of maintainers, and points to the first one.",
+      "source": "https://github.com/react-native-camera/react-native-camera"
+    },
     "react-native-vector-icons": {
       "use": "the @react-native-vector-icons package of each font",
       "why": "It is deprecated: each family of icons now has its own package.",
       "source": "https://www.npmjs.com/package/react-native-vector-icons"
+    },
+    "react-navigation": {
+      "use": "@react-navigation/native",
+      "why": "It moved to a new name, and this one is deprecated.",
+      "source": "https://www.npmjs.com/package/react-navigation"
     },
     "react-popper": {
       "use": "@floating-ui/react-dom",
@@ -1212,10 +2056,20 @@
       "why": "It moved to a new name in version 4, so this one stays on version 3.",
       "source": "https://tanstack.com/query/latest/docs/framework/react/guides/migrating-to-react-query-4"
     },
+    "react-quill": {
+      "use": "@tiptap/react, or react-quill-new",
+      "why": "It does not accept React 19, and its last release dates from 2022. The second one is a maintained copy.",
+      "source": "https://www.npmjs.com/package/react-quill"
+    },
     "react-reveal": {
       "use": "motion",
       "why": "The last release dates from 2018.",
       "source": "https://www.npmjs.com/package/react-reveal"
+    },
+    "react-router-dom": {
+      "use": "react-router, from version 7",
+      "why": "React Router 7 moved it all into one package, and version 8 no longer publishes this one.",
+      "source": "https://reactrouter.com/upgrading/v7"
     },
     "react-scripts": {
       "use": "Vite, or a React framework",
@@ -1242,6 +2096,11 @@
       "why": "React 19 deprecated it, because it does not test what a browser shows. Version 13 of the last one still needs this package.",
       "source": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide"
     },
+    "react-testing-library": {
+      "use": "@testing-library/react",
+      "why": "It moved to a new name, and this one is deprecated.",
+      "source": "https://www.npmjs.com/package/react-testing-library"
+    },
     "react-textarea-autosize": {
       "use": "field-sizing: content",
       "builtIn": true,
@@ -1254,6 +2113,16 @@
       },
       "why": "One line of CSS makes a text area grow with its text. min-height and max-height, in lh, set its rows.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/field-sizing"
+    },
+    "react-three-fiber": {
+      "use": "@react-three/fiber",
+      "why": "It moved to a new name, and this one is deprecated.",
+      "source": "https://www.npmjs.com/package/react-three-fiber"
+    },
+    "react-use-gesture": {
+      "use": "@use-gesture/react",
+      "why": "It moved to a new name, and this one is deprecated.",
+      "source": "https://www.npmjs.com/package/react-use-gesture"
     },
     "recoil": {
       "use": "a maintained store, such as zustand or jotai",
@@ -1289,11 +2158,25 @@
       "why": "The request package under it is in maintenance mode and takes no new feature. Its author wants people to move to newer modules.",
       "source": "https://github.com/request/request/issues/3142"
     },
+    "request-promise-native": {
+      "use": "fetch",
+      "builtIn": true,
+      "needs": {
+        "node": "18"
+      },
+      "why": "The request package under it is in maintenance mode and takes no new feature. Its author wants people to move to newer modules.",
+      "source": "https://github.com/request/request/issues/3142"
+    },
     "resize-observer-polyfill": {
       "use": "ResizeObserver",
       "builtIn": true,
       "why": "It is built into every browser, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver"
+    },
+    "rolldown-vite": {
+      "use": "vite 8",
+      "why": "It is deprecated: it was the preview of Vite 8, which is out.",
+      "source": "https://www.npmjs.com/package/rolldown-vite"
     },
     "rollup-plugin-babel": {
       "use": "@rollup/plugin-babel",
@@ -1305,10 +2188,20 @@
       "why": "It moved to a new name, and this one is deprecated.",
       "source": "https://www.npmjs.com/package/rollup-plugin-commonjs"
     },
+    "rollup-plugin-json": {
+      "use": "@rollup/plugin-json",
+      "why": "It moved to the official plugins of Rollup, and this name is deprecated.",
+      "source": "https://www.npmjs.com/package/rollup-plugin-json"
+    },
     "rollup-plugin-node-resolve": {
       "use": "@rollup/plugin-node-resolve",
       "why": "It moved to the official plugins of Rollup, and this name is deprecated.",
       "source": "https://www.npmjs.com/package/rollup-plugin-node-resolve"
+    },
+    "rollup-plugin-replace": {
+      "use": "@rollup/plugin-replace",
+      "why": "It moved to the official plugins of Rollup, and this name is deprecated.",
+      "source": "https://www.npmjs.com/package/rollup-plugin-replace"
     },
     "rollup-plugin-terser": {
       "use": "@rollup/plugin-terser",
@@ -1324,6 +2217,11 @@
       "use": "series() from gulp",
       "why": "Gulp 4 runs tasks in order itself. The last release of this package dates from 2018.",
       "source": "https://gulpjs.com/docs/en/getting-started/creating-tasks"
+    },
+    "sendgrid": {
+      "use": "@sendgrid/mail",
+      "why": "It moved to a new name, and this one is deprecated.",
+      "source": "https://www.npmjs.com/package/sendgrid"
     },
     "shadcn-ui": {
       "use": "shadcn",
@@ -1381,6 +2279,11 @@
       "why": "It is deprecated, and its page recommends these two. The second one is a fork that works without GitHub.",
       "source": "https://github.com/conventional-changelog/standard-version"
     },
+    "style-loader": {
+      "use": "the native CSS of the bundler",
+      "why": "It is deprecated: webpack puts the CSS in the page by itself.",
+      "source": "https://webpack.js.org/guides/native-css/"
+    },
     "subscriptions-transport-ws": {
       "use": "graphql-ws",
       "why": "It is deprecated, and its message points to this one.",
@@ -1390,6 +2293,50 @@
       "use": "workbox-build",
       "why": "It is deprecated. Google continued the work in Workbox.",
       "source": "https://www.npmjs.com/package/sw-precache"
+    },
+    "tailwindcss-animate": {
+      "use": "tw-animate-css",
+      "needs": {
+        "browsers": {
+          "chrome": "111",
+          "firefox": "128",
+          "safari": "16.4"
+        }
+      },
+      "why": "shadcn/ui deprecated the first one for the second, which is made for Tailwind 4.",
+      "source": "https://ui.shadcn.com/docs/tailwind-v4"
+    },
+    "temporal-polyfill": {
+      "use": "Temporal",
+      "builtIn": true,
+      "needs": {
+        "node": "26",
+        "browsers": {
+          "chrome": "144",
+          "firefox": "139",
+          "safari": "27.3"
+        }
+      },
+      "why": "Temporal is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for FullCalendar 7, which asks for it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal"
+    },
+    "terser-webpack-plugin": {
+      "use": "minimizer-webpack-plugin",
+      "why": "It was renamed, as it now minifies CSS and HTML too. Its authors recommend the new name, from webpack 5 on.",
+      "source": "https://github.com/webpack/minimizer-webpack-plugin"
+    },
+    "text-encoding": {
+      "use": "TextEncoder and TextDecoder",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "19",
+          "safari": "10.3"
+        }
+      },
+      "why": "Both are built into your browsers and your Node.js, and this package is deprecated.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/TextEncoder"
     },
     "tippy.js": {
       "use": "@floating-ui/dom, or @floating-ui/react in React",
@@ -1416,6 +2363,11 @@
       "why": "Node.js runs TypeScript and restarts on a change by itself. Neither writes emitDecoratorMetadata, which NestJS and TypeORM need: compile those with tsc or SWC. The repository is archived.",
       "source": "https://nodejs.org/api/cli.html#--watch"
     },
+    "tsc": {
+      "use": "typescript",
+      "why": "It is not the compiler of TypeScript, which has a command of the same name. This package is deprecated.",
+      "source": "https://www.npmjs.com/package/tsc"
+    },
     "tslint": {
       "use": "typescript-eslint, or oxlint",
       "why": "It has been deprecated since 2019.",
@@ -1440,6 +2392,15 @@
       "use": "minimizer-webpack-plugin",
       "why": "It is deprecated and archived. webpack 5 ships with this one, the new name of terser-webpack-plugin, which reads modern JavaScript.",
       "source": "https://github.com/webpack/minimizer-webpack-plugin"
+    },
+    "unfetch": {
+      "use": "fetch",
+      "builtIn": true,
+      "needs": {
+        "node": "18"
+      },
+      "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
     },
     "unimported": {
       "use": "knip, or fallow",
@@ -1477,10 +2438,44 @@
       "why": "It is built into every browser and into Node.js, so the polyfill only adds weight.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/URL"
     },
+    "urlpattern-polyfill": {
+      "use": "URLPattern",
+      "builtIn": true,
+      "needs": {
+        "node": "24",
+        "browsers": {
+          "chrome": "95",
+          "firefox": "142",
+          "safari": "26"
+        }
+      },
+      "why": "Your browsers and your Node.js have it, so the polyfill only adds weight. In Node.js, read its status first.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/URLPattern"
+    },
+    "uuidv4": {
+      "use": "crypto.randomUUID()",
+      "builtIn": true,
+      "needs": {
+        "node": "19",
+        "browsers": {
+          "chrome": "92",
+          "firefox": "95",
+          "safari": "15.4"
+        }
+      },
+      "otherwise": "uuid",
+      "why": "It is no longer supported. Browsers and Node.js make a random UUID by themselves.",
+      "source": "https://www.npmjs.com/package/uuidv4"
+    },
     "vaul": {
       "use": "a maintained drawer, such as the one of @base-ui/react",
       "why": "Its author says that the repository is unmaintained.",
       "source": "https://github.com/emilkowalski/vaul#readme"
+    },
+    "vite-plugin-ssr": {
+      "use": "vike",
+      "why": "The project is now called Vike, and this name no longer gets releases.",
+      "source": "https://vite-plugin-ssr.com"
     },
     "vue-cli": {
       "use": "create-vue, which sets up Vite",
@@ -1502,6 +2497,33 @@
       "builtIn": true,
       "why": "Every browser says when an element comes into view. The last release of this package dates from 2016.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API"
+    },
+    "web-animations-js": {
+      "use": "the Web Animations API",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "84",
+          "firefox": "79",
+          "safari": "14"
+        }
+      },
+      "why": "It is built into your browsers now, so the polyfill only adds weight.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API"
+    },
+    "web-streams-polyfill": {
+      "use": "ReadableStream and WritableStream",
+      "builtIn": true,
+      "needs": {
+        "node": "18",
+        "browsers": {
+          "chrome": "124",
+          "firefox": "110",
+          "safari": "27"
+        }
+      },
+      "why": "Browsers and Node.js have both, and read a stream with `for await`. Keep the package for ReadableStream.from(), which Chrome does not have.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Streams_API"
     },
     "whatwg-fetch": {
       "use": "fetch",
@@ -1530,6 +2552,11 @@
       "allowFrom": ["cdn.sheetjs.com"],
       "why": "The copy on npm stopped at version 0.18.5. SheetJS itself calls it out of date.",
       "source": "https://docs.sheetjs.com/docs/getting-started/installation/nodejs"
+    },
+    "xmldom": {
+      "use": "@xmldom/xmldom",
+      "why": "It moved to a new name in 2021. This one has known security holes that will never be fixed.",
+      "source": "https://github.com/xmldom/xmldom#readme"
     }
   }
 }

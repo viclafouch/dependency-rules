@@ -10,11 +10,14 @@ const OLDEST_RELEASE_IN_DAYS = 1095
 const DAY_MS = 86_400_000
 const NAMES_OF_ONE_WORD = new Set([
   'ajv',
+  'bcrypt',
+  'bcryptjs',
   'beasties',
   'better-auth',
   'c8',
   'clsx',
   'cn',
+  'coffeescript',
   'crawlee',
   'fallow',
   'hono',
@@ -23,6 +26,7 @@ const NAMES_OF_ONE_WORD = new Set([
   'knip',
   'lefthook',
   'lexical',
+  'mailgun.js',
   'mediabunny',
   'motion',
   'msw',
@@ -43,6 +47,8 @@ const NAMES_OF_ONE_WORD = new Set([
   'tsdown',
   'tsrs',
   'turbo',
+  'typescript',
+  'vike',
   'vite',
   'vitest',
   'zod'
