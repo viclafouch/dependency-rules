@@ -10,6 +10,11 @@
       "why": "It works with REST and GraphQL, and cancels a request that nobody waits for. Keep Apollo if you need its normalized cache, which TanStack Query does not have.",
       "source": "https://tanstack.com/query/latest/docs/framework/react/comparison"
     },
+    "@apollo/react-hooks": {
+      "use": "@tanstack/react-query",
+      "why": "It works with REST and GraphQL, and cancels a request that nobody waits for. Keep Apollo if you need its normalized cache, which TanStack Query does not have.",
+      "source": "https://tanstack.com/query/latest/docs/framework/react/comparison"
+    },
     "@auth/core": {
       "use": "better-auth",
       "why": "The Better Auth team now maintains Auth.js, and recommends Better Auth for a new project. Your users stay in your own database.",
@@ -49,86 +54,6 @@
       },
       "why": "The browser opens the box above the page, closes it, and keeps it beside its button.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Anchor_positioning"
-    },
-    "@formatjs/intl-displaynames": {
-      "use": "Intl.DisplayNames",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "81",
-          "firefox": "86",
-          "safari": "14.5"
-        }
-      },
-      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DisplayNames"
-    },
-    "@formatjs/intl-listformat": {
-      "use": "Intl.ListFormat",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "79",
-          "firefox": "79",
-          "safari": "14.5"
-        }
-      },
-      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/ListFormat"
-    },
-    "@formatjs/intl-locale": {
-      "use": "Intl.Locale",
-      "builtIn": true,
-      "needs": {
-        "node": "24",
-        "browsers": {
-          "chrome": "130",
-          "firefox": "153",
-          "safari": "17"
-        }
-      },
-      "why": "It is built into your browsers and your Node.js now, week data included, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Locale"
-    },
-    "@formatjs/intl-pluralrules": {
-      "use": "Intl.PluralRules",
-      "builtIn": true,
-      "needs": {
-        "node": "19",
-        "browsers": {
-          "chrome": "106",
-          "firefox": "116",
-          "safari": "15.4"
-        }
-      },
-      "why": "It is built into your browsers and your Node.js now, ranges included, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules"
-    },
-    "@formatjs/intl-relativetimeformat": {
-      "use": "Intl.RelativeTimeFormat",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "79",
-          "firefox": "79",
-          "safari": "14"
-        }
-      },
-      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/RelativeTimeFormat"
-    },
-    "@formatjs/intl-segmenter": {
-      "use": "Intl.Segmenter",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "87",
-          "firefox": "125",
-          "safari": "14.5"
-        }
-      },
-      "why": "Intl.Segmenter is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter"
     },
     "@fortawesome/*": {
       "use": "lucide-react",
@@ -233,6 +158,11 @@
       "why": "This rule is about one family of icons for the whole app, more than about a better one. Lucide ships only the icons that you import. Simple Icons has the logos of brands.",
       "source": "https://lucide.dev/guide/react"
     },
+    "@reach/router": {
+      "use": "@tanstack/react-router",
+      "why": "Search params are validated and typed, so a filter in the URL is as safe as a prop. React Router leaves that to you.",
+      "source": "https://tanstack.com/router/latest/docs/comparison"
+    },
     "@react-spring/web": {
       "use": "CSS first, then motion",
       "why": "CSS covers most animations. Motion covers the rest, such as gestures, layout and exits, and hands the work to the browser, so it stays smooth.",
@@ -263,18 +193,6 @@
       "use": "lucide-react",
       "why": "This rule is about one family of icons for the whole app, more than about a better one. Lucide ships only the icons that you import. Simple Icons has the logos of brands.",
       "source": "https://lucide.dev/guide/react"
-    },
-    "@tailwindcss/container-queries": {
-      "use": "the @container classes of Tailwind CSS 4",
-      "needs": {
-        "browsers": {
-          "chrome": "111",
-          "firefox": "128",
-          "safari": "16.4"
-        }
-      },
-      "why": "Tailwind CSS has had them built in since version 4. Keep the plugin for a project on version 3.",
-      "source": "https://tailwindcss.com/docs/responsive-design#container-queries"
     },
     "@testing-library/dom": {
       "use": "the browser mode of Vitest",
@@ -310,19 +228,6 @@
       "use": "oxlint",
       "why": "Written in Rust, it is many times faster than ESLint in the benchmarks of Oxc. It can also run ESLint plugins: its docs say how far.",
       "source": "https://oxc.rs/docs/guide/usage/linter"
-    },
-    "@ungap/structured-clone": {
-      "use": "structuredClone()",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "98",
-          "firefox": "94",
-          "safari": "15.4"
-        }
-      },
-      "why": "Browsers and Node.js clone an object by themselves. Keep the package for its serialize(), which makes JSON out of dates and maps.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
     },
     "@vue/cli-service": {
       "use": "create-vue, which sets up Vite",
@@ -375,6 +280,26 @@
       "use": "@tanstack/charts",
       "why": "One typed definition draws SVG or Canvas, and grows from a standard chart to one of your own, without a change of library.",
       "source": "https://tanstack.com/charts/latest/docs/comparison"
+    },
+    "apollo-boost": {
+      "use": "@tanstack/react-query",
+      "why": "It works with REST and GraphQL, and cancels a request that nobody waits for. Keep Apollo if you need its normalized cache, which TanStack Query does not have.",
+      "source": "https://tanstack.com/query/latest/docs/framework/react/comparison"
+    },
+    "apollo-cache-inmemory": {
+      "use": "@tanstack/react-query",
+      "why": "It works with REST and GraphQL, and cancels a request that nobody waits for. Keep Apollo if you need its normalized cache, which TanStack Query does not have.",
+      "source": "https://tanstack.com/query/latest/docs/framework/react/comparison"
+    },
+    "apollo-client": {
+      "use": "@tanstack/react-query",
+      "why": "It works with REST and GraphQL, and cancels a request that nobody waits for. Keep Apollo if you need its normalized cache, which TanStack Query does not have.",
+      "source": "https://tanstack.com/query/latest/docs/framework/react/comparison"
+    },
+    "apollo-link": {
+      "use": "@tanstack/react-query",
+      "why": "It works with REST and GraphQL, and cancels a request that nobody waits for. Keep Apollo if you need its normalized cache, which TanStack Query does not have.",
+      "source": "https://tanstack.com/query/latest/docs/framework/react/comparison"
     },
     "arg": {
       "use": "parseArgs from node:util",
@@ -602,19 +527,6 @@
       "why": "It is the date API of JavaScript: time zones, durations and calendars, with no plugin. The polyfill is small, and goes away on its own day.",
       "source": "https://github.com/fullcalendar/temporal-polyfill"
     },
-    "deepcopy": {
-      "use": "structuredClone()",
-      "builtIn": true,
-      "needs": {
-        "browsers": {
-          "chrome": "98",
-          "firefox": "94",
-          "safari": "15.4"
-        }
-      },
-      "why": "Every browser and Node.js clone an object by themselves, dates and maps included. A function throws, and an instance of a class becomes a plain object.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
-    },
     "del": {
       "use": "node:fs",
       "builtIn": true,
@@ -638,6 +550,11 @@
       "use": "@pierre/diffs",
       "why": "It draws split or stacked diffs, with comments, line selection and dark mode built in.",
       "source": "https://diffs.com"
+    },
+    "dom-testing-library": {
+      "use": "the browser mode of Vitest",
+      "why": "The tests run in a real browser, so the layout, the focus and the events are true. Vitest recommends it for components.",
+      "source": "https://vitest.dev/guide/browser/component-testing"
     },
     "dotenv": {
       "use": "node --env-file, or parseEnv from node:util",
@@ -905,6 +822,11 @@
       "use": "vitest",
       "why": "ES modules and TypeScript work with no setup, while Jest needs some for each. The API is almost the same. Keep Jest in React Native, whose tests need it.",
       "source": "https://jestjs.io/docs/ecmascript-modules"
+    },
+    "jest-dom": {
+      "use": "the browser mode of Vitest",
+      "why": "The tests run in a real browser, so the layout, the focus and the events are true. Vitest recommends it for components.",
+      "source": "https://vitest.dev/guide/browser/component-testing"
     },
     "jest-environment-jsdom": {
       "use": "the browser mode of Vitest",
@@ -1392,6 +1314,11 @@
       "why": "One typed definition draws SVG or Canvas, and grows from a standard chart to one of your own, without a change of library.",
       "source": "https://tanstack.com/charts/latest/docs/comparison"
     },
+    "react-apollo": {
+      "use": "@tanstack/react-query",
+      "why": "It works with REST and GraphQL, and cancels a request that nobody waits for. Keep Apollo if you need its normalized cache, which TanStack Query does not have.",
+      "source": "https://tanstack.com/query/latest/docs/framework/react/comparison"
+    },
     "react-beautiful-dnd": {
       "use": "@dnd-kit/react",
       "why": "It handles the mouse, touch and the keyboard, for lists and for free positions.",
@@ -1607,6 +1534,11 @@
     "react-test-renderer": {
       "use": "the browser mode of Vitest, with vitest-browser-react",
       "why": "The tests run in a real browser, so the layout, the focus and the events are true. Vitest recommends it for components. In React Native, take @testing-library/react-native 14.",
+      "source": "https://vitest.dev/guide/browser/component-testing"
+    },
+    "react-testing-library": {
+      "use": "the browser mode of Vitest, with vitest-browser-react",
+      "why": "The tests run in a real browser, so the layout, the focus and the events are true. Vitest recommends it for components.",
       "source": "https://vitest.dev/guide/browser/component-testing"
     },
     "react-timeago": {
@@ -2015,20 +1947,6 @@
       "why": "Dead code, copies, import loops and unused packages in one pass, from one binary written in Rust, instead of three or four tools.",
       "source": "https://github.com/fallow-rs/fallow"
     },
-    "urlpattern-polyfill": {
-      "use": "URLPattern",
-      "builtIn": true,
-      "needs": {
-        "node": "24",
-        "browsers": {
-          "chrome": "95",
-          "firefox": "142",
-          "safari": "26"
-        }
-      },
-      "why": "Your browsers and your Node.js have it, so the polyfill only adds weight. In Node.js, read its status first.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/URLPattern"
-    },
     "urql": {
       "use": "@tanstack/react-query",
       "why": "It works with REST and GraphQL alike, so one library holds every kind of server data.",
@@ -2082,20 +2000,6 @@
       "use": "pinia",
       "why": "Pinia is the official state library of Vue. The page of Vuex advises it for a new project.",
       "source": "https://vuex.vuejs.org"
-    },
-    "web-streams-polyfill": {
-      "use": "ReadableStream and WritableStream",
-      "builtIn": true,
-      "needs": {
-        "node": "18",
-        "browsers": {
-          "chrome": "124",
-          "firefox": "110",
-          "safari": "27"
-        }
-      },
-      "why": "Browsers and Node.js have both, and read a stream with `for await`. Keep the package for ReadableStream.from(), which Chrome does not have.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/API/Streams_API"
     },
     "webpack": {
       "use": "vite",

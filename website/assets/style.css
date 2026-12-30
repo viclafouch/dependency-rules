@@ -1081,7 +1081,7 @@ s {
 
 .lists {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2rem clamp(1.5rem, 3vw, 3rem);
   margin-top: 2.5rem;
 }
@@ -1089,10 +1089,6 @@ s {
 .lists article {
   padding-top: 1.25rem;
   border-top: 4px solid var(--blue);
-}
-
-.lists article:nth-child(2) {
-  border-color: var(--violet);
 }
 
 .lists .yours {
@@ -1712,8 +1708,10 @@ input::placeholder {
   margin-top: 1.25rem;
 }
 
-.rules[data-filter='recommended'] .advice[data-list='opinion'],
-.rules[data-filter='opinion'] .advice[data-list='recommended'] {
+.rules[data-filter='recommended']
+  :is(.advice[data-list='opinion'], li:not([data-lists~='recommended'])),
+.rules[data-filter='opinion']
+  :is(.advice[data-list='recommended'], li:not([data-lists~='opinion'])) {
   display: none;
 }
 

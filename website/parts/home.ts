@@ -35,12 +35,12 @@ const STEPS = [
 ] as const
 
 const DEPENDENCIES = [
-  { name: 'axios', version: '^1.13.2', isDropped: true },
-  { name: 'dotenv', version: '^17.2.3', isDropped: true },
+  { name: 'lodash.clonedeep', version: '^4.5.0', isDropped: true },
   { name: 'moment', version: '^2.30.1', isDropped: true },
+  { name: 'node-fetch', version: '^3.3.2', isDropped: true },
+  { name: 'numeral', version: '^2.0.6', isDropped: true },
   { name: 'react', version: '^19.2.0', isDropped: false },
-  { name: 'swiper', version: '^12.0.3', isDropped: true },
-  { name: 'uuid', version: '^13.0.0', isDropped: true },
+  { name: 'uuidv4', version: '^6.2.13', isDropped: true },
   { name: 'zod', version: '^4.1.12', isDropped: false }
 ] as const
 

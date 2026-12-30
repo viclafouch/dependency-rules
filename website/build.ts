@@ -9,7 +9,6 @@ import {
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import recommended from '#rules/recommended.json' with { type: 'json' }
-import opinionated from '#rules/viclafouch/opinionated.json' with { type: 'json' }
 import { SCRIPT, STYLE } from './parts/assets.ts'
 import { checkLinks } from './parts/check-links.ts'
 import { FONT_FILES } from './parts/fonts.ts'
@@ -28,14 +27,7 @@ import {
   renderPage
 } from './parts/html.ts'
 import { dropLogos, printLogos, readLogo } from './parts/logos.ts'
-import {
-  AUDIT,
-  colorLog,
-  EVERY_RULE,
-  REFUSAL,
-  SESSION,
-  VERSIONS
-} from './parts/logs.ts'
+import { AUDIT, colorLog, REFUSAL, SESSION, VERSIONS } from './parts/logs.ts'
 import {
   printCommand,
   printCommandInMarkdown,
@@ -82,10 +74,7 @@ const SHORT_CONFIG = readWebsite('snippets/config-short.txt').trim()
 const BLOCKS = {
   agents: { html: printLogos(AGENTS), text: Object.keys(AGENTS).join(', ') },
   audit: {
-    html: printTerminal(
-      'What plutot check prints, with both lists',
-      colorLog(AUDIT)
-    ),
+    html: printTerminal('What plutot check prints', colorLog(AUDIT)),
     text: `\`\`\`text\n${AUDIT}\n\`\`\``
   },
   config: {
@@ -196,11 +185,10 @@ const home: Page = {
     promptAfter: printPrompts(PROMPTS_AFTER),
     promptBefore: printPrompts(PROMPTS_BEFORE),
     steps: printSteps(),
-    opinionatedCount: String(Object.keys(opinionated.rules).length),
-    recommendedCount: String(Object.keys(recommended.rules).length),
+    recommendedCount: COUNT,
     session: SESSION,
     shortConfig: printCode(SHORT_CONFIG, 'ts'),
-    swaps: printSwaps(EVERY_RULE),
+    swaps: printSwaps(recommended.rules),
     versions: VERSIONS,
     worksWith: printLogos({
       npm: 'npm',

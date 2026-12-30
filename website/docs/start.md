@@ -13,7 +13,7 @@ This lists what to remove, replace or update in your project.
 > [!TIP]
 > It installs nothing and changes nothing. You can run it on any project, right now.
 
-It answers like this. *Here, the project follows `recommended` and `viclafouch/opinionated`. It runs on Node.js 26 and the browsers of 2026. With `recommended` alone, only `moment`, `numeral` and `react-textarea-autosize` are refused.*
+It answers like this. *Here, the project follows `recommended`, the list that you start with. It runs on Node.js 26 and the browsers of 2026.*
 
 <!-- audit -->
 
