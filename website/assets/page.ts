@@ -12,11 +12,16 @@ const rows = [...document.querySelectorAll<HTMLElement>('.rules > li')].map(
       isFamous: element.dataset.famous !== undefined,
       lists: element.dataset.lists?.split(' ') ?? [],
       name: element.dataset.name ?? '',
-      use: [...element.querySelectorAll('.use strong')]
-        .map((use) => {
-          return use.textContent.toLowerCase()
+      uses: new Map(
+        [...element.querySelectorAll<HTMLElement>('.advice')].map((advice) => {
+          const use = advice.querySelector('.use strong')
+
+          return [
+            advice.dataset.list,
+            use?.textContent.toLowerCase() ?? ''
+          ] as const
         })
-        .join(' ')
+      )
     }
   }
 )
@@ -47,7 +52,8 @@ const matchIsInList = (lists: readonly string[]) => {
 }
 
 const filterRows = (query: string) => {
-  const shown = rows.filter(({ element, name, use, isFamous, lists }) => {
+  const shown = rows.filter(({ element, name, uses, isFamous, lists }) => {
+    const use = uses.get(readFilter()) ?? ''
     const isAsked =
       query === '' ? isFamous : name.includes(query) || use.includes(query)
     const isShown = isAsked && matchIsInList(lists)
@@ -87,10 +93,15 @@ const openLinkedRow = (query: string) => {
   const row = target?.closest<HTMLElement>('.rules > li') ?? null
 
   if (row !== null) {
-    const isOpinion =
-      id.endsWith('--opinion') || row.dataset.lists === 'opinion'
-    setFilter(isOpinion ? 'opinion' : 'recommended')
-    filterRows(query)
+    const lists = row.dataset.lists?.split(' ') ?? []
+    const asked = id.endsWith('--opinion') ? 'opinion' : readFilter()
+    const name = lists.includes(asked) ? asked : lists[0]
+
+    if (name !== readFilter()) {
+      setFilter(name)
+      filterRows(query)
+    }
+
     setShown(row, true)
     row.scrollIntoView({ block: 'center' })
   }
