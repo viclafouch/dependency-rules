@@ -33,3 +33,13 @@ jobs:
           path: website/dist
       - id: deployment
         uses: actions/deploy-pages@v5.0.1
+      - name: Open every page and its Markdown, as an agent would
+        env:
+          HOME_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "${HOME_URL}llms.txt" --output llms.txt
+          grep --only-matching --extended-regexp "${HOME_URL}[^)#[:space:]]+\.(md|json)" llms.txt | sort --unique > addresses.txt
+          test "$(wc -l < addresses.txt)" -ge 6
+          while read -r address; do
+            curl --fail --silent --show-error --retry 5 --retry-all-errors --output /dev/null --write-out '%{http_code} %{url}\n' "$address"
+          done < addresses.txt

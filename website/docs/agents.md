@@ -38,5 +38,5 @@ pnpm approve plutot
 ## Pages for agents
 
 - [llms.txt](https://viclafouch.github.io/plutot/llms.txt): the short guide, and the map of the site
-- Each page has a :markdown: Markdown version: add `index.md` to its address
+- Each page has a :markdown: Markdown version: write `.md` at the end of its address, such as [docs/config.md](https://viclafouch.github.io/plutot/docs/config.md)
 - [recommended.json](https://viclafouch.github.io/plutot/recommended.json): every rule as data

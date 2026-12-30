@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import recommended from '#rules/recommended.json' with { type: 'json' }
 import { SCRIPT, STYLE } from './parts/assets.ts'
 import { checkLinks } from './parts/check-links.ts'
+import { checkMarkdown, toMarkdownFile } from './parts/check-markdown.ts'
 import { FONT_FILES } from './parts/fonts.ts'
 import {
   printDiff,
@@ -151,7 +152,7 @@ const createRulesPage = (): Page => {
     markdown: RULES.markdown,
     html: wrapInDocs(
       folder,
-      `See ${HOME_URL}rules/index.md`,
+      `See ${HOME_URL}${toMarkdownFile(folder)}`,
       fill(readWebsite('pages/rules.html'), RULES.parts)
     )
   }
@@ -161,7 +162,7 @@ const docsPages = [...createDocsPages(), createRulesPage()]
 const guide = fill(readWebsite('llms.txt'), {
   pages: docsPages
     .map(({ folder, title, description }) => {
-      return `- [${title.replace(' | plutot', '')}](${HOME_URL}${folder}index.md): ${description}`
+      return `- [${title.replace(' | plutot', '')}](${HOME_URL}${toMarkdownFile(folder)}): ${description}`
     })
     .join('\n')
 })
@@ -225,10 +226,11 @@ for (const { folder, title, description, html, markdown } of [
       github: readLogo('github'),
       description: escapeHtml(description),
       title: escapeHtml(title),
+      markdown: `${HOME_URL}${toMarkdownFile(folder)}`,
       url: `${HOME_URL}${folder}`
     })
   )
-  write(`${folder}index.md`, markdown)
+  write(toMarkdownFile(folder), markdown)
   write(`${folder}index.txt`, markdown)
 }
 
@@ -258,3 +260,4 @@ for (const [file, url] of Object.entries(FONT_FILES)) {
 }
 
 checkLinks({ root: ROOT, out: OUT })
+checkMarkdown(OUT)
