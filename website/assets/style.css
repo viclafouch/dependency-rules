@@ -42,6 +42,9 @@
 
 :root {
   color-scheme: light dark;
+  scroll-padding-top: calc(var(--header) + 1rem);
+
+  --header: 4.5rem;
   --gutter: clamp(1.25rem, 5vw, 5rem);
   --page: light-dark(#fff, #15161f);
   --ink: light-dark(#23243a, #eff0f6);
@@ -208,22 +211,22 @@ button:active {
 }
 
 .top {
+  position: sticky;
+  z-index: 1;
+  top: 0;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.25rem 2rem;
-  padding: 1.125rem var(--gutter);
-}
-
-.inside .top {
+  gap: 2rem;
+  height: var(--header);
+  padding-inline: var(--gutter);
   border-bottom: 1px solid var(--line);
+  background: var(--page);
 }
 
 .top nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 2rem;
+  gap: clamp(1rem, 4vw, 2rem);
 }
 
 .top a {
@@ -1232,9 +1235,9 @@ s {
 .sidebar,
 .contents {
   position: sticky;
-  top: 0;
+  top: var(--header);
   align-self: start;
-  max-height: 100vh;
+  max-height: calc(100dvh - var(--header));
   padding: 2.25rem 1.5rem 2rem;
   overflow-y: auto;
   font-size: 1rem;
@@ -1909,6 +1912,14 @@ footer p:last-child {
     font-size: 1.0625rem;
   }
 
+  .top {
+    gap: 1rem;
+  }
+
+  .top nav {
+    gap: 0.75rem;
+  }
+
   .top a {
     padding-block: 0.25rem;
   }
@@ -1959,5 +1970,11 @@ footer p:last-child {
   .sheet > h2 {
     margin-top: 2rem;
     padding-top: 1.75rem;
+  }
+}
+
+@media (width < 23rem) {
+  .brand {
+    font-size: 0;
   }
 }
