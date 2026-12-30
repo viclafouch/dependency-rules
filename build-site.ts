@@ -17,6 +17,7 @@ import {
   SESSION,
   VERSIONS
 } from './build-logs.ts'
+import { COUNT, PACKAGES } from './build-packages.ts'
 import { checkLinks } from './check-links.ts'
 import recommended from './recommended.json' with { type: 'json' }
 import { DOCS, printSidebar, readAccent } from './site/docs.ts'
@@ -38,11 +39,7 @@ import {
 } from './site/managers.ts'
 import { printSwaps, SHORT_SWAPS } from './site/swaps.ts'
 import { printTerminal } from './site/terminal.ts'
-import type { Rule } from './src/config.ts'
-import { printNeeds } from './src/needs.ts'
 import opinionated from './viclafouch/opinionated.json' with { type: 'json' }
-
-type Entry = { list: string; name: string; rule: Rule }
 
 type Page = {
   folder: string
@@ -63,30 +60,6 @@ const AGENTS = {
   Copilot: 'copilot',
   'Gemini CLI': 'gemini'
 } as const
-const FAMOUS = new Set([
-  '@testing-library/react',
-  'axios',
-  'chalk',
-  'classnames',
-  'date-fns',
-  'dotenv',
-  'eslint',
-  'express',
-  'framer-motion',
-  'jest',
-  'jsdom',
-  'jsonwebtoken',
-  'lodash',
-  'moment',
-  'next-auth',
-  'nodemon',
-  'prettier',
-  'react-textarea-autosize',
-  'swiper',
-  'tsx',
-  'uuid',
-  'xlsx'
-])
 const readSite = (file: string) => {
   return readFileSync(join(SITE, file), 'utf8')
 }
@@ -100,70 +73,6 @@ const write = (file: string, content: string) => {
 const PROMPT = readSite('prompt.txt').trim()
 const CONFIG = readSite('config.txt').trim()
 const SHORT_CONFIG = readSite('config-short.txt').trim()
-
-const listEntries = (list: string, rules: Readonly<Record<string, Rule>>) => {
-  return Object.entries(rules).map(([name, rule]): Entry => {
-    return { list, name, rule }
-  })
-}
-
-const entries = [
-  ...listEntries('recommended', recommended.rules),
-  ...listEntries('viclafouch/opinionated', opinionated.rules)
-].toSorted((first, second) => {
-  return first.name.localeCompare(second.name, 'en')
-})
-const COUNT = String(
-  new Set(
-    entries.map(({ name }) => {
-      return name
-    })
-  ).size
-)
-
-const createId = ({ list, name }: Entry) => {
-  const isSecond =
-    list !== 'recommended' && Object.hasOwn(recommended.rules, name)
-
-  return isSecond ? `${name}--opinion` : name
-}
-
-const describeUntil = ({ needs, otherwise }: Rule) => {
-  if (needs === undefined) {
-    return ''
-  }
-
-  const before =
-    otherwise === undefined ? 'plutot lets it in' : `take ${otherwise}`
-
-  return `It needs ${printNeeds(needs)}. Until then, ${before}.`
-}
-
-const describeKind = ({ list }: Entry) => {
-  return list === 'recommended'
-    ? ''
-    : 'An opinion of viclafouch, off by default.'
-}
-
-const printEntry = (entry: Entry) => {
-  const { name, rule } = entry
-  const id = createId(entry)
-  const { use = '', why = '', source = '' } = rule
-  const more = [describeUntil(rule), describeKind(entry)].join(' ').trim()
-
-  return `<li id="${escapeHtml(id)}" data-name="${escapeHtml(name.toLowerCase())}"${FAMOUS.has(name) ? ' data-famous' : ''}>
-<h2><a href="#${encodeURIComponent(id)}">${escapeHtml(name)}</a></h2>
-<p class="use">${escapeHtml(use)}</p>${rule.builtIn ? '\n<p class="native">Built in: nothing to install</p>' : ''}
-<p>${escapeHtml(why)} <a href="${escapeHtml(source)}">Source</a></p>
-${more === '' ? '' : `<p class="more">${escapeHtml(more)}</p>`}</li>`
-}
-
-const printEntryInMarkdown = (entry: Entry) => {
-  const { use, why, source } = entry.rule
-  const more = [why, describeUntil(entry.rule), describeKind(entry)]
-
-  return `- Instead of \`${entry.name}\`: ${use}. ${more.filter(Boolean).join(' ')} [Source](${source})`
-}
 
 const BLOCKS = {
   agents: { html: printLogos(AGENTS), text: Object.keys(AGENTS).join(', ') },
@@ -245,20 +154,16 @@ const createDocsPages = () => {
 
 const createPackagesPage = (): Page => {
   const folder = 'packages/'
-  const markdown = `# Find a package\n\nplutot knows ${COUNT} packages. Each line gives the package, what to use instead, a reason and a source.\n\n${entries.map(printEntryInMarkdown).join('\n')}\n`
 
   return {
     folder,
     title: 'Find a package, and what to use instead | plutot',
     description: `${COUNT} npm packages that are abandoned, renamed or built into the platform, each with its replacement, a reason and a source.`,
-    markdown,
+    markdown: PACKAGES.markdown,
     html: wrapInDocs(
       folder,
       `See ${HOME_URL}packages/index.md`,
-      fill(readSite('pages/packages.html'), {
-        count: COUNT,
-        rules: entries.map(printEntry).join('\n')
-      })
+      fill(readSite('pages/packages.html'), PACKAGES.parts)
     )
   }
 }

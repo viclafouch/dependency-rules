@@ -10,11 +10,21 @@ const rows = [...document.querySelectorAll<HTMLElement>('.rules > li')].map(
     return {
       element,
       isFamous: element.dataset.famous !== undefined,
+      lists: element.dataset.lists?.split(' ') ?? [],
       name: element.dataset.name ?? '',
-      use: element.querySelector('.use')?.textContent.toLowerCase() ?? ''
+      use: [...element.querySelectorAll('.use strong')]
+        .map((use) => {
+          return use.textContent.toLowerCase()
+        })
+        .join(' ')
     }
   }
 )
+
+const list = document.querySelector<HTMLElement>('.rules')
+const filters = [
+  ...document.querySelectorAll<HTMLButtonElement>('button[data-filter]')
+]
 
 const setShown = (element: HTMLElement, isShown: boolean) => {
   if (isShown) {
@@ -28,10 +38,19 @@ const countRules = (count: number) => {
   return count === 1 ? '1 package' : `${count} packages`
 }
 
+const readFilter = () => {
+  return list?.dataset.filter ?? 'all'
+}
+
+const matchIsInList = (lists: readonly string[]) => {
+  return readFilter() === 'all' || lists.includes(readFilter())
+}
+
 const filterRows = (query: string) => {
-  const shown = rows.filter(({ element, name, use, isFamous }) => {
-    const isShown =
+  const shown = rows.filter(({ element, name, use, isFamous, lists }) => {
+    const isAsked =
       query === '' ? isFamous : name.includes(query) || use.includes(query)
+    const isShown = isAsked && matchIsInList(lists)
     setShown(element, isShown)
 
     return isShown
@@ -54,9 +73,8 @@ const readQuery = (target: HTMLFormElement) => {
 
 const openLinkedRow = () => {
   const id = decodeURIComponent(location.hash.slice(1))
-  const row = document.querySelector<HTMLElement>(
-    `.rules > li[id="${CSS.escape(id)}"]`
-  )
+  const target = document.querySelector(`.rules [id="${CSS.escape(id)}"]`)
+  const row = target?.closest<HTMLElement>('.rules > li') ?? null
 
   if (row !== null) {
     setShown(row, true)
@@ -79,11 +97,26 @@ const startSearch = (target: HTMLFormElement) => {
     history.replaceState(null, '', url)
     filterRows(query)
   })
+
+  for (const filter of filters) {
+    filter.addEventListener('click', () => {
+      if (list !== null) {
+        list.dataset.filter = filter.dataset.filter
+      }
+
+      for (const other of filters) {
+        other.setAttribute('aria-pressed', String(other === filter))
+      }
+
+      filterRows(readQuery(target))
+    })
+  }
+
   target.addEventListener('submit', (event) => {
     event.preventDefault()
   })
   filterRows(readQuery(target))
-  document.querySelector('.rules')?.toggleAttribute('data-ready', true)
+  list?.toggleAttribute('data-ready', true)
   openLinkedRow()
   addEventListener('hashchange', openLinkedRow)
 }
@@ -117,12 +150,16 @@ if (form !== null) {
 }
 
 showAll?.addEventListener('click', () => {
-  for (const { element } of rows) {
+  const shown = rows.filter(({ lists }) => {
+    return matchIsInList(lists)
+  })
+
+  for (const { element } of shown) {
     setShown(element, true)
   }
 
   if (status !== null) {
-    status.textContent = countRules(rows.length)
+    status.textContent = countRules(shown.length)
   }
 
   showAll.hidden = true

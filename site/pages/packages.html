@@ -2,10 +2,27 @@
 <p class="intro">
   plutot knows
   <!-- count -->
-  of them. Some rules are facts, such as an abandoned package. The others are
-  the opinion of one person, <code>viclafouch</code>: they say so, and stay off
-  until you ask for them.
+  packages, in two lists.
 </p>
+<div class="legend">
+  <section data-list="recommended">
+    <h2 class="badge">Recommended</h2>
+    <p><strong>Facts. On by default.</strong></p>
+    <p>Everybody can check why a package is here:</p>
+    <ul role="list">
+      <!-- reasons -->
+    </ul>
+  </section>
+  <section data-list="opinion">
+    <h2 class="badge">Opinion</h2>
+    <p><strong>A preference. Off by default.</strong></p>
+    <p>
+      These packages work. The author of plutot picks another one: native first,
+      then TanStack, then Rust.
+    </p>
+    <p><a href="/plutot/docs/rules/#start-from-a-list">Turn it on</a></p>
+  </section>
+</div>
 <form class="search" role="search">
   <label for="query">Name of a package</label>
   <input
@@ -18,8 +35,19 @@
     placeholder="lodash"
   />
 </form>
+<div class="filters" role="group" aria-label="Which list">
+  <button type="button" data-filter="all" aria-pressed="true">
+    All <span><!-- count --></span>
+  </button>
+  <button type="button" data-filter="recommended" aria-pressed="false">
+    Recommended <span><!-- facts --></span>
+  </button>
+  <button type="button" data-filter="opinion" aria-pressed="false">
+    Opinions <span><!-- opinions --></span>
+  </button>
+</div>
 <p class="count" role="status">A few of them:</p>
-<ul class="rules" role="list"><!-- rules --></ul>
+<ul class="rules" role="list" data-filter="all"><!-- rules --></ul>
 <button class="all" type="button">Show every package</button>
 <p class="nothing" hidden>
   No rule names it, so plutot lets it in.

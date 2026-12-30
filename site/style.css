@@ -694,7 +694,7 @@ button:active {
 :root:not([data-manager]) .variant:not([data-for='pnpm']),
 :root[data-manager] .for-name,
 :root:not([data-manager])
-  :is(.picker, .cases, [data-copy], .search, .count, .all),
+  :is(.picker, .cases, [data-copy], .search, .filters, .count, .all),
 :root[data-manager] .rules:not([data-ready]) > li:not([data-famous]) {
   display: none;
 }
@@ -1612,7 +1612,10 @@ input::placeholder {
   list-style: none;
 }
 
-.rules li {
+.rules > li {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  gap: 0.5rem 1.5rem;
   padding-block: 1.25rem;
   border-top: 1px solid var(--line);
 }
@@ -1653,25 +1656,116 @@ input::placeholder {
   overflow-wrap: anywhere;
 }
 
-.rules .use {
+.sheet .rules .use strong {
   color: var(--green);
-  font-weight: 700;
-}
-
-.rules .use::before {
-  color: var(--soft-ink);
-  content: 'rather ';
-  font-weight: 400;
-}
-
-.rules .native {
-  color: var(--soft-ink);
 }
 
 .rules .more {
   color: var(--soft-ink);
   font-size: 1rem;
-  font-style: italic;
+}
+
+[data-list='recommended'] {
+  --accent: var(--blue);
+}
+
+[data-list='opinion'] {
+  --accent: var(--violet);
+}
+
+.sheet .badge {
+  display: inline-block;
+  margin: 0;
+  padding: 0.125rem 0.75rem;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+[data-list='recommended'] .badge {
+  background: var(--accent);
+  color: var(--page);
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.legend section {
+  padding: 1.25rem 1.5rem;
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--accent) 11%, transparent);
+}
+
+.legend p {
+  margin: 0.5rem 0 0;
+}
+
+.legend ul {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend b {
+  display: inline-block;
+  min-width: 2.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.filters button {
+  padding: 0.375rem 1rem;
+  border: 2px solid var(--line);
+  background: none;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.filters span {
+  color: var(--soft-ink);
+  font-weight: 400;
+}
+
+.filters [aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+
+.advice + .advice {
+  margin-top: 1.25rem;
+}
+
+.rules[data-filter='recommended'] .advice[data-list='opinion'],
+.rules[data-filter='opinion'] .advice[data-list='recommended'] {
+  display: none;
+}
+
+.sheet .tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  margin-top: 0;
+}
+
+.tag {
+  color: var(--soft-ink);
 }
 
 .all[hidden] {
@@ -1759,6 +1853,11 @@ footer p:last-child {
 }
 
 @media (width < 50rem) {
+  .legend,
+  .rules > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .swap-heads {
     display: none;
   }
@@ -1905,6 +2004,15 @@ footer p:last-child {
   }
 
   .command code {
+    font-size: 0.875rem;
+  }
+
+  .filters {
+    gap: 0.25rem;
+  }
+
+  .filters button {
+    padding-inline: 0.5rem;
     font-size: 0.875rem;
   }
 
