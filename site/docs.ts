@@ -8,6 +8,14 @@ export const DOCS = [
       'Look at your project first, then set plutot up in one command.'
   },
   {
+    folder: 'docs/how/',
+    file: 'how.md',
+    name: 'How it works',
+    accent: 'teal',
+    description:
+      'What happens during an install, and where plutot plugs into each package manager.'
+  },
+  {
     folder: 'docs/clean/',
     file: 'clean.md',
     name: 'Clean your project',

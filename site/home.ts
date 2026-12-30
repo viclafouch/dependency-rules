@@ -27,6 +27,33 @@ const HOLDS: readonly { what: string; tools: readonly Tool[] }[] = [
     ]
   }
 ]
+const STEPS = [
+  {
+    title: 'Plug it in, once',
+    text: 'One command adds a check to your package manager, for the whole team.',
+    screen: [
+      '<span class="typed">$ plutot init</span>',
+      '<span class="allowed">✓ Installs follow your rules.</span>'
+    ]
+  },
+  {
+    title: 'Each install asks plutot',
+    text: 'It compares the new packages with your rules. Those you have stay.',
+    screen: [
+      '<span class="typed">$ pnpm add zod moment</span>',
+      '<span class="detail">zod: no rule. moment: one rule.</span>'
+    ]
+  },
+  {
+    title: 'A refusal stops it',
+    text: 'The install fails, and says what to use. Your agent reads it, and goes on.',
+    screen: [
+      '<span class="refused">✗ moment is not used here.</span>',
+      '<span class="instead">Use instead: Temporal</span>'
+    ]
+  }
+] as const
+
 const DEPENDENCIES = [
   { name: 'axios', version: '^1.13.2', isDropped: true },
   { name: 'dotenv', version: '^17.2.3', isDropped: true },
@@ -47,6 +74,18 @@ export const printHolds = () => {
   })
 
   return `<ul class="holds" role="list">${columns.join('')}<li class="ours"><h3>What comes in</h3><ul role="list"><li><img src="/plutot/icon.svg" alt="" width="24" height="24">plutot</li></ul></li></ul>`
+}
+
+export const printSteps = () => {
+  const steps = STEPS.map(({ title, text, screen }) => {
+    const lines = screen.map((line) => {
+      return `<span class="line">${line}</span>`
+    })
+
+    return `<li><div class="terminal"><pre>${lines.join('')}</pre></div><h3>${title}</h3><p>${text}</p></li>`
+  })
+
+  return `<ol class="steps">${steps.join('')}</ol>`
 }
 
 export const printDiff = () => {

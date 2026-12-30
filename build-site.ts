@@ -20,7 +20,7 @@ import {
 import recommended from './recommended.json' with { type: 'json' }
 import { DOCS, printSidebar, readAccent } from './site/docs.ts'
 import { FONT_FILES } from './site/fonts.ts'
-import { printDiff, printHolds } from './site/home.ts'
+import { printDiff, printHolds, printSteps } from './site/home.ts'
 import {
   escapeHtml,
   fill,
@@ -280,6 +280,7 @@ const home: Page = {
     closingCommand: printHeroCommand(),
     holds: printHolds(),
     diff: printDiff(),
+    steps: printSteps(),
     opinionatedCount: String(Object.keys(opinionated.rules).length),
     recommendedCount: String(Object.keys(recommended.rules).length),
     session: SESSION,
