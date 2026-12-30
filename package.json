@@ -1,16 +1,19 @@
 {
   "name": "plutot",
   "version": "0.0.0",
-  "description": "Decide which packages get installed. npm, pnpm, Bun and aube refuse the others at install time, and name what to use instead, what to remove, or what to update.",
+  "description": "Decide which packages get installed. npm, pnpm, Bun and aube refuse the others, for your AI agents and your team, and name what to use instead, remove or update.",
   "keywords": [
     "agents",
+    "ai-agents",
     "aube",
     "bun",
     "config",
     "dependencies",
+    "dependency-management",
     "guardrails",
     "install",
     "npm",
+    "package-manager",
     "pnpm",
     "rules"
   ],
@@ -28,18 +31,22 @@
   "files": [
     "THIRD_PARTY_LICENSES",
     "dist",
-    "recommended.json",
-    "skills",
-    "viclafouch"
+    "rules",
+    "skills"
   ],
   "type": "module",
   "sideEffects": false,
+  "imports": {
+    "#rules/*": "./rules/*",
+    "#src/*": "./src/*",
+    "#tests/*": "./tests/*"
+  },
   "exports": {
     ".": "./dist/index.mjs",
-    "./recommended.json": "./recommended.json",
+    "./recommended.json": "./rules/recommended.json",
     "./package.json": "./package.json",
     "./npm": "./dist/npm.mjs",
-    "./viclafouch/opinionated.json": "./viclafouch/opinionated.json"
+    "./viclafouch/opinionated.json": "./rules/viclafouch/opinionated.json"
   },
   "scripts": {
     "build": "tsdown",
@@ -52,9 +59,9 @@
     "fallow": "fallow --skip-analyses health && fallow health --css --complexity --format compact && fallow dead-code --production --only-rules unused-file,unused-deps,misplaced-deps && fallow security",
     "test": "vitest run",
     "prepublishOnly": "pnpm run check",
-    "site": "node build-site.ts",
-    "advice": "node check-advice.ts",
-    "benchmark": "tsdown && node tests/benchmark.ts"
+    "website": "node website/build.ts",
+    "advice": "node scripts/check-advice.ts",
+    "benchmark": "tsdown && node scripts/benchmark.ts"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",

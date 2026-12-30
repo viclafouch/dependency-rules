@@ -1,8 +1,6 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
   "extends": "npm:@viclafouch/fallow-config/published.jsonc",
-  // The build of the site copies it, and no file imports it.
-  "entry": ["site/style.css"],
   "rules": {
     // Fallow 4.1 turned it down to `warn`.
     "unused-file": "error"

@@ -1,5 +1,5 @@
 {
   "extends": "@viclafouch/tsconfig/node.json",
   "compilerOptions": { "lib": ["esnext", "dom", "dom.iterable"] },
-  "include": ["*.ts", "site/*.ts", "src/*.ts", "tests/*.ts"]
+  "include": ["*.ts", "scripts", "src", "tests", "website"]
 }

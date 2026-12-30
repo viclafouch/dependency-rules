@@ -10,7 +10,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'googleapis/release-please-action@v5.0.4'
         - 'pnpm/setup@v3.2.0'
-    '.github/workflows/site.yml':
+    '.github/workflows/website.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/deploy-pages@v5.0.1'
         - 'actions/upload-pages-artifact@v5.0.1'

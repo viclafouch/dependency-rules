@@ -2,18 +2,26 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import recommended from '../recommended.json' with { type: 'json' }
-import type { Config, Rule } from '../src/config.ts'
-import { describeRefusals, judge, type Refusal } from '../src/find-refusals.ts'
-import { loadRules } from '../src/load-rules.ts'
-import { createTargetReader } from '../src/target.ts'
-import opinionated from '../viclafouch/opinionated.json' with { type: 'json' }
-import { createTestFolder, writeFiles } from './temporary-folder.ts'
+import recommended from '../rules/recommended.json' with { type: 'json' }
+import opinionated from '../rules/viclafouch/opinionated.json' with { type: 'json' }
+import { createTargetReader } from '../src/project/target.ts'
+import type { Config, Rule } from '../src/rules/config.ts'
+import {
+  describeRefusals,
+  judge,
+  type Refusal
+} from '../src/rules/find-refusals.ts'
+import { loadRules } from '../src/rules/load-rules.ts'
+import { createTestFolder, writeFiles } from './helpers/temporary-folder.ts'
 
 const LIST = 'viclafouch/opinionated@latest'
 const COMPANY_LIST = '@acme/plutot-config'
 
 const SHORTEST_REASON = 20
+const DATED = [
+  /\d\s*(?:%|x\b|[kmg]i?b\b|(?:kilo|mega)?bytes|[nµm]s\b|(?:milli)?seconds|times|frames|stars|downloads)|\d\s+s\b/iu,
+  /(?<!-)\b(?:alpha|beta|experimental|in preview|release candidate)\b(?! from \d{4})/iu
+]
 const TEXT_SCHEMA = z.string().min(1)
 const RULE_SCHEMA = z.strictObject({
   use: TEXT_SCHEMA,
@@ -122,7 +130,7 @@ describe(loadRules, () => {
     expect(online.get('moment')).toStrictEqual({ use: 'A' })
     expect(offline).toStrictEqual(online)
     expect(fetchList).toHaveBeenCalledWith(
-      'https://raw.githubusercontent.com/viclafouch/plutot/main/viclafouch/opinionated.json',
+      'https://raw.githubusercontent.com/viclafouch/plutot/main/rules/viclafouch/opinionated.json',
       expect.objectContaining({ redirect: 'error' })
     )
   })
@@ -402,6 +410,30 @@ describe('the lists of the package', () => {
       z.record(z.string(), RULE_SCHEMA).safeParse(list.rules).success
     ).toBe(true)
   })
+
+  it.each([
+    { list: recommended, name: 'recommended' },
+    { list: opinionated, name: 'opinionated' }
+  ])(
+    'give no measure and no status that the next release makes false, in $name',
+    ({ list }) => {
+      const dated = Object.entries<Rule>(list.rules).filter(
+        ([, { use = '', otherwise = '', why = '' }]) => {
+          const text = [use, otherwise, why].join(' ')
+
+          return DATED.some((pattern) => {
+            return pattern.test(text)
+          })
+        }
+      )
+
+      expect(
+        dated.map(([name]) => {
+          return name
+        })
+      ).toStrictEqual([])
+    }
+  )
 
   it.each([
     ['the newest', readNewest],

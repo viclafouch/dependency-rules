@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-import { describeOldNode } from './oldest-node.ts'
+import { describeOldNode } from './managers/oldest-node.ts'
 
 const oldNode = describeOldNode()
 
 if (oldNode === null) {
-  const { runCommand } = await import('./commands.ts')
+  const { runCommand } = await import('./commands/commands.ts')
   await runCommand()
 } else {
   console.error(

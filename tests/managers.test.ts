@@ -4,8 +4,8 @@ import {
   createSandboxTest,
   createWebManifest,
   MANAGERS
-} from './project.ts'
-import { MANAGER_NAME } from './run.ts'
+} from './helpers/project.ts'
+import { MANAGER_NAME } from './helpers/run.ts'
 
 const REFUSAL = 'moment (apps/web) is not used in this project'
 

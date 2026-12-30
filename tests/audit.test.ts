@@ -1,5 +1,9 @@
 import { describe, expect } from 'vitest'
-import { createSandboxTest, createWebManifest, MANAGERS } from './project.ts'
+import {
+  createSandboxTest,
+  createWebManifest,
+  MANAGERS
+} from './helpers/project.ts'
 
 describe.each(
   [

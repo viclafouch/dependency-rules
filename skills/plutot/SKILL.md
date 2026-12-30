@@ -32,11 +32,11 @@ When the replacement cannot do the job, tell the user what is missing, and wait:
 3. Report every package of the list in a table: what it does here, the replacement that fits, and the work, from tiny to large. Start with those that need no new package. Name the upgrades that a replacement needs, and what each one lets the project remove. Say so when a replacement does not fit this project.
 4. Let the user choose what to replace, and whether to set plutot up.
 
-`plutot check --node 26 --browsers "last 1 version"` shows what newer versions would bring.
+To see what an upgrade would bring, name the versions that the project could move to, such as `plutot check --node 26 --browsers "last 1 version"`.
 
 ## Set it up
 
-Once the user agrees, run `plutot init` at the root, beside the lockfile. It adds a dev dependency, `plutot.config.ts` (`.mts` without `"type": "module"`) and one setting of the package manager, then runs an install. All of it goes in the commit. The packages that the project already has stay.
+Once the user agrees, run `plutot init` at the root, beside the lockfile. It adds a dev dependency, `plutot.config.ts` (`.mts` without `"type": "module"`) and one setting of the package manager, then runs an install. It is done once it prints `✓ Each install now follows`, and all that it wrote is in the commit. The packages that the project already has stay.
 
 ## Write a rule
 

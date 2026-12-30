@@ -63,7 +63,7 @@ jobs:
           save-cache: ${{ github.ref == 'refs/heads/main' }}
       - run: pnpm run build
       - run: pnpm run test
-      - run: pnpm run site
+      - run: pnpm run website
 
   # The oldest versions that the README and `engines` name. The other jobs run the latest ones.
   oldest:

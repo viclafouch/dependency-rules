@@ -1,17 +1,17 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import recommended from '../recommended.json' with { type: 'json' }
-import type { Rule } from '../src/config.ts'
-import { BROWSER_NAMES, type BrowserName } from '../src/needs.ts'
-import { createTargetReader } from '../src/target.ts'
+import recommended from '../rules/recommended.json' with { type: 'json' }
+import opinionated from '../rules/viclafouch/opinionated.json' with { type: 'json' }
+import { BROWSER_NAMES, type BrowserName } from '../src/project/needs.ts'
+import { createTargetReader } from '../src/project/target.ts'
 import {
   compareVersions,
   OLDEST_VERSION,
   parseVersion
-} from '../src/version.ts'
-import opinionated from '../viclafouch/opinionated.json' with { type: 'json' }
-import { createTestFolder } from './temporary-folder.ts'
+} from '../src/project/version.ts'
+import type { Rule } from '../src/rules/config.ts'
+import { createTestFolder } from './helpers/temporary-folder.ts'
 
 const DAY = new Date('2026-12-29')
 const NAMES_OF_BROWSER = {
