@@ -50,6 +50,86 @@
       "why": "The browser opens the box above the page, closes it, and keeps it beside its button.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Anchor_positioning"
     },
+    "@formatjs/intl-displaynames": {
+      "use": "Intl.DisplayNames",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "81",
+          "firefox": "86",
+          "safari": "14.5"
+        }
+      },
+      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DisplayNames"
+    },
+    "@formatjs/intl-listformat": {
+      "use": "Intl.ListFormat",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "79",
+          "safari": "14.5"
+        }
+      },
+      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/ListFormat"
+    },
+    "@formatjs/intl-locale": {
+      "use": "Intl.Locale",
+      "builtIn": true,
+      "needs": {
+        "node": "24",
+        "browsers": {
+          "chrome": "130",
+          "firefox": "153",
+          "safari": "17"
+        }
+      },
+      "why": "It is built into your browsers and your Node.js now, week data included, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Locale"
+    },
+    "@formatjs/intl-pluralrules": {
+      "use": "Intl.PluralRules",
+      "builtIn": true,
+      "needs": {
+        "node": "19",
+        "browsers": {
+          "chrome": "106",
+          "firefox": "116",
+          "safari": "15.4"
+        }
+      },
+      "why": "It is built into your browsers and your Node.js now, ranges included, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules"
+    },
+    "@formatjs/intl-relativetimeformat": {
+      "use": "Intl.RelativeTimeFormat",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "79",
+          "firefox": "79",
+          "safari": "14"
+        }
+      },
+      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/RelativeTimeFormat"
+    },
+    "@formatjs/intl-segmenter": {
+      "use": "Intl.Segmenter",
+      "builtIn": true,
+      "needs": {
+        "browsers": {
+          "chrome": "87",
+          "firefox": "125",
+          "safari": "14.5"
+        }
+      },
+      "why": "Intl.Segmenter is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter"
+    },
     "@fortawesome/*": {
       "use": "lucide-react",
       "why": "This rule is about one family of icons for the whole app, more than about a better one. Lucide ships only the icons that you import. Simple Icons has the logos of brands. Outside React, take the Lucide package of your framework, such as lucide-react-native.",

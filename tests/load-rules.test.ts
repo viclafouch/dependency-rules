@@ -367,18 +367,18 @@ describe('the lists of the package', () => {
     })
     const { refusals, later } = judge(
       createDependencies([
-        '@formatjs/intl-pluralrules',
         '@js-temporal/polyfill',
         'moment',
-        'request'
+        'request',
+        'url-parse'
       ]),
       new Map<string, Rule>(Object.entries(recommended.rules)),
       createTargetReader(project, { node: '26' })
     )
 
     expect(listNames(later)).toStrictEqual([
-      '@formatjs/intl-pluralrules',
-      '@js-temporal/polyfill'
+      '@js-temporal/polyfill',
+      'url-parse'
     ])
     expect(refusals).toMatchObject([
       {
