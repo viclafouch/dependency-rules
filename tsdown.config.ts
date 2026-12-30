@@ -24,11 +24,16 @@ const shared = {
 export default defineConfig([
   {
     ...shared,
-    entry: ['src/index.ts', 'src/npm.ts', 'src/pnpm-hooks.ts', 'src/cli.ts']
+    entry: {
+      cli: 'src/cli.ts',
+      index: 'src/index.ts',
+      npm: 'src/managers/npm.ts',
+      'pnpm-hooks': 'src/managers/pnpm-hooks.ts'
+    }
   },
   {
     // The standalone pnpm 10 cannot load an ES module, whatever is in it.
-    entry: ['src/pnpm.ts'],
+    entry: { pnpm: 'src/managers/pnpm.ts' },
     format: 'cjs',
     dts: false,
     clean: false,

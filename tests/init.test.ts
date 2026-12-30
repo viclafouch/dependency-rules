@@ -1,10 +1,10 @@
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { listDockerfilesWithout } from '../src/dockerfiles.ts'
-import { init } from '../src/init.ts'
-import { findProjectDir } from '../src/load-rules.ts'
-import { createTestFolder } from './temporary-folder.ts'
+import { listDockerfilesWithout } from '../src/commands/dockerfiles.ts'
+import { init } from '../src/commands/init.ts'
+import { findProjectDir } from '../src/project/find-folders.ts'
+import { createTestFolder } from './helpers/temporary-folder.ts'
 
 const listFiles = (folder: string) => {
   return readdirSync(folder, { recursive: true, encoding: 'utf8' }).toSorted()

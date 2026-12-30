@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { globSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { CLI } from './project.ts'
+import { CLI } from './helpers/project.ts'
 
 const ROOT = join(import.meta.dirname, '..')
 const COMMAND = /\bplutot (?:check|init)\b[^`\n]*/gu
@@ -17,8 +17,8 @@ describe('what an agent reads', () => {
   it.each([
     'README.md',
     'skills/plutot/SKILL.md',
-    'site/llms.txt',
-    ...globSync('site/docs/*.md', { cwd: ROOT })
+    'website/llms.txt',
+    ...globSync('website/docs/*.md', { cwd: ROOT })
   ])('names only options that exist, in %s', (file) => {
     const options = [...read(file).matchAll(COMMAND)].flatMap(([command]) => {
       return [...command.matchAll(OPTION)].map(([option]) => {
@@ -34,7 +34,7 @@ describe('what an agent reads', () => {
   })
 
   it('keeps the sections of llms.txt for links, as its format asks', () => {
-    const [, ...sections] = read('site/llms.txt').split(/^## .*$/mu)
+    const [, ...sections] = read('website/llms.txt').split(/^## .*$/mu)
     const lines = sections.join('\n').split('\n').filter(Boolean)
 
     expect(sections).not.toHaveLength(0)

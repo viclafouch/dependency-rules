@@ -2,10 +2,13 @@ import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { type Dependency, listDependencies } from '../src/dependencies.ts'
-import { keepNew, readCommitted } from '../src/history.ts'
-import { readLockedDependencies } from '../src/locked.ts'
-import { createTestFolder, writeFiles } from './temporary-folder.ts'
+import {
+  type Dependency,
+  listDependencies
+} from '../src/project/dependencies.ts'
+import { keepNew, readCommitted } from '../src/project/history.ts'
+import { readLockedDependencies } from '../src/project/locked.ts'
+import { createTestFolder, writeFiles } from './helpers/temporary-folder.ts'
 
 const listNames = async (files: Readonly<Record<string, string>>) => {
   const { dependencies } = await listDependencies(createTestFolder(files))

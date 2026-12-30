@@ -1,5 +1,5 @@
 import { describe, expect } from 'vitest'
-import { createSandboxTest, MANAGERS } from './project.ts'
+import { createSandboxTest, MANAGERS } from './helpers/project.ts'
 
 const it = createSandboxTest(MANAGERS.npm)
 

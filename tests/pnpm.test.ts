@@ -6,7 +6,7 @@ import {
   createWebManifest,
   MANAGERS,
   RULES
-} from './project.ts'
+} from './helpers/project.ts'
 
 const REFUSAL = 'moment (apps/web) is not used in this project'
 

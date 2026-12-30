@@ -2,8 +2,8 @@ import { spawnSync } from 'node:child_process'
 import { mkdirSync, renameSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { CLI } from './project.ts'
-import { createTestFolder, writeFiles } from './temporary-folder.ts'
+import { CLI } from './helpers/project.ts'
+import { createTestFolder, writeFiles } from './helpers/temporary-folder.ts'
 
 const run = (folder: string, program: string, args: readonly string[]) => {
   const { stdout, stderr, status } = spawnSync(program, args, {

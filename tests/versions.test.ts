@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { readManifest } from '../src/manifest.ts'
+import { readManifest } from '../src/project/manifest.ts'
 
 const BIN = join(import.meta.dirname, '../node_modules/.bin')
 

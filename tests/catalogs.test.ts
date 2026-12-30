@@ -1,8 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect } from 'vitest'
-import { parseTolerantly } from '../src/manifest.ts'
-import { createSandboxTest, createWebManifest, MANAGERS } from './project.ts'
+import { parseTolerantly } from '../src/project/manifest.ts'
+import {
+  createSandboxTest,
+  createWebManifest,
+  MANAGERS
+} from './helpers/project.ts'
 
 const NO_RULES = 'export default { rules: {} }'
 const RULES = "export default { rules: { moment: { use: 'Temporal' } } }"

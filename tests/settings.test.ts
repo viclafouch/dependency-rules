@@ -2,8 +2,12 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parse } from 'yaml'
-import { aubeSettings, bunSettings, pnpmSettings } from '../src/settings.ts'
-import { createTestFolder } from './temporary-folder.ts'
+import {
+  aubeSettings,
+  bunSettings,
+  pnpmSettings
+} from '../src/commands/settings.ts'
+import { createTestFolder } from './helpers/temporary-folder.ts'
 
 const ENTRY = 'node_modules/.pnpm-config/plutot/dist/pnpm.cjs'
 

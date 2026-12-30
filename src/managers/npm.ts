@@ -1,0 +1,34 @@
+import { listDependencies } from '#src/project/dependencies.ts'
+import { readCommitted } from '#src/project/history.ts'
+import { readLockedDependencies } from '#src/project/locked.ts'
+import { createRefusalError } from '#src/rules/find-refusals.ts'
+import { refuseNew } from '#src/rules/refuse.ts'
+import { dropRemoved, listAsked } from './command.ts'
+import { leaveProof } from './proof.ts'
+
+export const refuseNewPackages = async (projectDir: string) => {
+  leaveProof()
+  const args = process.argv.slice(2)
+  const command = process.env.npm_command
+  const { dependencies, workspaces } = await listDependencies(projectDir)
+  const committed = readCommitted(projectDir, workspaces)
+  const asked = listAsked({
+    command,
+    args,
+    shellDir: process.cwd(),
+    projectDir,
+    workspaces
+  })
+  const refusals = await refuseNew({
+    dependencies: dropRemoved([...dependencies, ...asked], command, args),
+    projectDir,
+    committed,
+    readLocked: async () => {
+      return readLockedDependencies(projectDir, 'npm')
+    }
+  })
+
+  if (refusals.length > 0) {
+    throw createRefusalError(refusals)
+  }
+}

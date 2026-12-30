@@ -3,10 +3,10 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { readManifest } from '../src/manifest.ts'
-import { describeOldNode } from '../src/oldest-node.ts'
-import { refuseInstall, rememberInstall } from '../src/pnpm-hooks.ts'
-import { createTestFolder } from './temporary-folder.ts'
+import { describeOldNode } from '../src/managers/oldest-node.ts'
+import { refuseInstall, rememberInstall } from '../src/managers/pnpm-hooks.ts'
+import { readManifest } from '../src/project/manifest.ts'
+import { createTestFolder } from './helpers/temporary-folder.ts'
 
 const ROOT = join(import.meta.dirname, '..')
 const manifest = readManifest(join(ROOT, 'package.json'))
