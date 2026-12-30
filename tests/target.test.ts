@@ -175,6 +175,26 @@ describe(createTargetReader, () => {
       'Node.js 24.4,'
     ],
     ['.nvmrc', { '.nvmrc': '# since 2024\nv24\n' }, 'Node.js 24,'],
+    [
+      'the first version of an open range',
+      { 'package.json': '{"engines":{"node":">=22"}}' },
+      'Node.js 22.0,'
+    ],
+    [
+      'the first version that a caret lets in',
+      { 'package.json': '{"engines":{"node":"^22 || >=24"}}' },
+      'Node.js 22.0,'
+    ],
+    [
+      'the latest version of a line',
+      { 'package.json': '{"engines":{"node":"22.x"}}' },
+      'Node.js 22,'
+    ],
+    [
+      'the latest version of a line after an equals sign',
+      { 'package.json': '{"engines":{"node":"=22"}}' },
+      'Node.js 22,'
+    ],
     ['the name of a line', { '.nvmrc': 'lts/hydrogen' }, 'Node.js 18,'],
     [
       'a range with no oldest version',

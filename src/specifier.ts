@@ -9,7 +9,11 @@ const ALIASED_PACKAGE = new RegExp(
   `^npm:${NOT_A_VERSION}(?<name>${PACKAGE_NAME})(?:@.*)?$`,
   'u'
 )
-const LOCKED_PACKAGE = new RegExp(`^(?<name>${PACKAGE_NAME})@`, 'u')
+const SSH_ADDRESS = String.raw`(?:git@[\w.-]+|[\w.-]+@[\w-]+(?:\.[\w-]+)+):(?!//|\d+\.\d+\.\d+)`
+const LOCKED_PACKAGE = new RegExp(
+  `^(?!${SSH_ADDRESS})(?<name>${PACKAGE_NAME})@`,
+  'u'
+)
 
 export const matchIsPackageName = (text: string) => {
   return VALID_NAME.test(text)

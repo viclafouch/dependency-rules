@@ -28,13 +28,16 @@ const FOLDER_OPTIONS = [
   '--prefix',
   '-C'
 ] as const satisfies readonly string[]
-const WORKSPACE_OPTIONS = [
-  '--workspace',
-  '-w',
+const FILTER_OPTIONS = [
   '--filter',
   '--filter-prod',
   '-F'
 ] as const satisfies readonly string[]
+const WORKSPACE_OPTIONS_OF_NPM = [
+  '--workspace',
+  '-w'
+] as const satisfies readonly string[]
+const WORKSPACE_OPTIONS = [...WORKSPACE_OPTIONS_OF_NPM, ...FILTER_OPTIONS]
 
 type AskedParams = {
   command: string | undefined
@@ -68,12 +71,21 @@ export const readParentCommand = () => {
   }
 }
 
+const matchFollows = (
+  args: readonly string[],
+  index: number,
+  options: readonly string[]
+) => {
+  return options.includes(args[index - 1] ?? '')
+}
+
 export const readCommandName = (args: readonly string[]) => {
-  return args.find((argument) => {
+  return args.find((argument, index) => {
     return (
-      REMOVE_COMMANDS.has(argument) ||
-      UPDATE_COMMANDS.has(argument) ||
-      INSTALL_COMMANDS.has(argument)
+      (REMOVE_COMMANDS.has(argument) ||
+        UPDATE_COMMANDS.has(argument) ||
+        INSTALL_COMMANDS.has(argument)) &&
+      !matchFollows(args, index, [...FILTER_OPTIONS, ...FOLDER_OPTIONS])
     )
   })
 }
@@ -212,12 +224,10 @@ export const listAsked = (params: AskedParams): Dependency[] => {
     return INSTALL_COMMANDS.has(argument)
   })
   const asked = params.args.flatMap((argument, index) => {
-    const isValueOfOption = [...WORKSPACE_OPTIONS, ...FOLDER_OPTIONS].some(
-      (option) => {
-        return params.args[index - 1] === option
-      }
-    )
-
+    const isValueOfOption = matchFollows(params.args, index, [
+      ...WORKSPACE_OPTIONS,
+      ...FOLDER_OPTIONS
+    ])
     const name =
       isValueOfOption || index === commandIndex
         ? undefined

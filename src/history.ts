@@ -131,6 +131,7 @@ export const readCommitted = async (
 
   return {
     commit,
+    texts,
     asked: new Set(workspaces),
     dependencies: await parseDependencies(texts),
     workspaces: new Set(known),
@@ -312,7 +313,15 @@ export const keepNew = async (params: KeepNewParams) => {
     }
   )
 
-  return arrivals.length === 0
-    ? known
-    : [...known, ...(await dropMoved(arrivals, projectDir, head.commit))]
+  if (arrivals.length === 0) {
+    return known
+  }
+
+  const added = await dropMoved(arrivals, {
+    projectDir,
+    commit: head.commit,
+    readCommittedVersion: await readCommittedCatalogs(head.texts)
+  })
+
+  return [...known, ...added]
 }

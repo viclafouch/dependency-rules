@@ -120,6 +120,14 @@ export const matchHasInCatalog = async (yamlText: string, name: string) => {
   })
 }
 
+export const readCatalogs = async (projectDir: string) => {
+  try {
+    return createCatalogReader(await readSettings(projectDir))
+  } catch {
+    return createCatalogReader([])
+  }
+}
+
 export const readWorkspaces = async (projectDir: string) => {
   const settings = await readSettings(projectDir)
   const patterns = settings.flatMap(({ packages }) => {
