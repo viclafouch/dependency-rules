@@ -55,7 +55,7 @@ const applyRule = (
     })
 
   if (isAllowed) {
-    return 'allowed'
+    return 'approved'
   }
 
   if (
@@ -82,12 +82,15 @@ export const judge = (
     const rule = findRule(dependency, rules)
     const answer =
       rule === undefined || rule === 'allow'
-        ? 'allowed'
+        ? 'free'
         : applyRule(dependency, rule, readTarget)
 
     if (typeof answer === 'object') {
       refusals.push({ ...dependency, rule: answer })
-    } else if (!matchIsApproved(dependency, approved)) {
+    } else if (
+      answer !== 'approved' &&
+      !matchIsApproved(dependency, approved)
+    ) {
       refusals.push({ ...dependency, rule: NOT_APPROVED })
     } else if (answer === 'later' && typeof rule === 'object') {
       later.push({ ...dependency, rule })

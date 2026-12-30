@@ -38,7 +38,7 @@ const WORKSPACE_OPTIONS_OF_NPM = [
   '-w'
 ] as const satisfies readonly string[]
 const WORKSPACE_OPTIONS = [...WORKSPACE_OPTIONS_OF_NPM, ...FILTER_OPTIONS]
-export const OPTIONS_WITH_A_FOLDER: ReadonlySet<string> = new Set([
+const OPTIONS_WITH_A_FOLDER: ReadonlySet<string> = new Set([
   ...WORKSPACE_OPTIONS,
   ...FOLDER_OPTIONS
 ])

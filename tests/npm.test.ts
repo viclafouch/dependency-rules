@@ -31,9 +31,11 @@ describe('the command line of npm', () => {
     'npm install -D moment-timezone',
     'npm install --omit optional --loglevel error --save-exact moment-timezone',
     'npm install -w web --legacy-peer-deps moment-timezone',
+    'npm install --tag latest --fetch-retries 2 moment-timezone',
+    'npm install --audit false --save true moment-timezone',
     'npm install --no-audit --no-fund'
   ])('takes no option for a package in `%s`', async (command, { sandbox }) => {
-    const project = sandbox.copyTemplate(`options-${command.length}`)
+    const project = sandbox.copyTemplate(command.replaceAll(/\W+/gu, '-'))
     project.write({
       'plutot.config.ts': "export default { allowOnly: ['moment-timezone'] }"
     })

@@ -110,9 +110,14 @@ const git = (folder: string, args: readonly string[]) => {
 const checkBranch = (dependencies: Readonly<Record<string, string>>) => {
   const folder = createTestFolder({
     'package.json': '{ "workspaces": ["apps/*"] }',
-    'apps/old/package.json': '{ "dependencies": { "react": "19" } }',
+    'pnpm-workspace.yaml': "catalog:\n  dates: 'npm:date-fns@4'\n",
+    'apps/old/package.json':
+      '{ "dependencies": { "react": "19", "dates": "catalog:" } }',
     'apps/web/package.json': '{}',
-    'plutot.config.mjs': 'export default { allowOnly: [] }'
+    'plutot.config.mjs': `export default {
+      allowOnly: [],
+      rules: { late: { use: 'x', needs: { node: '99' }, allowIn: ['apps/api'] } }
+    }`
   })
   git(folder, ['init', '-q', '-b', 'main'])
   git(folder, ['add', '-A'])
@@ -130,13 +135,16 @@ describe('plutot check --base with allowOnly', () => {
   it.each([
     ['a package of a workspace that is gone', { react: '19' }],
     ['a folder', { a: '../../libs/a', b: './b', c: 'file:../c', d: 'link:d' }],
-    ['a workspace', { a: 'workspace:*' }]
+    ['a workspace', { a: 'workspace:*' }],
+    ['a line of the catalog', { dates: 'catalog:' }]
   ])('lets in %s', (_title, dependencies) => {
     expect(checkBranch(dependencies)).toBe(0)
   })
 
   it.each([
     ['a new package', { zod: '4' }],
+    ['the package that has the name of an alias', { dates: '1' }],
+    ['a package that its rule allows elsewhere', { late: '1' }],
     ['a new package under a known name', { react: 'npm:preact@10' }],
     ['an archive', { a: 'file:../a.tgz' }],
     ['an archive in capitals', { a: './a.TGZ' }],

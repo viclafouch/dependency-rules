@@ -60,11 +60,7 @@ const mergeRules = (known: Rule, rule: Rule): Rule => {
 
 const listAllowed = (rules: ParsedConfig['rules']) => {
   return rules.flatMap(([name, rule]) => {
-    return rule === 'allow' ||
-      rule.allowIn !== undefined ||
-      rule.allowFrom !== undefined
-      ? [name]
-      : []
+    return rule === 'allow' ? [name] : []
   })
 }
 

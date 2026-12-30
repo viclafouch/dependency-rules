@@ -79,9 +79,8 @@ const listManifestsThatName = async (
 }
 
 export const listCommittedNames = async (
-  projectDir: string,
-  commit: string,
-  dependencies: readonly Dependency[]
+  dependencies: readonly Dependency[],
+  { projectDir, commit, readCommittedVersion }: LastCommit
 ) => {
   const manifests = await readRevisions(
     projectDir,
@@ -89,7 +88,11 @@ export const listCommittedNames = async (
   )
 
   return manifests.flatMap(({ text }) => {
-    return readDependencies(parseTolerantly(text), '.').map(({ name }) => {
+    return readDependencies(
+      parseTolerantly(text),
+      '.',
+      readCommittedVersion ?? undefined
+    ).map(({ name }) => {
       return name
     })
   })

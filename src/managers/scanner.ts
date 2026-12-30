@@ -32,7 +32,9 @@ const listAskedOfBun = (params: ReadAskedParams): Dependency[] => {
     return requestedRange !== undefined &&
       args.some((argument) => {
         return (
-          argument === requestedRange || argument.endsWith(`@${requestedRange}`)
+          argument === requestedRange ||
+          (requestedRange.includes('/') &&
+            argument.endsWith(`@${requestedRange}`))
         )
       })
       ? [`${name}@${requestedRange}`]

@@ -7,7 +7,7 @@ import {
 } from './dependencies.ts'
 import { git, readRevisions } from './git.ts'
 import { parseTolerantly } from './manifest.ts'
-import { dropMoved, EVERY_MANIFEST } from './moved.ts'
+import { dropMoved, EVERY_MANIFEST, listCommittedNames } from './moved.ts'
 import {
   createCatalogReader,
   createSettings,
@@ -216,6 +216,18 @@ const dropKnown = (
 
   return dependencies.filter((dependency) => {
     return !names.has(toKey(dependency)) && !lines.has(toLineKey(dependency))
+  })
+}
+
+export const readNamesIn = async (
+  dependencies: readonly Dependency[],
+  projectDir: string,
+  { commit, texts }: Committed
+) => {
+  return listCommittedNames(dependencies, {
+    projectDir,
+    commit,
+    readCommittedVersion: await readCommittedCatalogs(texts)
   })
 }
 

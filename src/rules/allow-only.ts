@@ -1,6 +1,5 @@
 import type { Dependency } from '#src/project/dependencies.ts'
-import type { Committed } from '#src/project/history.ts'
-import { listCommittedNames } from '#src/project/moved.ts'
+import { type Committed, readNamesIn } from '#src/project/history.ts'
 import { readWorkspaceNames } from '#src/project/workspaces.ts'
 import type { Rule } from './config.ts'
 
@@ -11,7 +10,7 @@ export const NOT_APPROVED = {
 } as const satisfies Rule
 
 const LOCAL_FOLDER =
-  /^(?:(?:workspace|link|portal):|(?:file:|~\/|\/|\.{1,2}(?:\/|$))(?!.*\.(?:tar|tgz|tar\.gz)$))/iu
+  /^(?:(?:workspace|link|portal):|(?:file:|~\/|\/|[a-z]:[\\/]|\.{1,2}(?:[\\/]|$))(?!.*\.(?:tar|tgz|tar\.gz)$))/iu
 
 export const matchIsApproved = (
   { name, specifier }: Dependency,
@@ -57,7 +56,7 @@ export const approveWhatIsThere = async ({
   const last = await committed
   const known =
     last?.hasCommit === true && last.texts.root !== null
-      ? await listCommittedNames(projectDir, last.commit, unknown)
+      ? await readNamesIn(unknown, projectDir, last)
       : readNames(await readUncommitted())
 
   return new Set([
