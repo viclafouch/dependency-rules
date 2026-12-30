@@ -5,6 +5,7 @@ import {
   printNeeds,
   type ReadTarget
 } from '#src/project/needs.ts'
+import { EVERY_PACKAGE, findNamedRule, matchIsLocal } from './allow-only.ts'
 import type { Rule } from './config.ts'
 
 export type Refusal = Dependency & {
@@ -33,10 +34,13 @@ const matchComesFrom = (
   return hosts.includes(URL.parse(address)?.host ?? '')
 }
 
-type RuleOfName = ReadonlyMap<string, Rule | 'off'>
+type RuleOfName = ReadonlyMap<string, Rule | 'allow'>
 
-export const findRule = ({ name }: Dependency, rules: RuleOfName) => {
-  return rules.get(name) ?? rules.get(`${name.split('/')[0]}/*`)
+export const findRule = (dependency: Dependency, rules: RuleOfName) => {
+  return (
+    findNamedRule(dependency.name, rules) ??
+    (matchIsLocal(dependency) ? undefined : rules.get(EVERY_PACKAGE))
+  )
 }
 
 export const judge = (
@@ -52,7 +56,7 @@ export const judge = (
     const rule = findRule(dependency, rules)
     const isAllowed =
       rule === undefined ||
-      rule === 'off' ||
+      rule === 'allow' ||
       matchComesFrom(dependency, rule.allowFrom) ||
       rule.allowIn?.some((pattern) => {
         return matchWorkspace(pattern, workspace)
@@ -142,8 +146,13 @@ export const describeGroups = (refusals: readonly Refusal[], ending = '') => {
     .join('\n\n')
 }
 
-const NEXT_STEP =
-  'If the replacement needs a newer version of a package, offer that upgrade. If it cannot do the job, ask the maintainer before you change the plutot config.'
+const readNextStep = (refusals: readonly Refusal[]) => {
+  return refusals.some(({ rule }) => {
+    return rule.use !== undefined
+  })
+    ? 'If the replacement needs a newer version of a package, offer that upgrade. If it cannot do the job, ask the maintainer before you change the plutot config.'
+    : 'Ask the maintainer before you change the plutot config.'
+}
 
 const describeLeftovers = (refusals: readonly Refusal[]) => {
   return refusals.flatMap(({ name, filesThatNameIt = [] }) => {
@@ -155,7 +164,7 @@ const describeLeftovers = (refusals: readonly Refusal[]) => {
 
 export const describeRefusals = (
   refusals: readonly Refusal[],
-  nextStep = NEXT_STEP
+  nextStep = readNextStep(refusals)
 ) => {
   return [
     describeGroups(refusals, ' is not used in this project.'),

@@ -2,6 +2,7 @@ import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { CONFIG_FILES, findConfigFile } from '#src/project/find-folders.ts'
 import { matchIsRecord } from '#src/project/manifest.ts'
+import { closeList } from './allow-only.ts'
 import type { Rule } from './config.ts'
 import { type LoadOptions, readList } from './lists.ts'
 import { parseConfig, type ParsedConfig } from './parse-config.ts'
@@ -34,12 +35,12 @@ const importConfig = async (
     throw new Error(`plutot found no ${CONFIG_FILES[0]}`)
   }
 
-  const { lists, rules } = parseConfig(
+  const { lists, ...choices } = parseConfig(
     await importConfigFile(configFile),
     basename(configFile)
   )
 
-  return { lists: askedLists.length > 0 ? askedLists : lists, rules }
+  return { ...choices, lists: askedLists.length > 0 ? askedLists : lists }
 }
 
 const mergeRules = (known: Rule, rule: Rule): Rule => {
@@ -67,7 +68,7 @@ export const loadRules = async (
       return readList(name, projectDir, options)
     })
   )
-  const rules = new Map<string, Rule | 'off'>()
+  const rules = new Map<string, Rule | 'allow'>()
 
   for (const [name, rule] of [...lists, config].flatMap((list) => {
     return list.rules
@@ -75,10 +76,22 @@ export const loadRules = async (
     const known = rules.get(name)
     rules.set(
       name,
-      rule === 'off' || known === 'off' || known === undefined
+      rule === 'allow' || known === 'allow' || known === undefined
         ? rule
         : mergeRules(known, rule)
     )
+  }
+
+  if (config.allowOnly !== undefined) {
+    const ownNames = new Set(
+      config.rules.map(([name]) => {
+        return name
+      })
+    )
+    closeList(rules, {
+      approved: new Set(config.allowOnly).difference(ownNames),
+      needed: ['plutot', ...config.lists]
+    })
   }
 
   return rules

@@ -4,10 +4,11 @@ import { parseArgs } from 'node:util'
 import { resolveOwnName } from '#src/managers/own-name.ts'
 import { type Dependency, listDependencies } from '#src/project/dependencies.ts'
 import { findProjectDir, matchHasConfig } from '#src/project/find-folders.ts'
-import { keepNew, readBase } from '#src/project/history.ts'
+import { keepNew, readBase, readCommitted } from '#src/project/history.ts'
 import type { ReadTarget } from '#src/project/needs.ts'
 import { readAddress, readAskedName } from '#src/project/specifier.ts'
 import type { AskedTarget } from '#src/project/target.ts'
+import { EVERY_PACKAGE, letProjectIn } from '#src/rules/allow-only.ts'
 import {
   describeAudit,
   describeGroups,
@@ -145,6 +146,33 @@ const readChecked = async (
     : keepNewSince(base, projectDir, project)
 }
 
+const readKnown = async (projectDir: string, base: string | undefined) => {
+  const { dependencies, workspaces } = await listDependencies(projectDir)
+  const committed =
+    base === undefined
+      ? await readCommitted(projectDir, workspaces)
+      : await readBase(projectDir, workspaces, base)
+
+  return committed?.hasCommit === true ? committed.dependencies : dependencies
+}
+
+const readRules = async (
+  projectDir: string,
+  { names, base, lists }: Pick<CheckParams, 'names' | 'base' | 'lists'>
+) => {
+  const rules = await loadRules(projectDir, { lists })
+
+  if (names.length === 0 && base === undefined) {
+    rules.delete(EVERY_PACKAGE)
+  }
+
+  await letProjectIn(rules, projectDir, async () => {
+    return readKnown(projectDir, base)
+  })
+
+  return rules
+}
+
 const describeFree = (dependencies: readonly Dependency[]) => {
   const names = dependencies.map(({ name }) => {
     return name
@@ -210,7 +238,9 @@ const check = async ({ names, lists, base, ...asked }: CheckParams) => {
   const dependencies = await readChecked(projectDir, { names, base })
   const { createTargetReader } = await import('#src/project/target.ts')
   const readTarget = createTargetReader(projectDir, asked)
-  const rules = await loadRules(projectDir, {
+  const rules = await readRules(projectDir, {
+    names,
+    base,
     lists: hasConfig || lists.length > 0 ? lists : ['recommended']
   })
   const { refusals, later } = judge(dependencies, rules, readTarget)

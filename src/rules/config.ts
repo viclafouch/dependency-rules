@@ -10,10 +10,11 @@ export type Rule = {
   allowIn?: readonly string[]
   allowFrom?: readonly string[]
 }
-export type Rules = Readonly<Record<string, Rule | 'off'>>
+export type Rules = Readonly<Record<string, Rule | 'allow'>>
 
 export type Config = {
   extends?: readonly string[]
+  allowOnly?: readonly string[]
   rules?: Rules
 }
 

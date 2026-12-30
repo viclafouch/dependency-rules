@@ -1,4 +1,5 @@
 import { keepNew } from '#src/project/history.ts'
+import { letProjectIn } from './allow-only.ts'
 import { findRule, judge } from './find-refusals.ts'
 import { addFilesThatNameIt } from './leftovers.ts'
 import type { LoadOptions } from './lists.ts'
@@ -13,8 +14,13 @@ export const refuseNew = async (params: RefuseParams) => {
     return []
   }
 
-  const { projectDir, warn } = params
+  const { projectDir, warn, committed, readLocked } = params
   const rules = await loadRules(projectDir, { isInstall: true, warn })
+  await letProjectIn(rules, projectDir, async () => {
+    const { hasCommit, dependencies } = await committed
+
+    return hasCommit ? dependencies : readLocked()
+  })
   const ruled = added.filter((dependency) => {
     return findRule(dependency, rules) !== undefined
   })

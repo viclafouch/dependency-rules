@@ -25,6 +25,8 @@ A rule speaks of the latest versions. When the project is too old for the replac
 
 When the replacement cannot do the job, tell the user what is missing, and wait: lifting a rule or skipping the check is their decision.
 
+A package that "is not in `allowOnly`" has no replacement: this project approves each new one. Do the job with the platform and the packages that are there, or tell the user why you need it. They decide, and the name goes in `allowOnly` once they agree.
+
 ## Audit a repository
 
 1. Run `plutot check`. It changes nothing, and exits with 1 when it finds something.
@@ -47,11 +49,11 @@ When the user corrects your choice of a package, offer to make it a rule, so tha
 rules: {
   axios: { use: 'fetch', why: 'Our API client is built on fetch.' },
   moment: { allowIn: ['apps/legacy'] },
-  'ts-node': 'off'
+  'ts-node': 'allow'
 }
 ```
 
-`why` answers someone who likes the package, `allowIn` lists the folders that keep it, and `'off'` lifts a rule. A key is the exact name of a package or a whole scope such as `@acme/*`, so `lodash` and `lodash-es` take one line each.
+`why` answers someone who likes the package, `allowIn` lists the folders that keep it, and `'allow'` lets in a package that a list refuses. A key is the exact name of a package or a whole scope such as `@acme/*`, so `lodash` and `lodash-es` take one line each.
 
 When several projects need the same rule, offer a shared list: a package with one JSON file, named in `extends`. https://viclafouch.github.io/plutot/docs/share/index.md
 
