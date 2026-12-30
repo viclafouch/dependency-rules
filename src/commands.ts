@@ -227,7 +227,9 @@ const check = async ({ names, lists, base, ...asked }: CheckParams) => {
   }
 
   if (later.length > 0) {
-    console.info(`\nLater, with newer versions:\n${describeLater(later)}`)
+    console.info(
+      `\nAllowed until the project has what the replacement needs:\n${describeLater(later)}`
+    )
   }
 
   if (!hasConfig && lists.length === 0) {

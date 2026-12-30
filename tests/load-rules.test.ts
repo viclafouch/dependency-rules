@@ -344,6 +344,53 @@ describe(judge, () => {
 })
 
 describe('the lists of the package', () => {
+  it('never let an opinion lift a fact', async () => {
+    const rules = await loadRules(
+      createProject({ extends: ['recommended', 'viclafouch/opinionated'] })
+    )
+    const facts = createDependencies(Object.keys(recommended.rules))
+    const alone = judge(
+      facts,
+      new Map<string, Rule>(Object.entries(recommended.rules)),
+      readOldest
+    )
+    const together = judge(facts, rules, readOldest)
+
+    expect(listNames(together.refusals)).toStrictEqual(
+      expect.arrayContaining(listNames(alone.refusals))
+    )
+  })
+
+  it('leave React Native what its engine does not have', () => {
+    const project = createTestFolder({
+      'package.json': '{"dependencies":{"react-native":"0.86.0"}}'
+    })
+    const { refusals, later } = judge(
+      createDependencies([
+        '@formatjs/intl-pluralrules',
+        '@js-temporal/polyfill',
+        'moment',
+        'request'
+      ]),
+      new Map<string, Rule>(Object.entries(recommended.rules)),
+      createTargetReader(project, { node: '26' })
+    )
+
+    expect(listNames(later)).toStrictEqual([
+      '@formatjs/intl-pluralrules',
+      '@js-temporal/polyfill'
+    ])
+    expect(refusals).toMatchObject([
+      {
+        name: 'moment',
+        rule: {
+          use: 'date-fns, as Temporal needs Node.js 26, Chrome 144, Firefox 139 and Safari 27.3'
+        }
+      },
+      { name: 'request', rule: { use: 'fetch' } }
+    ])
+  })
+
   it.each([
     { list: recommended, name: 'recommended' },
     { list: opinionated, name: 'opinionated' }

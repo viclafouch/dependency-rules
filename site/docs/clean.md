@@ -17,7 +17,9 @@ Advice is only good if your project can run it. plutot reads what you support:
 | :node: Node.js | `engines`, `devEngines`, `.nvmrc` or `.node-version` |
 | :chrome: :firefox: :safari: Browsers | your browserslist |
 
-It knows what changed since Node.js 18 and the browsers of 2020. With no browserslist, it takes the browsers of [Baseline Widely available](https://web.dev/baseline).
+It knows what changed since Node.js 18 and the browsers of 2020. With no browserslist, it takes the browsers of [Baseline Widely available](https://web.dev/baseline), on a computer and on a phone.
+
+**React Native is not a browser.** Its engine has no `Temporal` and only a part of `Intl`. In a workspace that has `react-native`, a rule that needs a browser waits, and the package stays.
 
 <!-- versions -->
 

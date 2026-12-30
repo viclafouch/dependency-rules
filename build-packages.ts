@@ -28,7 +28,6 @@ const KNOWN_REASONS = new Map<string, Reason>([
   ['enzyme', 'abandoned'],
   ['framer-motion', 'stopped'],
   ['optimize-css-assets-webpack-plugin', 'stopped'],
-  ['prop-types', 'tools'],
   ['react-helmet', 'abandoned'],
   ['vue-template-compiler', 'stopped']
 ])
@@ -44,7 +43,6 @@ const FAMOUS = new Set([
   '@google/generative-ai',
   '@testing-library/react',
   'axios',
-  'body-parser',
   'clipboard',
   'date-fns',
   'dotenv',

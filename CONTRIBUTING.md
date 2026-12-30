@@ -22,7 +22,7 @@ Projects on `recommended@latest` and `viclafouch/opinionated@latest` read these 
 - `source` is a page that says it: the author, the official docs, a measure.
 - `builtIn` says that the replacement needs no package: Node.js, the browsers or JavaScript do it.
 - `allowFrom` names the host of a better copy, when the package has one outside the registry.
-- `needs` names the Node.js and the browsers that have the replacement, when Node.js 18 or the browsers of 2020 lack it. What needs `fetch` names Node.js 18 too, as many packages still run on 16.
+- `needs` names the Node.js and the browsers that have the replacement, when Node.js 18 or the browsers of 2020 lack it. Name the browsers too when React Native lacks it: its rule then waits there. What needs `fetch` names Node.js 18 too, as many packages still run on 16.
 - The replacement is maintained and has no known security hole: `pnpm run advice` reads npm and [OSV](https://osv.dev) for each of them.
 - The names stay in alphabetical order. The tests check all of this.
 

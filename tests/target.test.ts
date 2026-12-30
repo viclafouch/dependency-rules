@@ -28,8 +28,11 @@ const FEATURES = {
   'Intl.DisplayNames': 'intl-display-names',
   'Intl.DurationFormat': 'intl-duration-format',
   'Intl.ListFormat': 'intl-list-format',
+  'Intl.Locale': 'intl-locale-info',
+  'Intl.RelativeTimeFormat': 'intl-relative-time-format',
   'Object.groupBy()': 'array-group',
   'RegExp.escape()': 'regexp-escape',
+  fetch: 'abortsignal-timeout',
   'field-sizing: content': 'field-sizing',
   'loading="lazy"': 'loading-lazy',
   'navigator.clipboard.writeText()': 'async-clipboard',
@@ -37,14 +40,16 @@ const FEATURES = {
   'scrollbar-color and scrollbar-width': 'scrollbar-color',
   'the popover attribute and CSS anchor positioning': 'anchor-positioning',
   'Intl.Segmenter': 'intl-segmenter',
-  'ReadableStream and WritableStream': 'streams',
+  'ReadableStream and WritableStream': 'async-iterable-streams',
   'CSS scroll-driven animations': 'scroll-driven-animations',
   Temporal: 'temporal',
+  URL: 'url',
   URLPattern: 'urlpattern',
   'anchor-name and position-anchor': 'anchor-positioning',
   'native CSS': 'nesting',
   'scroll-behavior: smooth': 'scroll-behavior',
   'structuredClone()': 'structured-clone',
+  'the aspect classes of Tailwind CSS': 'aspect-ratio',
   'the <dialog> element': 'dialog',
   'the inert attribute': 'inert',
   'the popover attribute': 'popover'
@@ -54,6 +59,25 @@ const BROWSERS_WITH_RANDOM_UUID = {
   firefox: '95',
   safari: '15.4'
 }
+const BROWSERS_WITH_UNITS = { chrome: '77', firefox: '79', safari: '14.5' }
+const BROWSERS_WITH_PLURAL_RANGES = {
+  chrome: '106',
+  firefox: '116',
+  safari: '15.4'
+}
+const BROWSERS_WITH_SEARCH_PARAMS = {
+  chrome: '49',
+  firefox: '29',
+  safari: '10.3'
+}
+const BROWSERS_WITH_EVENT_TARGET = { chrome: '79', firefox: '59', safari: '14' }
+const BROWSERS_WITH_DOM_EXCEPTION = {
+  chrome: '79',
+  firefox: '37',
+  safari: '10.3'
+}
+const BROWSERS_WITH_ENCODERS = { chrome: '94', firefox: '130', safari: '26' }
+const BROWSERS_OF_BASE_UI = { chrome: '111', firefox: '113', safari: '16.4' }
 const BROWSERS_OF_TAILWIND_4 = { chrome: '111', firefox: '128', safari: '16.4' }
 const DATA_SCHEMA = z.object({
   features: z.record(
@@ -114,7 +138,17 @@ const OFFICIAL_BROWSERS = new Map([
     return [use, readSupport(feature)] as const
   }),
   ['crypto.randomUUID()', BROWSERS_WITH_RANDOM_UUID] as const,
-  ['tw-animate-css', BROWSERS_OF_TAILWIND_4] as const
+  ['Intl.NumberFormat', BROWSERS_WITH_UNITS] as const,
+  ['Intl.PluralRules', BROWSERS_WITH_PLURAL_RANGES] as const,
+  ['the @container classes of Tailwind CSS 4', BROWSERS_OF_TAILWIND_4] as const,
+  ['tw-animate-css', BROWSERS_OF_TAILWIND_4] as const,
+  ['URL and URLSearchParams', BROWSERS_WITH_SEARCH_PARAMS] as const,
+  ['URLSearchParams', BROWSERS_WITH_SEARCH_PARAMS] as const,
+  ['EventTarget', BROWSERS_WITH_EVENT_TARGET] as const,
+  ['DOMException', BROWSERS_WITH_DOM_EXCEPTION] as const,
+  ['mediabunny', BROWSERS_WITH_ENCODERS] as const,
+  ['@base-ui/react', BROWSERS_OF_BASE_UI] as const,
+  ['the Autocomplete of @base-ui/react', BROWSERS_OF_BASE_UI] as const
 ])
 
 describe(createTargetReader, () => {
@@ -242,6 +276,31 @@ describe(createTargetReader, () => {
       'a broken browserslist as unknown browsers',
       { 'package.json': '{"browserslist":["the good ones"]}' },
       ', unknown browsers'
+    ],
+    [
+      'no browser in React Native, whatever its browserslist says',
+      {
+        'package.json': '{"browserslist":"baseline 2024"}',
+        'apps/web/package.json': '{"dependencies":{"react-native":"0.86.0"}}'
+      },
+      ', React Native'
+    ],
+    [
+      'no browser in a fork of React Native',
+      {
+        'apps/web/package.json':
+          '{"dependencies":{"react-native":"npm:react-native-tvos@latest"}}'
+      },
+      ', React Native'
+    ],
+    [
+      'the browsers of a website beside a React Native app',
+      {
+        'package.json': '{"browserslist":"baseline 2024"}',
+        'apps/web/package.json': '{"dependencies":{"react":"19.2.0"}}',
+        'apps/mobile/package.json': '{"dependencies":{"react-native":"0.86.0"}}'
+      },
+      ', Chrome 130, Firefox 132, Safari 18.2'
     ],
     [
       'the widely available browsers, when nothing names one',
