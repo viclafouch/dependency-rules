@@ -55,13 +55,15 @@ export const addRules = (
 }
 
 export const matchWorkspace = (pattern: string, workspace: string) => {
-  if (/^\*{1,2}$/u.test(pattern)) {
+  const path = posix.join(pattern)
+
+  if (/^\*{1,2}$/u.test(path)) {
     return true
   }
 
-  const folder = posix.join(pattern).replace(/\/(?:\*{1,2})?$/u, '')
+  const folder = path.replace(/\/(?:\*{1,2})?$/u, '')
 
-  return /\/\*{1,2}$/u.test(pattern)
+  return /\/\*{1,2}$/u.test(path)
     ? workspace.startsWith(`${folder}/`)
     : workspace === folder
 }
@@ -109,7 +111,9 @@ export const matchIsAllowed = ({ name }: Dependency, rules: RulesByName) => {
 }
 
 export const listWhereAllowed = (dependency: Dependency, book: RuleBook) => {
-  return (book.workspaces ?? []).filter((workspace) => {
-    return matchIsPermission(findRule(dependency, readRulesOf(book, workspace)))
+  return (book.workspaces ?? []).flatMap((workspace) => {
+    const rule = findRule(dependency, readRulesOf(book, workspace))
+
+    return matchIsPermission(rule) ? [{ workspace, why: rule.why ?? '' }] : []
   })
 }

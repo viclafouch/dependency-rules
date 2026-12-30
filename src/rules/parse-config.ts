@@ -122,8 +122,14 @@ const findProblemOfReplacement = (replacement: unknown) => {
     return unknownField
   }
 
-  if (typeof replacement.with !== 'string' || replacement.with.trim() === '') {
+  if (typeof replacement.with !== 'string') {
     return `needs a text in "with", such as { with: 'fetch' }`
+  }
+
+  const problemOfText = findProblemOfText(replacement.with)
+
+  if (problemOfText !== null) {
+    return problemOfText
   }
 
   const wrongText = REPLACEMENT_TEXTS.find((field) => {

@@ -502,6 +502,39 @@ describe('plutot check with the names of packages', () => {
     )
   })
 
+  it('says why one folder alone takes the package', () => {
+    const folder = createTestFolder({
+      'package.json': '{ "workspaces": ["apps/*"] }',
+      'apps/legacy/package.json': '{}',
+      'plutot.config.mjs': `export default {
+        overrides: [
+          {
+            workspaces: ['apps/legacy'],
+            allow: [{ name: 'moment', why: 'The old charts need it.' }]
+          }
+        ]
+      }`
+    })
+
+    expect(check(folder, ['moment']).output).toContain(
+      'Allowed in: apps/legacy (The old charts need it.)'
+    )
+  })
+
+  it('answers for the workspaces that run a newer Node.js', () => {
+    const folder = createTestFolder({
+      'package.json':
+        '{ "workspaces": ["apps/*"], "engines": { "node": "20" } }',
+      'apps/new/package.json': '{ "engines": { "node": "26" } }',
+      'plutot.config.mjs':
+        "export default { replace: { late: { with: 'node', needs: { node: '26' } } } }"
+    })
+    const { output } = check(folder, ['late'])
+
+    expect(output).toContain('✗ late (apps/new)')
+    expect(output).toContain('✓ No rule refuses late in the other workspaces.')
+  })
+
   it('says where an override refuses the package, and names a folder that is not there', () => {
     const folder = createTestFolder({
       'package.json': '{ "workspaces": ["apps/*"] }',

@@ -188,6 +188,7 @@ describe(loadRules, () => {
     [{ overrides: [{ workspaces: [] }] }, 'a list of folders'],
     [{ replace: { ms: ' ' } }, 'is empty'],
     [{ replace: { ms: 'off' } }, 'put its name in "allow"'],
+    [{ replace: { ms: { with: 'off' } } }, 'put its name in "allow"'],
     [{ block: { ms: ' ' } }, 'say why "ms"'],
     [{ overrides: [{ allow: ['zod'] }] }, 'a list of folders in "workspaces"'],
     [
@@ -387,6 +388,7 @@ describe(judge, () => {
     ['./apps/**', 'apps/web/nested', 0],
     ['.', '.', 0],
     ['*', 'apps/web', 0],
+    ['./*', 'apps/web', 0],
     ['**', '.', 0],
     ['apps/web', 'apps/website', 1],
     ['apps/*', 'apps', 1]
@@ -425,7 +427,7 @@ describe(judge, () => {
     )
 
     expect(refusals).toMatchObject([
-      { name: '@a/b', allowedIn: ['apps/api'] },
+      { name: '@a/b', allowedIn: [{ workspace: 'apps/api' }] },
       { name: '@a/c', allowedIn: [] }
     ])
   })

@@ -4,6 +4,7 @@ import {
   printNeeds,
   type ReadTarget
 } from '#src/project/needs.ts'
+import { printPlaces } from '#src/text/print-list.ts'
 import type { Rule } from './config.ts'
 import { matchIsApproved, NOT_APPROVED } from './new-packages.ts'
 import {
@@ -16,7 +17,7 @@ import {
 
 export type Refusal = Dependency & {
   rule: Rule
-  allowedIn?: readonly string[]
+  allowedIn?: ReturnType<typeof listWhereAllowed>
   filesThatNameIt?: readonly string[]
 }
 
@@ -61,6 +62,14 @@ export const judge = (
 ) => {
   const refusals: Refusal[] = []
   const later: Refusal[] = []
+  const allowedByName = new Map<string, Refusal['allowedIn']>()
+  const readWhereAllowed = (dependency: Dependency) => {
+    const known = allowedByName.get(dependency.name)
+    const allowedIn = known ?? listWhereAllowed(dependency, book)
+    allowedByName.set(dependency.name, allowedIn)
+
+    return allowedIn
+  }
 
   for (const dependency of dependencies) {
     const rule = findRule(dependency, readRulesOf(book, dependency.workspace))
@@ -72,7 +81,7 @@ export const judge = (
       refusals.push({
         ...dependency,
         rule: reason,
-        allowedIn: listWhereAllowed(dependency, book)
+        allowedIn: readWhereAllowed(dependency)
       })
     }
 
@@ -96,7 +105,7 @@ export const removeInvisible = (text: string) => {
   return text.replaceAll(/[\p{Cc}\p{Cf}]+/gu, ' ')
 }
 
-const printPlaces = (group: readonly Refusal[]) => {
+const printWorkspaces = (group: readonly Refusal[]) => {
   const places = [
     ...new Set(
       group.map(({ workspace }) => {
@@ -120,8 +129,26 @@ const groupByName = (refusals: readonly Refusal[]) => {
 
 const describeName = (group: readonly Refusal[], ending: string) => {
   return group.slice(0, 1).map(({ name }) => {
-    return `✗ ${removeInvisible(name)}${printPlaces(group)}${ending}`
+    return `✗ ${removeInvisible(name)}${printWorkspaces(group)}${ending}`
   })
+}
+
+const describeWhereAllowed = (allowedIn: NonNullable<Refusal['allowedIn']>) => {
+  const byReason = Map.groupBy(allowedIn, ({ why }) => {
+    return why
+  })
+
+  return [...byReason]
+    .map(([why, group]) => {
+      const places = printPlaces(
+        group.map(({ workspace }) => {
+          return workspace === '.' ? 'the root' : workspace
+        })
+      )
+
+      return why === '' ? places : `${places} (${why})`
+    })
+    .join(', ')
 }
 
 const describeAdvice = ({
@@ -132,7 +159,7 @@ const describeAdvice = ({
     ['Use instead', use] as const,
     ['Why', why] as const,
     ['Source', source] as const,
-    ['Allowed in', allowedIn.join(', ') || undefined] as const,
+    ['Allowed in', describeWhereAllowed(allowedIn) || undefined] as const,
     ['Allowed from', allowFrom?.join(', ') || undefined] as const
   ]
     .flatMap(([title, text]) => {

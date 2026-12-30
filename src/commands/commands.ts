@@ -26,7 +26,7 @@ import {
   type RuleBook
 } from '#src/rules/rule-book.ts'
 import { paint } from '#src/text/paint.ts'
-import { printList } from '#src/text/print-list.ts'
+import { printList, printPlaces } from '#src/text/print-list.ts'
 import { describeAnnotations } from './annotate.ts'
 import { init, readInitCommand } from './init.ts'
 
@@ -44,16 +44,6 @@ Options of check:
 
 check exits with 1 when a package breaks a rule.
 The guide: https://viclafouch.github.io/plutot/llms.txt`
-
-const MAX_PLACES = 5
-
-const printPlaces = (places: readonly string[]) => {
-  const others = places.length - MAX_PLACES
-
-  return others > 0
-    ? `${places.slice(0, MAX_PLACES).join(', ')} and ${others} more`
-    : places.join(', ')
-}
 
 const printFollowed = (count: number) => {
   return count === 1
@@ -155,6 +145,17 @@ const readChecked = async (
     : keepNewSince(base, projectDir, project)
 }
 
+const spreadOverWorkspaces = (
+  dependencies: readonly Dependency[],
+  workspaces: readonly string[] = []
+) => {
+  return workspaces.flatMap((workspace) => {
+    return dependencies.map((dependency) => {
+      return { ...dependency, workspace }
+    })
+  })
+}
+
 const readRuleBook = async (
   projectDir: string,
   dependencies: readonly Dependency[],
@@ -167,9 +168,13 @@ const readRuleBook = async (
   }
 
   const project = await listDependencies(projectDir)
+  const bookOfNames = { ...book, workspaces: project.workspaces }
 
-  return addKnownPackages(book, {
-    dependencies,
+  return addKnownPackages(names.length > 0 ? bookOfNames : book, {
+    dependencies:
+      names.length > 0
+        ? spreadOverWorkspaces(dependencies, project.workspaces)
+        : dependencies,
     projectDir,
     committed:
       base === undefined
@@ -274,20 +279,6 @@ const warnAboutLostOverrides = ({ overrides = [], workspaces }: RuleBook) => {
   }
 }
 
-const listRefusedElsewhere = (
-  names: readonly Dependency[],
-  book: RuleBook,
-  readTarget: ReadTarget
-) => {
-  const inWorkspaces = (book.workspaces ?? []).flatMap((workspace) => {
-    return names.map((dependency) => {
-      return { ...dependency, workspace }
-    })
-  })
-
-  return judge(inWorkspaces, book, readTarget).refusals
-}
-
 const reportProject = (refusals: readonly Refusal[], projectDir: string) => {
   console.info(paint(describeAudit(refusals)))
   process.exitCode = 1
@@ -328,7 +319,10 @@ const check = async ({ names, lists, base, ...asked }: CheckParams) => {
     })
   })
   const elsewhere =
-    names.length > 0 ? listRefusedElsewhere(free, book, readTarget) : []
+    names.length > 0
+      ? judge(spreadOverWorkspaces(free, book.workspaces), book, readTarget)
+          .refusals
+      : []
 
   if (dependencies.length > 0) {
     console.info(`${describeTargets(dependencies, readTarget)}\n`)

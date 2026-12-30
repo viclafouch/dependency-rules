@@ -89,6 +89,16 @@ describe('plutot check when a project approves each new package', () => {
     expect(output).toContain(`✗ late\n✗ recommended\n  Why: ${NOT_APPROVED}`)
   })
 
+  it('knows a package of the project that an override allows at the root', () => {
+    const { output, status } = check(
+      "{ newPackages: 'ask', overrides: [{ workspaces: ['.'], allow: ['react'] }] }",
+      ['react']
+    )
+
+    expect(output).toContain('✓ No rule refuses react.')
+    expect(status).toBe(0)
+  })
+
   it('leaves the packages of the project alone', () => {
     const { output, status } = check("{ newPackages: 'ask' }", [])
 
