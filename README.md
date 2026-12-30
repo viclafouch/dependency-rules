@@ -164,7 +164,7 @@ allow: ['zod', 'hono', '@types/*']
 | You want to | You write |
 | --- | --- |
 | Let a package in one folder alone | `overrides: [{ workspaces: ['apps/legacy'], allow: ['moment'] }]` |
-| Follow the same rules in all your projects | `extends: ['@acme/plutot-config']`, [a small package of yours](https://viclafouch.github.io/plutot/docs/config/#extends) |
+| Follow the same rules in all your projects | `extends: ['@acme/plutot-config']`, [a small package of yours](https://viclafouch.github.io/plutot/docs/config/#extends), from [a repository to copy](https://github.com/viclafouch/plutot-config) |
 | Start without the default rules | `recommended: false` |
 
 [Every field of the config](https://viclafouch.github.io/plutot/docs/config/)

@@ -78,6 +78,9 @@ The default rules. They change when you update plutot.
 
 The same rules for several projects: write them **once**, in a package, and let each project follow it.
 
+> [!TIP]
+> [viclafouch/plutot-config](https://github.com/viclafouch/plutot-config) is a repository to copy, with its tests and its release. Click **Use this template**, then write the rules of your team.
+
 ### 1. Make the package
 
 It holds two files. The rules are plain data, so there is nothing to build.
