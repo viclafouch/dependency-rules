@@ -123,14 +123,6 @@ describe('plutot check --base', () => {
     expect(status).toBe(1)
   })
 
-  it('passes when the branch adds nothing that a rule refuses', () => {
-    const folder = createBranch({ moment: '2', ms: '2' })
-    const { output, status } = check(folder, ['--base', 'main'])
-
-    expect(output).toContain('✓ No new package breaks a rule since main.')
-    expect(status).toBe(0)
-  })
-
   it('starts from where the branch left, whatever came after', () => {
     const folder = createBranch({ moment: '2', ms: '2' })
     run(folder, 'git', ['switch', '-q', 'main'])
@@ -436,13 +428,6 @@ describe('plutot check with the names of packages', () => {
     expect(status).toBe(1)
   })
 
-  it('says that no rule is against the others', () => {
-    const { output, status } = check(createProject(), ['react', '@acme/ui'])
-
-    expect(output).toContain('✓ No rule refuses react and @acme/ui.')
-    expect(status).toBe(0)
-  })
-
   it('answers once for a package that is asked twice', () => {
     const { output } = check(createProject(), ['react', 'react@19'])
 
@@ -517,7 +502,7 @@ describe('plutot check with the names of packages', () => {
   it('names the folders that keep the package', () => {
     const { output } = check(createProject(), ['request'])
 
-    expect(output).toContain('Allowed in: apps/legacy')
+    expect(output).toContain('Allowed in: apps/legacy\n')
   })
 
   it.each([

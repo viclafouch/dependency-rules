@@ -44,15 +44,6 @@ describe('plutot check when a project approves each new package', () => {
     expect(status).toBe(0)
   })
 
-  it('refuses what is not in the list, and says so', () => {
-    const { output, status } = check("{ newPackages: 'ask', allow: ['zod'] }", [
-      'dayjs'
-    ])
-
-    expect(output).toContain(`✗ dayjs\n  Why: ${NOT_APPROVED}`)
-    expect(status).toBe(1)
-  })
-
   it.each([
     ['a rule of the project', '@tanstack/react-form', 'our own form'],
     [

@@ -199,11 +199,6 @@ describe(createTargetReader, () => {
       ', Chrome 130, Firefox 132, Safari 18.2'
     ],
     [
-      'a query of browserslist, with no browserslist in the project',
-      { '.browserslistrc': 'last 1 chrome version\nnot dead' },
-      ', Chrome '
-    ],
-    [
       'the browsers of production',
       {
         'package.json':

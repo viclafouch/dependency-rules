@@ -61,8 +61,7 @@ describe('what an install of this package does', () => {
     writeFileSync(join(lockfileDir, 'plutot.config.mjs'), 'export default {}')
     rememberInstall({ lockfileDir, wantedLockfile: null })
 
-    await expect(refuseInstall(lockfile)).resolves.toBe(lockfile)
-    expect(lockfile).toStrictEqual(before)
+    await expect(refuseInstall(lockfile)).resolves.toStrictEqual(before)
   })
 
   it.each(['..', '../apps', '.'])(

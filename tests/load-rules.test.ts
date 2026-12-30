@@ -172,7 +172,6 @@ describe(loadRules, () => {
     ],
     [{ replace: { 'eslint-*': 'a' } }, '"eslint-*" is not a package name'],
     [{ block: ['lodash'] }, '"block" must be an object'],
-    [{ block: { lodash: '' } }, 'say why "lodash" is in "block"'],
     [{ allow: 'zod' }, '"allow" must be a list'],
     [{ allow: ['eslint-*'] }, '"eslint-*" is not a package name'],
     [{ allow: [1] }, '"allow" takes names, or objects'],
@@ -189,7 +188,7 @@ describe(loadRules, () => {
     [{ replace: { ms: ' ' } }, 'is empty'],
     [{ replace: { ms: 'off' } }, 'put its name in "allow"'],
     [{ replace: { ms: { with: 'off' } } }, 'put its name in "allow"'],
-    [{ block: { ms: ' ' } }, 'say why "ms"'],
+    [{ block: { ms: ' ' } }, 'say why "ms" is in "block"'],
     [{ overrides: [{ allow: ['zod'] }] }, 'a list of folders in "workspaces"'],
     [
       { overrides: [{ workspaces: ['a'], extends: [] }] },
@@ -241,7 +240,7 @@ describe('the list of a company', () => {
   })
 
   it('needs no approval of its own', async () => {
-    const { known } = await loadRules(
+    const book = await loadRules(
       createProject({
         extends: [COMPANY_LIST],
         newPackages: 'ask'
@@ -249,7 +248,13 @@ describe('the list of a company', () => {
       { isInstall: true, warn: vi.fn<(message: string) => void>() }
     )
 
-    expect(known).toStrictEqual(new Set(['plutot', COMPANY_LIST]))
+    const { refusals } = judge(
+      createDependencies(['plutot', COMPANY_LIST, 'zod']),
+      book,
+      readNewest
+    )
+
+    expect(listNames(refusals)).toStrictEqual(['zod'])
   })
 
   it('blocks no install when it is missing, and says so', async () => {

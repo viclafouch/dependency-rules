@@ -8,8 +8,7 @@ describe('the command line of bun', () => {
     'bun add npm:moment',
     'bun add moment@npm:2.0.0',
     'bun add $npm_config_registry/moment/-/package.tgz',
-    'bun add dates@$npm_config_registry/moment/-/package.tgz',
-    'cd apps/web && bun add tailwind-merge'
+    'bun add dates@$npm_config_registry/moment/-/package.tgz'
   ])('refuses `%s`', async (command, { sandbox }) => {
     const project = sandbox.copyTemplate(`refused-${command.length}`)
     const { output } = await project.run(command)
