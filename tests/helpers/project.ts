@@ -20,6 +20,7 @@ export default defineConfig({
   }
 })
 `
+const NO_LOCK_WHILE_COPIED = '-c maintenance.auto=false'
 const NO_RULES = 'export default { rules: {} }'
 
 type Manager = {
@@ -72,7 +73,7 @@ const createProject = (path: string, sandbox: Sandbox) => {
 
   const commit = async () => {
     await runHere(
-      'git add -A && git -c user.name=t -c user.email=t@t.t commit -qm change'
+      `git add -A && git ${NO_LOCK_WHILE_COPIED} -c user.name=t -c user.email=t@t.t commit -qm change`
     )
   }
 
