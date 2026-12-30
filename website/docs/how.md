@@ -30,7 +30,7 @@ You commit this file, so the check follows the project to every machine, for eve
 
 - **Your code.** It never edits it. You, or your agent, make the change.
 - **The packages of your packages.** It looks only at those that your project asks for by name.
-- **Your data.** It sends nothing. It downloads something in one case: a list that you follow with `@latest`.
+- **Your data.** It sends nothing. It downloads something in one case: the facts, with `recommended: 'latest'`.
 
 > [!NOTE]
 > Somebody can still skip the check, with `--ignore-scripts` in npm for example. To stop that too, [check in your CI](https://viclafouch.github.io/plutot/docs/ci/).

@@ -1,12 +1,8 @@
 import recommended from '#rules/recommended.json' with { type: 'json' }
-import opinionated from '#rules/viclafouch/opinionated.json' with { type: 'json' }
 import { printNeeds } from '#src/project/needs.ts'
-import type { Rule } from '#src/rules/config.ts'
+import type { Replacement } from '#src/rules/config.ts'
 import { escapeHtml } from './html.ts'
 
-type List = 'recommended' | 'opinion'
-
-const LABELS = { recommended: 'Recommended', opinion: 'Not advice' } as const
 const REASONS = {
   stopped: 'Its author moved on',
   platform: 'Built into the platform',
@@ -43,42 +39,31 @@ const REASONS_IN_WORDS: readonly (readonly [RegExp, Reason])[] = [
 ]
 const FAMOUS = new Set([
   '@google/generative-ai',
-  '@testing-library/react',
-  'axios',
   'clipboard',
-  'date-fns',
-  'dotenv',
-  'eslint',
   'framer-motion',
-  'jsdom',
-  'jsonwebtoken',
-  'lodash',
   'lodash.get',
   'moment',
   'node-fetch',
   'numeral',
-  'prettier',
   'react-beautiful-dnd',
   'react-scripts',
   'recoil',
-  'swiper',
   'tsup',
-  'tsx',
-  'uuid',
   'xlsx'
 ])
 
-const FACTS = new Map(Object.entries<Rule>(recommended.rules))
-const OPINIONS = new Map(Object.entries<Rule>(opinionated.rules))
-const NAMES = [...new Set([...FACTS.keys(), ...OPINIONS.keys()])].toSorted(
-  (first, second) => {
+const FACTS = Object.entries<Replacement>(recommended.replace).toSorted(
+  ([first], [second]) => {
     return first.localeCompare(second, 'en')
   }
 )
 
-export const COUNT = String(FACTS.size)
+export const COUNT = String(FACTS.length)
 
-const readReason = (name: string, { builtIn, why = '' }: Rule): Reason => {
+const readReason = (
+  name: string,
+  { builtIn, why = '' }: Replacement
+): Reason => {
   if (builtIn) {
     return 'platform'
   }
@@ -91,14 +76,14 @@ const readReason = (name: string, { builtIn, why = '' }: Rule): Reason => {
 
   if (reason === undefined) {
     throw new Error(
-      `Nothing in the "why" of ${name} makes it a fact: say it there, or move the rule to the opinions`
+      `Nothing in the "why" of ${name} makes it a fact: say it there, or leave the package out`
     )
   }
 
   return reason
 }
 
-const describeStart = ({ needs, otherwise }: Rule) => {
+const describeStart = ({ needs, otherwise }: Replacement) => {
   if (needs === undefined) {
     return ''
   }
@@ -109,62 +94,21 @@ const describeStart = ({ needs, otherwise }: Rule) => {
   return `Starts with ${printNeeds(needs)}. Before that, ${before}.`
 }
 
-const describeKind = (list: List, name: string, rule: Rule) => {
-  if (list === 'recommended') {
-    return REASONS[readReason(name, rule)]
-  }
+const printRow = ([name, fact]: readonly [string, Replacement]) => {
+  const { with: use, why = '', source = '' } = fact
+  const start = describeStart(fact)
 
-  if (FACTS.has(name)) {
-    return 'The taste of the author, over the fact'
-  }
-
-  return 'The taste of the author'
-}
-
-const printAdvice = (list: List, name: string, rule: Rule) => {
-  const { use = '', why = '', source = '' } = rule
-  const start = describeStart(rule)
-  const id = list === 'opinion' && FACTS.has(name) ? `${name}--opinion` : ''
-
-  return `<div class="advice" data-list="${list}"${id === '' ? '' : ` id="${escapeHtml(id)}"`}>
-<p class="tags"><span class="badge">${LABELS[list]}</span><span class="tag">${describeKind(list, name, rule)}</span></p>
+  return `<li id="${escapeHtml(name)}" data-name="${escapeHtml(name.toLowerCase())}"${FAMOUS.has(name) ? ' data-famous' : ''}>
+<h2><a href="#${encodeURIComponent(name)}">${escapeHtml(name)}</a></h2>
+<div>
 <p class="use">Use instead: <strong>${escapeHtml(use)}</strong></p>
 <p>${escapeHtml(why)} <a href="${escapeHtml(source)}">Source</a></p>
-${start === '' ? '' : `<p class="more">${escapeHtml(start)}</p>`}</div>`
-}
-
-const listAdvice = (name: string) => {
-  const fact = FACTS.get(name)
-  const opinion = OPINIONS.get(name)
-
-  return [
-    ...(fact === undefined
-      ? []
-      : [{ list: 'recommended', rule: fact } as const]),
-    ...(opinion === undefined
-      ? []
-      : [{ list: 'opinion', rule: opinion } as const])
-  ]
-}
-
-const printRow = (name: string) => {
-  const advice = listAdvice(name)
-  const lists = advice.map(({ list }) => {
-    return list
-  })
-
-  return `<li id="${escapeHtml(name)}" data-name="${escapeHtml(name.toLowerCase())}" data-lists="${lists.join(' ')}"${FAMOUS.has(name) ? ' data-famous' : ''}>
-<h2><a href="#${encodeURIComponent(name)}">${escapeHtml(name)}</a></h2>
-<div>${advice
-    .map(({ list, rule }) => {
-      return printAdvice(list, name, rule)
-    })
-    .join('')}</div></li>`
+<p class="more">${escapeHtml(`${REASONS[readReason(name, fact)]}. ${start}`.trim())}</p></div></li>`
 }
 
 const countReasons = () => {
-  const reasons = [...FACTS].map(([name, rule]) => {
-    return readReason(name, rule)
+  const reasons = FACTS.map(([name, fact]) => {
+    return readReason(name, fact)
   })
 
   return Object.entries(REASONS)
@@ -180,33 +124,26 @@ const countReasons = () => {
     })
 }
 
-const printFactsInMarkdown = () => {
-  return [...FACTS]
-    .map(([name, rule]) => {
-      const { use, why, source } = rule
-      const details = [why, describeStart(rule)].filter(Boolean).join(' ')
+const printInMarkdown = ([name, fact]: readonly [string, Replacement]) => {
+  const details = [fact.why, describeStart(fact)].filter(Boolean).join(' ')
 
-      return `- Instead of \`${name}\`: ${use}. ${REASONS[readReason(name, rule)]}. ${details} [Source](${source})`
-    })
-    .join('\n')
+  return `- Instead of \`${name}\`: ${fact.with}. ${REASONS[readReason(name, fact)]}. ${details} [Source](${fact.source})`
 }
 
 export const PACKAGES = {
   parts: {
     count: COUNT,
-    facts: COUNT,
-    opinions: String(OPINIONS.size),
     reasons: countReasons()
       .map(({ count, label }) => {
         return `<li><b>${count}</b> ${label.toLowerCase()}</li>`
       })
       .join(''),
-    rules: NAMES.map(printRow).join('\n')
+    rules: FACTS.map(printRow).join('\n')
   },
   markdown: `# Find a replacement
 
 plutot knows ${COUNT} packages. These are facts, on by default.
 
-${printFactsInMarkdown()}
+${FACTS.map(printInMarkdown).join('\n')}
 `
 }

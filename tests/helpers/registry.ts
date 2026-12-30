@@ -10,8 +10,7 @@ const PACKAGE_ROOT = join(import.meta.dirname, '../..')
 const MANIFEST_SCHEMA = z.looseObject({ name: z.string(), version: z.string() })
 const ADDRESS_SCHEMA = z.object({ port: z.number() })
 const NOT_FOUND = 404
-const COMPANY_RULES =
-  '{ "rules": { "optional-peer": { "use": "our own peer" } } }'
+const COMPANY_RULES = '{ "replace": { "optional-peer": "our own peer" } }'
 
 const EMPTY_PACKAGES = [
   { name: 'moment', dependencies: {} },

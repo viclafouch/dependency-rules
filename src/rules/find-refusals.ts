@@ -1,24 +1,22 @@
-import { posix } from 'node:path'
 import type { Dependency } from '#src/project/dependencies.ts'
 import {
   matchHasNeeds,
   printNeeds,
   type ReadTarget
 } from '#src/project/needs.ts'
-import { type Approved, matchIsApproved, NOT_APPROVED } from './allow-only.ts'
 import type { Rule } from './config.ts'
+import { matchIsApproved, NOT_APPROVED } from './new-packages.ts'
+import {
+  findRule,
+  listWhereAllowed,
+  readRulesOf,
+  type RuleBook
+} from './rule-book.ts'
 
 export type Refusal = Dependency & {
   rule: Rule
+  allowedIn?: readonly string[]
   filesThatNameIt?: readonly string[]
-}
-
-const matchWorkspace = (pattern: string, workspace: string) => {
-  const folder = posix.join(pattern).replace(/\/(?:\*{1,2})?$/u, '')
-
-  return /\/\*{1,2}$/u.test(pattern)
-    ? workspace.startsWith(`${folder}/`)
-    : workspace === folder
 }
 
 const readUse = ({ use, needs = {}, otherwise = '' }: Rule) => {
@@ -34,33 +32,18 @@ const matchComesFrom = (
   return hosts.includes(URL.parse(address)?.host ?? '')
 }
 
-type RuleOfName = ReadonlyMap<string, Rule | 'allow'>
-
-export type Choices = { rules: RuleOfName; approved?: Approved }
-
-export const findRule = ({ name }: Dependency, rules: RuleOfName) => {
-  return rules.get(name) ?? rules.get(`${name.split('/')[0]}/*`)
-}
-
 const applyRule = (
   dependency: Dependency,
   rule: Rule,
   readTarget: ReadTarget
 ) => {
-  const { workspace } = dependency
-  const isAllowed =
-    matchComesFrom(dependency, rule.allowFrom) ||
-    rule.allowIn?.some((pattern) => {
-      return matchWorkspace(pattern, workspace)
-    })
-
-  if (isAllowed) {
+  if (matchComesFrom(dependency, rule.allowFrom)) {
     return 'approved'
   }
 
   if (
     rule.needs === undefined ||
-    matchHasNeeds(readTarget(workspace), rule.needs)
+    matchHasNeeds(readTarget(dependency.workspace), rule.needs)
   ) {
     return rule
   }
@@ -72,26 +55,30 @@ const applyRule = (
 
 export const judge = (
   dependencies: readonly Dependency[],
-  { rules, approved = null }: Choices,
+  book: RuleBook,
   readTarget: ReadTarget
 ) => {
   const refusals: Refusal[] = []
   const later: Refusal[] = []
 
   for (const dependency of dependencies) {
-    const rule = findRule(dependency, rules)
+    const rule = findRule(dependency, readRulesOf(book, dependency.workspace))
     const answer =
       rule === undefined || rule === 'allow'
         ? 'free'
         : applyRule(dependency, rule, readTarget)
+    const refuse = (reason: Rule) => {
+      refusals.push({
+        ...dependency,
+        rule: reason,
+        allowedIn: listWhereAllowed(dependency, book)
+      })
+    }
 
     if (typeof answer === 'object') {
-      refusals.push({ ...dependency, rule: answer })
-    } else if (
-      answer !== 'approved' &&
-      !matchIsApproved(dependency, approved)
-    ) {
-      refusals.push({ ...dependency, rule: NOT_APPROVED })
+      refuse(answer)
+    } else if (answer !== 'approved' && !matchIsApproved(dependency, book)) {
+      refuse(NOT_APPROVED)
     } else if (answer === 'later' && typeof rule === 'object') {
       later.push({ ...dependency, rule })
     }
@@ -132,12 +119,15 @@ const describeName = (group: readonly Refusal[], ending: string) => {
   })
 }
 
-const describeRule = ({ use, why, source, allowIn, allowFrom }: Rule) => {
+const describeAdvice = ({
+  rule: { use, why, source, allowFrom },
+  allowedIn = []
+}: Refusal) => {
   return [
     ['Use instead', use] as const,
     ['Why', why] as const,
     ['Source', source] as const,
-    ['Allowed in', allowIn?.join(', ') || undefined] as const,
+    ['Allowed in', allowedIn.join(', ') || undefined] as const,
     ['Allowed from', allowFrom?.join(', ') || undefined] as const
   ]
     .flatMap(([title, text]) => {
@@ -147,9 +137,7 @@ const describeRule = ({ use, why, source, allowIn, allowFrom }: Rule) => {
 }
 
 export const describeGroups = (refusals: readonly Refusal[], ending = '') => {
-  const byAdvice = Map.groupBy(refusals, ({ rule }) => {
-    return describeRule(rule)
-  })
+  const byAdvice = Map.groupBy(refusals, describeAdvice)
 
   return [...byAdvice]
     .map(([advice, group]) => {

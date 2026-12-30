@@ -15,18 +15,19 @@ It holds two files. The rules are plain data, so there is nothing to build.
 }
 ```
 
-And `rules.json`, with the same fields as [a rule of your config](https://viclafouch.github.io/plutot/docs/rules/):
+And `rules.json`, with [the same three words as your config](https://viclafouch.github.io/plutot/docs/rules/):
 
 ```json
 {
-  "rules": {
+  "replace": {
     "axios": {
-      "use": "@acme/http",
+      "with": "@acme/http",
       "why": "Our client adds the login and the retries."
     },
-    "styled-components": { "use": "@acme/design-system" },
-    "ts-node": "allow"
-  }
+    "styled-components": "@acme/design-system"
+  },
+  "block": { "left-pad": "Write it yourself." },
+  "allow": ["ts-node"]
 }
 ```
 
@@ -40,11 +41,11 @@ In each project, add `@acme/plutot-config` to the dev dependencies, then name it
 import { defineConfig } from 'plutot'
 
 export default defineConfig({
-  extends: ['recommended', '@acme/plutot-config']
+  extends: ['@acme/plutot-config']
 })
 ```
 
-The last list wins, so yours can replace or lift a rule of `recommended`. A project can still add `rules` of its own, on top.
+Your list wins over the facts of plutot, and the last list wins over the others. A project can still add rules of its own, on top.
 
 ## 3. Change a rule once
 

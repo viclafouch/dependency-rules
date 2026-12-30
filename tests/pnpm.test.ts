@@ -85,7 +85,7 @@ describe.each([
     project.write({
       'libs/moment/notes.txt': 'mine',
       'plutot.config.ts':
-        "export default { rules: { '@types/moment': { use: 'moment' } } }"
+        "export default { recommended: false, replace: { '@types/moment': 'moment' } }"
     })
     const { output } = await project.run(
       'mkdir -p node_modules && ln -s ../../../libs node_modules/@types && pnpm add @types/moment',
@@ -103,7 +103,7 @@ describe.each([
   }) => {
     const project = sandbox.copyTemplate('address')
     project.write({
-      'plutot.config.ts': 'export default { rules: {} }'
+      'plutot.config.ts': 'export default { recommended: false }'
     })
     await project.run(
       'pnpm add dates@$npm_config_registry/moment/-/package.tgz',
@@ -172,7 +172,7 @@ describe.each([
       const project = sandbox.copyTemplate(`other-${command}`)
       project.write({
         'plutot.config.ts':
-          "export default { rules: { moment: { allowIn: ['apps/mobile'] } } }"
+          "export default { block: { moment: 'Old.' }, overrides: [{ workspaces: ['apps/mobile'], allow: ['moment'] }] }"
       })
       await project.run('pnpm add moment', { cwd: 'apps/mobile' })
       await project.commit()
@@ -242,7 +242,7 @@ describe.each([
       const project = sandbox.copyTemplate(`filter-${filter.length}`)
       project.write({
         'plutot.config.ts':
-          "export default { rules: { moment: { allowIn: ['apps/mobile'] } } }",
+          "export default { block: { moment: 'Old.' }, overrides: [{ workspaces: ['apps/mobile'], allow: ['moment'] }] }",
         ...PEER,
         'apps/old/package.json': '{"name":"old"}'
       })

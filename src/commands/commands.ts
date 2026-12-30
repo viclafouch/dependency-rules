@@ -8,9 +8,7 @@ import { keepNew, readBase, readCommitted } from '#src/project/history.ts'
 import type { ReadTarget } from '#src/project/needs.ts'
 import { readAddress, readAskedName } from '#src/project/specifier.ts'
 import type { AskedTarget } from '#src/project/target.ts'
-import { approveWhatIsThere } from '#src/rules/allow-only.ts'
 import {
-  type Choices,
   describeAudit,
   describeGroups,
   describeLater,
@@ -18,6 +16,8 @@ import {
   type Refusal
 } from '#src/rules/find-refusals.ts'
 import { loadRules } from '#src/rules/load-rules.ts'
+import { addKnownPackages } from '#src/rules/new-packages.ts'
+import type { RuleBook } from '#src/rules/rule-book.ts'
 import { paint } from '#src/text/paint.ts'
 import { printList } from '#src/text/print-list.ts'
 import { describeAnnotations } from './annotate.ts'
@@ -32,7 +32,8 @@ Options of check:
   --browsers "last 2 years"
                           As if the project supported these browsers, such as "chrome 120" or "baseline 2024"
   --base origin/main      Only what is new since this branch was created from that one
-  --list recommended      The list to follow, instead of those of the config. It can be repeated.
+  --list @acme/plutot-config
+                          The shared list to follow, instead of those of the config. It can be repeated.
 
 check exits with 1 when a package breaks a rule.
 The guide: https://viclafouch.github.io/plutot/llms.txt`
@@ -147,34 +148,30 @@ const readChecked = async (
     : keepNewSince(base, projectDir, project)
 }
 
-const readChoices = async (
+const readRuleBook = async (
   projectDir: string,
   dependencies: readonly Dependency[],
   { names, base, lists }: Pick<CheckParams, 'names' | 'base' | 'lists'>
-): Promise<Choices> => {
-  const { rules, approved } = await loadRules(projectDir, { lists })
+): Promise<RuleBook> => {
+  const book = await loadRules(projectDir, { lists })
 
-  if (approved === null || (names.length === 0 && base === undefined)) {
-    return { rules }
+  if (names.length === 0 && base === undefined) {
+    return { ...book, known: null }
   }
 
   const project = await listDependencies(projectDir)
 
-  return {
-    rules,
-    approved: await approveWhatIsThere({
-      approved,
-      dependencies,
-      projectDir,
-      committed:
-        base === undefined
-          ? readCommitted(projectDir, project.workspaces)
-          : readBase(projectDir, project.workspaces, base),
-      readUncommitted: async () => {
-        return base === undefined ? project.dependencies : []
-      }
-    })
-  }
+  return addKnownPackages(book, {
+    dependencies,
+    projectDir,
+    committed:
+      base === undefined
+        ? readCommitted(projectDir, project.workspaces)
+        : readBase(projectDir, project.workspaces, base),
+    readUncommitted: async () => {
+      return base === undefined ? project.dependencies : []
+    }
+  })
 }
 
 const describeFree = (dependencies: readonly Dependency[]) => {
@@ -242,12 +239,12 @@ const check = async ({ names, lists, base, ...asked }: CheckParams) => {
   const dependencies = await readChecked(projectDir, { names, base })
   const { createTargetReader } = await import('#src/project/target.ts')
   const readTarget = createTargetReader(projectDir, asked)
-  const choices = await readChoices(projectDir, dependencies, {
+  const book = await readRuleBook(projectDir, dependencies, {
     names,
     base,
-    lists: hasConfig || lists.length > 0 ? lists : ['recommended']
+    lists
   })
-  const { refusals, later } = judge(dependencies, choices, readTarget)
+  const { refusals, later } = judge(dependencies, book, readTarget)
 
   if (dependencies.length > 0) {
     console.info(`${describeTargets(dependencies, readTarget)}\n`)
@@ -272,7 +269,7 @@ const check = async ({ names, lists, base, ...asked }: CheckParams) => {
     const nextStep =
       command === null ? '' : `\nTo have each install follow it: ${command}`
     console.info(
-      `\nNo config here, so this is the \`recommended\` list.${nextStep}`
+      `\nNo config here, so these are the facts that plutot knows.${nextStep}`
     )
   }
 }

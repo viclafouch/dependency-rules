@@ -1,13 +1,15 @@
 import { join } from 'node:path'
 import recommended from '#rules/recommended.json' with { type: 'json' }
-import { matchHasNeeds, printNeeds } from '#src/project/needs.ts'
+import { matchHasNeeds, printNeeds, type Target } from '#src/project/needs.ts'
 import { createTargetReader } from '#src/project/target.ts'
-import type { Rule } from '#src/rules/config.ts'
+import type { Replacement } from '#src/rules/config.ts'
 import {
   describeAudit,
   describeRefusals,
   judge
 } from '#src/rules/find-refusals.ts'
+import { parseList } from '#src/rules/parse-config.ts'
+import { addRules, type RulesByName } from '#src/rules/rule-book.ts'
 import { mapLines } from '#src/text/paint.ts'
 import { printList } from '#src/text/print-list.ts'
 import { escapeHtml } from './html.ts'
@@ -50,17 +52,16 @@ const REPLACED_BY_PLATFORM = [
   'moment'
 ] as const
 
-const FACTS = new Map(Object.entries<Rule>(recommended.rules))
+const FACTS: RulesByName = new Map(
+  parseList(JSON.stringify(recommended), 'recommended')
+)
 
 const readNewest = createTargetReader(WEBSITE, {
   node: '26',
   browsers: 'baseline 2026'
 })
 
-const refuse = (
-  names: readonly string[],
-  rules: ReadonlyMap<string, Rule> = FACTS
-) => {
+const refuse = (names: readonly string[], rules: RulesByName = FACTS) => {
   const dependencies = names.map((name) => {
     return { alias: name, name, workspace: '.', specifier: '' }
   })
@@ -104,8 +105,7 @@ const listNames = (names: readonly string[], isBuiltIn: boolean) => {
 }
 
 const ADDED = ['moment', 'axios', 'styled-components'] as const
-const OWN_RULES = new Map<string, Rule>([
-  ...FACTS,
+const OWN_RULES = addRules(FACTS, [
   ['axios', { use: 'fetch' }],
   ['styled-components', { use: 'Tailwind CSS' }]
 ])
@@ -172,29 +172,26 @@ export const SESSION = printSession([
   }
 ])
 
+const describeReplaced = (
+  name: string,
+  { with: use, needs = {}, otherwise = '' }: Replacement,
+  target: Target
+) => {
+  return {
+    name,
+    native: use.split(', ')[0] ?? use,
+    missing: matchHasNeeds(target, needs) ? null : printNeeds(needs),
+    meanwhile: otherwise
+  }
+}
+
 const describePlatform = ({ year, node }: (typeof PLATFORMS)[number]) => {
   const target = createTargetReader(WEBSITE, {
     node,
     browsers: `baseline ${year}`
   })('.')
   const packages = REPLACED_BY_PLATFORM.map((name) => {
-    const {
-      use = '',
-      builtIn,
-      needs = {},
-      otherwise = ''
-    } = FACTS.get(name) ?? {}
-
-    if (builtIn !== true) {
-      throw new Error(`No rule says that ${name} is built in`)
-    }
-
-    return {
-      name,
-      native: use.split(', ')[0] ?? use,
-      missing: matchHasNeeds(target, needs) ? null : printNeeds(needs),
-      meanwhile: otherwise
-    }
+    return describeReplaced(name, recommended.replace[name], target)
   })
 
   return { year, node, packages }

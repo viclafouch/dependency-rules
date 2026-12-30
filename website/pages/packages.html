@@ -4,26 +4,17 @@
   <!-- count -->
   of them.
 </p>
-<div class="legend">
-  <section data-list="recommended">
-    <h2 class="badge">Recommended</h2>
-    <p><strong>Facts. On by default.</strong></p>
-    <p>Everybody can check why a package is here:</p>
-    <ul role="list">
-      <!-- reasons -->
-    </ul>
-  </section>
-  <section data-list="opinion">
-    <h2 class="badge">Not advice</h2>
-    <p><strong>The taste of one person. Off by default.</strong></p>
-    <p>
-      The author of plutot likes other packages than these, which are often
-      excellent. That is no reason for you to change.
-      <a href="/plutot/viclafouch/opinionated.json">Read it</a> out of
-      curiosity, then <a href="/plutot/docs/share/">write your own list</a>.
-    </p>
-  </section>
-</div>
+<section class="legend">
+  <h2>Facts, on by default</h2>
+  <p>Everybody can check why a package is here:</p>
+  <ul role="list">
+    <!-- reasons -->
+  </ul>
+  <p>
+    Faster, smaller or nicer is an opinion, and that one is yours:
+    <a href="/plutot/docs/rules/">write your own rules</a>.
+  </p>
+</section>
 <form class="search" role="search">
   <label for="query">Name of a package</label>
   <input
@@ -36,19 +27,11 @@
     placeholder="moment"
   />
 </form>
-<div class="filters" role="group" aria-label="Which list">
-  <button type="button" data-filter="recommended" aria-pressed="true">
-    Recommended <span><!-- facts --></span>
-  </button>
-  <button type="button" data-filter="opinion" aria-pressed="false">
-    The taste of the author <span><!-- opinions --></span>
-  </button>
-</div>
 <p class="count" role="status">A few of them:</p>
-<ul class="rules" role="list" data-filter="recommended"><!-- rules --></ul>
+<ul class="rules" role="list"><!-- rules --></ul>
 <button class="all" type="button">Show every package</button>
 <p class="nothing" hidden>
-  This list has no rule for it.
+  No rule names it, so plutot lets it in.
   <a href="https://github.com/viclafouch/plutot/issues/new?template=rule.yml"
     >Suggest a rule</a
   >

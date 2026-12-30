@@ -1,34 +1,62 @@
 # Refuse a package
 
-One line refuses a package, one line lets it in. These lines are your **rules**, and they live in `plutot.config.ts`, at the root of the project.
+Your rules live in `plutot.config.ts`, at the root of the project. **Three words say it all**: `replace`, `block` and `allow`.
 
 <!-- config -->
 
-## Start from a list
+An empty config works too: plutot starts with [facts](https://viclafouch.github.io/plutot/packages/) that everybody can check, and yours come on top.
 
-| List | What is in it |
-| ---- | ------------- |
-| `recommended` | **Facts.** A package that is deprecated, abandoned, renamed, or built into the platform. `init` turns it on |
-| `@your-team/plutot-config` | **Your opinion**, in a package that all your projects follow. [Share your rules](https://viclafouch.github.io/plutot/docs/share/) |
+## The three words
 
-Turn a list on by its name, in `extends`:
+| Word | What it does |
+| ---- | ------------ |
+| `replace` | Refuses a package, and names what to use instead |
+| `block` | Refuses a package that nothing replaces, and says why |
+| `allow` | Lets a package in, whatever another rule says |
+
+Each one takes the name of a package, or a whole scope such as `@acme/*`. **The name wins over its scope**: with the config above, `@acme/icons` comes in, and the rest of `@acme` does not. Your config wins over the facts.
+
+> [!WARNING]
+> `eslint-*` is not a scope. plutot stops and tells you, so that a rule never fails in silence. It also stops when one package is in two of the words.
+
+## Approve each new package
+
+By default, everything comes in but what a rule refuses. One line turns it around:
 
 ```ts
 export default defineConfig({
-  extends: [
-    'recommended',
-    '@your-team/plutot-config'
-  ]
+  newPackages: 'ask',
+  allow: ['zod', 'hono', '@types/*']
 })
 ```
 
-A list wins over the one before it, and your own rules win over them all. [See every package](https://viclafouch.github.io/plutot/packages/).
+| Your agent adds | What happens |
+| --------------- | ------------ |
+| `zod` | It comes in, as you allow it |
+| `dayjs` | It is refused: your agent has to ask you, and you add it to `allow` if you agree |
+| `moment` | It is refused, and the message names what to use instead |
 
-`recommended` changes when you update plutot. Add `@latest`, as in `recommended@latest`, to download it again each time a new package comes in.
+With no `allow`, no new package comes in at all.
+
+These need no approval: the packages that the last commit has anywhere in the repository, your own workspaces and folders, and what an approved package brings with it. A whole scope does not lift a fact: with `@types/*`, plutot still tells you that `@types/glob` is useless.
+
+> [!TIP]
+> An agent can edit this file too. To approve each name yourself, protect `plutot.config.ts` with a `CODEOWNERS` file.
+
+## One folder alone
+
+```ts
+overrides: [
+  { workspaces: ['apps/legacy'], allow: ['moment'] },
+  { workspaces: ['apps/*'], replace: { jsdom: 'the browser mode of Vitest' } }
+]
+```
+
+An override takes the same three words, for the workspaces that it names. The last one wins.
 
 ## What makes a fact
 
-A package enters `recommended` only when everybody can check the reason:
+A package enters the facts of plutot only when everybody can check the reason:
 
 1. **Its author says stop.** It is deprecated, archived or renamed, on its own page.
 2. **The platform does the whole job**, or the framework that you already have. The rule names the Node.js and the browsers that it takes.
@@ -40,73 +68,37 @@ The replacement has to hold too: maintained, not deprecated, and with no known s
 
 *Faster*, *smaller* and *nicer* are good reasons, and people argue about them. They make an **opinion**, so they belong in *your* rules, or in [the list of your team](https://viclafouch.github.io/plutot/docs/share/).
 
-> [!CAUTION]
-> plutot also ships `viclafouch/opinionated`, **the taste of its author, and not advice**. It is off, and it refuses excellent packages only because one person likes another one. Nobody should choose a library for that reason. [Read it](https://viclafouch.github.io/plutot/viclafouch/opinionated.json) out of curiosity, then write your own.
+The facts change when you update plutot. `recommended: 'latest'` downloads them again each time a new package comes in, and `recommended: false` turns them off.
 
-## What a rule can say
+## What a replacement can say
+
+`axios: 'fetch'` is enough. An object says more:
 
 | Field       | What it does                                              |
 | ----------- | --------------------------------------------------------- |
-| `use`       | The replacement                                           |
+| `with`      | The replacement                                           |
 | `why`       | The reason, in one or two sentences                       |
 | `source`    | The page that says it                                     |
-| `allowIn`   | The folders that keep the package, such as `apps/*`       |
-| `allowFrom` | The hosts whose copy is fine, such as `cdn.sheetjs.com`   |
 | `builtIn`   | `true` when the replacement needs no package              |
 | `needs`     | The Node.js and the browsers that the replacement needs   |
 | `otherwise` | The advice until the project has them                     |
+| `allowFrom` | The hosts whose copy is fine, such as `cdn.sheetjs.com`   |
 
-Write `'allow'` in place of a rule to let the package in, whatever a list says. A rule names one package, or a whole scope such as `@acme/*`, and the name wins over its scope:
-
-```ts
-rules: {
-  '@acme/*': { why: 'We are leaving these.' },
-  '@acme/icons': 'allow'
-}
-```
-
-> [!WARNING]
-> `eslint-*` is not a scope. plutot stops and tells you, so that a rule never fails in silence.
-
-## Let in only what you approved
-
-By default, everything comes in but what a rule refuses. `allowOnly` turns it around: **nothing new comes in but what you name.**
-
-```ts
-export default defineConfig({
-  extends: ['recommended'],
-  allowOnly: ['zod', 'hono', '@types/*']
-})
-```
-
-| Your agent adds | What happens |
-| --------------- | ------------ |
-| `zod` | It comes in, as it is in the list |
-| `dayjs` | It is refused: your agent has to ask you, and you add it to the list if you agree |
-| `moment` | It is refused, and the message names what to use instead |
-
-An empty list, `allowOnly: []`, lets no new package in at all.
-
-These always come in: the packages that the last commit has anywhere in the repository, your own workspaces and folders, and what an approved package brings with it.
-
-A name in `allowOnly` wins over `recommended`, and a rule of yours wins over both. `'allow'` in your rules approves a package too, and so do `allowIn` and `allowFrom`, in your rules or in a list, for the folders and the hosts that they name. A whole scope does not lift a fact: with `@types/*`, plutot still tells you that `@types/glob` is useless.
-
-> [!TIP]
-> An agent can edit this file too. To approve each name yourself, protect `plutot.config.ts` with a `CODEOWNERS` file.
-
-## A rule that waits
+## A replacement that waits
 
 *Temporal* is the new date API of JavaScript. Not every project can run it yet, so the rule names what it needs, and what to take until then.
 
 ```ts
-moment: {
-  use: 'Temporal',
-  builtIn: true,
-  needs: {
-    node: '26',
-    browsers: { chrome: '144', firefox: '139', safari: '27.3' }
-  },
-  otherwise: 'date-fns'
+replace: {
+  moment: {
+    with: 'Temporal',
+    builtIn: true,
+    needs: {
+      node: '26',
+      browsers: { chrome: '144', firefox: '139', safari: '27.3' }
+    },
+    otherwise: 'date-fns'
+  }
 }
 ```
 

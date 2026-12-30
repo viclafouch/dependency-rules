@@ -3,27 +3,36 @@ import { BROWSER_NAMES, type Needs } from '#src/project/needs.ts'
 import { matchIsPackageName } from '#src/project/specifier.ts'
 import { parseVersion } from '#src/project/version.ts'
 import { printList } from '#src/text/print-list.ts'
-import type { Rule } from './config.ts'
+import type { Choices, Config, Replacement, RuleEntry } from './config.ts'
+import type { Override } from './rule-book.ts'
 
-export type ParsedConfig = {
-  lists: readonly string[]
-  allowOnly?: readonly string[]
-  rules: readonly (readonly [string, Rule | 'allow'])[]
+type ParsedConfig = Required<
+  Pick<Config, 'extends' | 'recommended' | 'newPackages'>
+> & {
+  rules: readonly RuleEntry[]
+  overrides: readonly Override[]
 }
 
-const CONFIG_FIELDS = ['allowOnly', 'extends', 'rules'] as const
-const LIST_FIELDS = ['$schema', 'rules'] as const
-const RULE_FIELDS = [
+const VERBS = ['replace', 'block', 'allow'] as const
+const CONFIG_FIELDS = [
+  ...VERBS,
+  'newPackages',
+  'overrides',
+  'extends',
+  'recommended'
+] as const
+const LIST_FIELDS = ['$schema', ...VERBS] as const
+const OVERRIDE_FIELDS = ['workspaces', ...VERBS] as const
+const REPLACEMENT_FIELDS = [
   'allowFrom',
-  'allowIn',
   'builtIn',
   'needs',
   'otherwise',
   'source',
-  'use',
-  'why'
+  'why',
+  'with'
 ] as const
-const RULE_TEXTS = ['otherwise', 'source', 'use', 'why'] as const
+const REPLACEMENT_TEXTS = ['otherwise', 'source', 'why'] as const
 const NEEDS_FIELDS = ['browsers', 'node'] as const
 const WHOLE_SCOPE = /^@[\w.~-]+\/\*$/u
 
@@ -31,16 +40,19 @@ const matchIsOptionalText = (value: unknown): value is string | undefined => {
   return value === undefined || typeof value === 'string'
 }
 
+const matchIsTextList = (value: unknown): value is readonly string[] => {
+  return (
+    Array.isArray(value) &&
+    value.every((item) => {
+      return typeof item === 'string'
+    })
+  )
+}
+
 const matchIsOptionalTextList = (
   value: unknown
 ): value is readonly string[] | undefined => {
-  return (
-    value === undefined ||
-    (Array.isArray(value) &&
-      value.every((item) => {
-        return typeof item === 'string'
-      }))
-  )
+  return value === undefined || matchIsTextList(value)
 }
 
 const findUnknownField = (value: object, fields: readonly string[]) => {
@@ -80,49 +92,58 @@ const matchIsNeeds = (value: unknown): value is Needs | undefined => {
   )
 }
 
-const findProblemOfRule = (rule: unknown) => {
-  if (!matchIsRecord(rule)) {
-    return "must be 'allow', or an object such as { use: 'fetch', why: 'It is built in.' }"
+const findProblemOfReplacement = (replacement: unknown) => {
+  if (typeof replacement === 'string') {
+    return null
   }
 
-  const unknownField = findUnknownField(rule, RULE_FIELDS)
+  if (!matchIsRecord(replacement)) {
+    return "must be a text such as 'fetch', or an object such as { with: 'fetch', why: 'It is built in.' }"
+  }
+
+  const unknownField = findUnknownField(replacement, REPLACEMENT_FIELDS)
 
   if (unknownField !== undefined) {
     return unknownField
   }
 
-  const wrongText = RULE_TEXTS.find((field) => {
-    return !matchIsOptionalText(rule[field])
+  if (typeof replacement.with !== 'string') {
+    return `needs a text in "with", such as { with: 'fetch' }`
+  }
+
+  const wrongText = REPLACEMENT_TEXTS.find((field) => {
+    return !matchIsOptionalText(replacement[field])
   })
 
   if (wrongText !== undefined) {
     return `needs a text in "${wrongText}"`
   }
 
-  if (rule.builtIn !== undefined && typeof rule.builtIn !== 'boolean') {
+  if (
+    replacement.builtIn !== undefined &&
+    typeof replacement.builtIn !== 'boolean'
+  ) {
     return 'needs true or false in "builtIn"'
   }
 
-  if (!matchIsOptionalTextList(rule.allowIn)) {
-    return `needs a list of folders in "allowIn", such as ['apps/web']`
-  }
-
   if (
-    !matchIsOptionalTextList(rule.allowFrom) ||
-    rule.allowFrom?.some((host) => {
+    !matchIsOptionalTextList(replacement.allowFrom) ||
+    replacement.allowFrom?.some((host) => {
       return URL.parse(`https://${host}`)?.host !== host
     })
   ) {
     return `needs a list of hosts in "allowFrom", such as ['cdn.example.com']`
   }
 
-  return matchIsNeeds(rule.needs)
-    ? undefined
+  return matchIsNeeds(replacement.needs)
+    ? null
     : `needs versions in "needs", such as { node: '22.17', browsers: { chrome: '120', firefox: '121', safari: '17.2' } }`
 }
 
-const matchIsRule = (rule: unknown): rule is Rule | 'allow' => {
-  return rule === 'allow' || findProblemOfRule(rule) === undefined
+const matchIsReplacement = (
+  replacement: unknown
+): replacement is string | Replacement => {
+  return findProblemOfReplacement(replacement) === null
 }
 
 const checkName = (name: string, source: string) => {
@@ -133,23 +154,114 @@ const checkName = (name: string, source: string) => {
   }
 }
 
-const parseRules = (rules: unknown, source: string) => {
-  if (!matchIsRecord(rules)) {
+const parseReplace = (replace: unknown, source: string): RuleEntry[] => {
+  if (!matchIsRecord(replace)) {
     throw new Error(
-      `${source}: "rules" must be an object, such as { axios: { use: 'fetch' } }`
+      `${source}: "replace" must be an object, such as { axios: 'fetch' }`
     )
   }
 
-  return Object.entries(rules).map(([name, rule]) => {
-    checkName(name, source)
-
-    if (!matchIsRule(rule)) {
+  return Object.entries(replace).map(([name, replacement]) => {
+    if (!matchIsReplacement(replacement)) {
       throw new Error(
-        `${source}: the rule of "${name}" ${findProblemOfRule(rule)}`
+        `${source}: the replacement of "${name}" ${findProblemOfReplacement(replacement)}`
       )
     }
 
-    return [name, rule] as const
+    if (typeof replacement === 'string') {
+      return [name, { use: replacement }]
+    }
+
+    const { with: use, ...details } = replacement
+
+    return [name, { use, ...details }]
+  })
+}
+
+const parseBlock = (block: unknown, source: string): RuleEntry[] => {
+  if (!matchIsRecord(block)) {
+    throw new Error(
+      `${source}: "block" must be an object, such as { lodash: 'We are leaving it.' }`
+    )
+  }
+
+  return Object.entries(block).map(([name, why]) => {
+    if (typeof why !== 'string' || why === '') {
+      throw new Error(
+        `${source}: say why "${name}" is in "block", in a text that your team and your agents read`
+      )
+    }
+
+    return [name, { why }]
+  })
+}
+
+const parseAllow = (allow: unknown, source: string): RuleEntry[] => {
+  if (!matchIsTextList(allow)) {
+    throw new Error(`${source}: "allow" must be a list, such as ['zod']`)
+  }
+
+  return allow.map((name) => {
+    return [name, 'allow']
+  })
+}
+
+const parseChoices = (
+  { replace = {}, block = {}, allow = [] }: Record<keyof Choices, unknown>,
+  source: string
+) => {
+  const byVerb = {
+    replace: parseReplace(replace, source),
+    block: parseBlock(block, source),
+    allow: parseAllow(allow, source)
+  }
+  const verbs = new Map<string, string>()
+
+  for (const verb of VERBS) {
+    for (const [name] of byVerb[verb]) {
+      checkName(name, source)
+      const other = verbs.get(name)
+
+      if (other !== undefined && other !== verb) {
+        throw new Error(
+          `${source}: "${name}" is in "${other}" and in "${verb}". Keep one.`
+        )
+      }
+
+      verbs.set(name, verb)
+    }
+  }
+
+  return VERBS.flatMap((verb) => {
+    return byVerb[verb]
+  })
+}
+
+const parseOverrides = (overrides: unknown, source: string): Override[] => {
+  if (!Array.isArray(overrides)) {
+    throw new TypeError(
+      `${source}: "overrides" must be a list, such as [{ workspaces: ['apps/web'], allow: ['zod'] }]`
+    )
+  }
+
+  return overrides.map((override: unknown) => {
+    const where = `${source}, in "overrides"`
+
+    if (!matchIsRecord(override) || !matchIsTextList(override.workspaces)) {
+      throw new Error(
+        `${where}: each one needs a list of folders in "workspaces", such as ['apps/web']`
+      )
+    }
+
+    const unknownField = findUnknownField(override, OVERRIDE_FIELDS)
+
+    if (unknownField !== undefined) {
+      throw new Error(`${where}: one ${unknownField}`)
+    }
+
+    const { replace, block, allow, workspaces } = override
+
+    return { workspaces, rules: parseChoices({ replace, block, allow }, where) }
   })
 }
 
@@ -166,24 +278,36 @@ export const parseConfig = (config: unknown, source: string): ParsedConfig => {
     throw new Error(`${source} ${unknownField}`)
   }
 
-  if (!matchIsOptionalTextList(config.extends)) {
+  const {
+    replace,
+    block,
+    allow,
+    newPackages = 'allow',
+    overrides = [],
+    extends: lists = [],
+    recommended = true
+  } = config
+
+  if (newPackages !== 'allow' && newPackages !== 'ask') {
+    throw new Error(`${source}: "newPackages" is 'allow' or 'ask'`)
+  }
+
+  if (!matchIsTextList(lists)) {
     throw new Error(
-      `${source}: "extends" must be a list, such as ['recommended']`
+      `${source}: "extends" must be a list, such as ['@acme/plutot-config']`
     )
   }
 
-  if (!matchIsOptionalTextList(config.allowOnly)) {
-    throw new Error(`${source}: "allowOnly" must be a list, such as ['zod']`)
-  }
-
-  for (const name of config.allowOnly ?? []) {
-    checkName(name, source)
+  if (typeof recommended !== 'boolean' && recommended !== 'latest') {
+    throw new Error(`${source}: "recommended" is true, false or 'latest'`)
   }
 
   return {
-    lists: config.extends ?? [],
-    allowOnly: config.allowOnly,
-    rules: parseRules(config.rules ?? {}, source)
+    newPackages,
+    recommended,
+    extends: lists,
+    rules: parseChoices({ replace, block, allow }, source),
+    overrides: parseOverrides(overrides, source)
   }
 }
 
@@ -199,15 +323,18 @@ const parseJson = (json: string, source: string) => {
   }
 }
 
-export const parseList = (json: string, source: string): ParsedConfig => {
+export const parseList = (json: string, source: string) => {
   const list = parseJson(json, source)
+  const { replace, block, allow } = list
+  const isEmpty = VERBS.every((verb) => {
+    return list[verb] === undefined
+  })
 
-  if (
-    list.rules === undefined ||
-    findUnknownField(list, LIST_FIELDS) !== undefined
-  ) {
-    throw new Error(`${source}: expected { "rules": { [package]: rule } }`)
+  if (isEmpty || findUnknownField(list, LIST_FIELDS) !== undefined) {
+    throw new Error(
+      `${source}: a list takes ${printList(VERBS)}, such as { "replace": { "axios": "fetch" } }`
+    )
   }
 
-  return { lists: [], rules: parseRules(list.rules, source) }
+  return parseChoices({ replace, block, allow }, source)
 }

@@ -50,12 +50,11 @@ Your choices are in one file of the project:
 import { defineConfig } from 'plutot'
 
 export default defineConfig({
-  extends: ['recommended'],
-  rules: {
-    prisma: { use: 'drizzle-orm' },
-    '@prisma/client': { use: 'drizzle-orm' },
-    'styled-components': { use: 'tailwindcss' },
-    axios: { use: 'fetch', why: 'Our API client is built on fetch.' }
+  replace: {
+    prisma: 'drizzle-orm',
+    '@prisma/client': 'drizzle-orm',
+    'styled-components': 'tailwindcss',
+    axios: { with: 'fetch', why: 'Our API client is built on fetch.' }
   }
 })
 ```
@@ -145,33 +144,30 @@ An install can still skip them, with `ignore-scripts` in npm for example, and Ya
 
 ## Make it yours
 
-A project follows lists, then its own rules. The last one wins.
+plutot starts with [facts](https://viclafouch.github.io/plutot/packages/) that everybody can check: packages that are deprecated, abandoned, renamed, or built into the platform. Each one has a reason and a source. The rest is your choice, in three words:
 
-| List | What is in it |
+```ts
+export default defineConfig({
+  replace: { axios: 'fetch' },
+  block: { '@acme/*': 'We are leaving these.' },
+  allow: ['@acme/icons', 'ts-node']
+})
+```
+
+Do you want to approve **each new package**? One more line, and your agent has to ask you first:
+
+```ts
+newPackages: 'ask',
+allow: ['zod', 'hono', '@types/*']
+```
+
+| You want to | You write |
 | --- | --- |
-| [`recommended`](rules/recommended.json) | **Facts** that everybody can check: deprecated, abandoned, renamed, or built into the platform. On by default |
-| `@acme/plutot-config` | **Yours**: a small package that all your projects follow. [Share your rules](https://viclafouch.github.io/plutot/docs/share/) |
-
-Every rule of `recommended` has a reason and a source. Keep a package in one folder, refuse a whole scope, or let one in that a list refuses:
-
-```ts
-rules: {
-  moment: { allowIn: ['apps/legacy'] },
-  '@acme-legacy/*': { use: '@acme/ui' },
-  'ts-node': 'allow'
-}
-```
-
-Or turn it around, and let in **only what you approved**. For any other package, your agent has to ask you:
-
-```ts
-allowOnly: ['zod', 'hono', '@types/*']
-```
+| Let a package in one folder alone | `overrides: [{ workspaces: ['apps/legacy'], allow: ['moment'] }]` |
+| Follow the same rules in all your projects | `extends: ['@acme/plutot-config']`, [a small package of yours](https://viclafouch.github.io/plutot/docs/share/) |
+| Start from nothing, without the facts | `recommended: false` |
 
 [Everything that a rule can say](https://viclafouch.github.io/plutot/docs/rules/)
-
-> [!WARNING]
-> **[`viclafouch/opinionated`](rules/viclafouch/opinionated.json) is my taste, and not advice.** It is off, and it refuses excellent packages only because I like another one. I am nobody to tell you which library is better. Read it out of curiosity, then write [your own list](https://viclafouch.github.io/plutot/docs/share/).
 
 ## Good to know
 

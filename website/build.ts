@@ -188,7 +188,7 @@ const home: Page = {
     recommendedCount: COUNT,
     session: SESSION,
     shortConfig: printCode(SHORT_CONFIG, 'ts'),
-    swaps: printSwaps(recommended.rules),
+    swaps: printSwaps(recommended.replace),
     versions: VERSIONS,
     worksWith: printLogos({
       npm: 'npm',
@@ -249,15 +249,14 @@ write(
 write('page.js', SCRIPT)
 write('style.css', STYLE)
 
-mkdirSync(join(OUT, 'viclafouch'))
-
 for (const file of ['icon.svg', 'card.png']) {
   copyFileSync(join(WEBSITE, 'assets', file), join(OUT, file))
 }
 
-for (const file of ['recommended.json', 'viclafouch/opinionated.json']) {
-  copyFileSync(join(ROOT, 'rules', file), join(OUT, file))
-}
+copyFileSync(
+  join(ROOT, 'rules/recommended.json'),
+  join(OUT, 'recommended.json')
+)
 
 for (const [file, url] of Object.entries(FONT_FILES)) {
   copyFileSync(fileURLToPath(url), join(OUT, file))

@@ -35,8 +35,8 @@ type Manager = {
 const CONFIG = `import { defineConfig } from 'plutot'
 
 export default defineConfig({
-  extends: ['recommended'],
-  rules: {}
+  replace: {},
+  allow: []
 })
 `
 

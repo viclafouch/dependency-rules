@@ -52,7 +52,7 @@ const createProject = () => {
     'package.json': '{ "workspaces": ["apps/*"], "engines": { "node": "24" } }',
     'apps/legacy/package.json': '{}',
     'plutot.config.mjs':
-      "export default { extends: ['recommended'], rules: { request: { allowIn: ['apps/legacy'] } } }"
+      "export default { overrides: [{ workspaces: ['apps/legacy'], allow: ['request'] }] }"
   })
 }
 
@@ -66,7 +66,7 @@ describe('what plutot check prints', () => {
       'package.json':
         '{ "dependencies": { "@a/one": "1", "@a/two": "1", "request": "2" } }',
       'plutot.config.mjs':
-        "export default { rules: { '@a/*': { use: 'b' }, request: { use: 'fetch', builtIn: true } } }"
+        "export default { recommended: false, replace: { '@a/*': 'b', request: { with: 'fetch', builtIn: true } } }"
     })
 
     expect(check(folder).output).toContain(

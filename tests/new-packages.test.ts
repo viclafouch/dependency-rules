@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { CLI } from './helpers/project.ts'
 import { createTestFolder, writeFiles } from './helpers/temporary-folder.ts'
 
-const NOT_IN_LIST = 'It is not in `allowOnly`'
+const NOT_APPROVED = 'This project approves each new package'
 
 const check = (config: string, args: readonly string[]) => {
   const folder = createTestFolder({
@@ -26,22 +26,17 @@ const check = (config: string, args: readonly string[]) => {
   return { output: `${stdout}${stderr}`, status }
 }
 
-describe('plutot check with allowOnly', () => {
+describe('plutot check when a project approves each new package', () => {
   it.each([
     ['a package of the list', 'zod'],
     ['a package of a scope in the list', '@tanstack/react-query'],
-    ['a package that a rule allows', 'ts-node'],
-    ['a fact that the project names itself', 'moment'],
+    ['a fact that the project allows', 'moment'],
     ['a package that the project has', 'react'],
     ['a workspace', '@acme/web'],
     ['plutot', 'plutot']
   ])('lets in %s', (_title, name) => {
     const { output, status } = check(
-      `{
-        extends: ['recommended'],
-        allowOnly: ['zod', '@tanstack/*', 'moment'],
-        rules: { 'ts-node': 'allow' }
-      }`,
+      "{ newPackages: 'ask', allow: ['zod', '@tanstack/*', 'moment'] }",
       [name]
     )
 
@@ -50,9 +45,11 @@ describe('plutot check with allowOnly', () => {
   })
 
   it('refuses what is not in the list, and says so', () => {
-    const { output, status } = check("{ allowOnly: ['zod'] }", ['dayjs'])
+    const { output, status } = check("{ newPackages: 'ask', allow: ['zod'] }", [
+      'dayjs'
+    ])
 
-    expect(output).toContain(`✗ dayjs\n  Why: ${NOT_IN_LIST}`)
+    expect(output).toContain(`✗ dayjs\n  Why: ${NOT_APPROVED}`)
     expect(status).toBe(1)
   })
 
@@ -66,9 +63,9 @@ describe('plutot check with allowOnly', () => {
   ])('gives the advice of %s first', (_title, name, advice) => {
     const { output } = check(
       `{
-        extends: ['recommended'],
-        allowOnly: ['@tanstack/*', '@types/*'],
-        rules: { '@tanstack/react-form': { use: 'our own form' } }
+        newPackages: 'ask',
+        allow: ['@tanstack/*', '@types/*'],
+        replace: { '@tanstack/react-form': 'our own form' }
       }`,
       [name]
     )
@@ -76,25 +73,24 @@ describe('plutot check with allowOnly', () => {
     expect(output).toContain(`Use instead: ${advice}`)
   })
 
-  it('refuses every new package with an empty list', () => {
-    expect(check('{ allowOnly: [] }', ['zod']).status).toBe(1)
+  it('refuses every new package when it approves none', () => {
+    expect(check("{ newPackages: 'ask' }", ['zod']).status).toBe(1)
   })
 
-  it('refuses a package whose rule still waits, and one that has the name of a list', () => {
+  it('refuses a package whose rule still waits, and one that has the name of the facts', () => {
     const { output } = check(
       `{
-        extends: ['recommended'],
-        allowOnly: [],
-        rules: { late: { use: 'x', needs: { node: '99' } } }
+        newPackages: 'ask',
+        replace: { late: { with: 'x', needs: { node: '99' } } }
       }`,
       ['late', 'recommended']
     )
 
-    expect(output).toContain(`✗ late\n✗ recommended\n  Why: ${NOT_IN_LIST}`)
+    expect(output).toContain(`✗ late\n✗ recommended\n  Why: ${NOT_APPROVED}`)
   })
 
   it('leaves the packages of the project alone', () => {
-    const { output, status } = check('{ allowOnly: [] }', [])
+    const { output, status } = check("{ newPackages: 'ask' }", [])
 
     expect(output).toContain('✓ 1 dependency follows the rules.')
     expect(status).toBe(0)
@@ -115,8 +111,9 @@ const checkBranch = (dependencies: Readonly<Record<string, string>>) => {
       '{ "dependencies": { "react": "19", "dates": "catalog:" } }',
     'apps/web/package.json': '{}',
     'plutot.config.mjs': `export default {
-      allowOnly: [],
-      rules: { late: { use: 'x', needs: { node: '99' }, allowIn: ['apps/api'] } }
+      newPackages: 'ask',
+      replace: { late: { with: 'x', needs: { node: '99' } } },
+      overrides: [{ workspaces: ['apps/api'], allow: ['late'] }]
     }`
   })
   git(folder, ['init', '-q', '-b', 'main'])
@@ -131,7 +128,7 @@ const checkBranch = (dependencies: Readonly<Record<string, string>>) => {
     .status
 }
 
-describe('plutot check --base with allowOnly', () => {
+describe('plutot check --base when a project approves each new package', () => {
   it.each([
     ['a package of a workspace that is gone', { react: '19' }],
     ['a folder', { a: '../../libs/a', b: './b', c: 'file:../c', d: 'link:d' }],

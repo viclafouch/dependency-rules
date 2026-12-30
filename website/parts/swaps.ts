@@ -1,6 +1,6 @@
 import { escapeHtml } from './html.ts'
 
-type Rules = Readonly<Record<string, { use?: string }>>
+type Rules = Readonly<Record<string, { with: string }>>
 
 type Swap = {
   before: readonly [string, string]
@@ -50,7 +50,7 @@ const LONGEST_REASON = 40
 
 const checkSwap = ({ before, after, because }: Swap, rules: Rules) => {
   const wrong = before.find((name) => {
-    return !rules[name]?.use?.includes(after)
+    return !rules[name]?.with.includes(after)
   })
 
   if (wrong !== undefined) {

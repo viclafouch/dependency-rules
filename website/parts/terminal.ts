@@ -109,5 +109,5 @@ export const printSession = (cases: readonly Case[]) => {
   })
 
   return `<div class="demo"><div class="cases"><button type="button" class="control">Pause</button><div role="group" aria-label="What you ask your agent">${tabs.join('')}</div></div>
-${printWindow(cases.map(printCase).join(''))}<p class="hint">This project follows <code>recommended</code> and its own rules, on Node.js 26.</p></div>`
+${printWindow(cases.map(printCase).join(''))}<p class="hint">This project has two rules of its own, and runs on Node.js 26.</p></div>`
 }

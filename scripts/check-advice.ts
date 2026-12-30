@@ -2,8 +2,7 @@ import { spawn } from 'node:child_process'
 import { text } from 'node:stream/consumers'
 import { z } from 'zod'
 import recommended from '#rules/recommended.json' with { type: 'json' }
-import opinionated from '#rules/viclafouch/opinionated.json' with { type: 'json' }
-import type { Rule } from '#src/rules/config.ts'
+import type { Replacement } from '#src/rules/config.ts'
 
 const LANES = 4
 const OLDEST_RELEASE_IN_DAYS = 1095
@@ -15,56 +14,42 @@ const NAMES_OF_ONE_WORD = new Set([
   'beasties',
   'better-auth',
   'c8',
-  'clsx',
-  'cn',
   'coffeescript',
   'crawlee',
   'fallow',
-  'hono',
   'httpxy',
   'joi',
-  'jose',
   'knip',
-  'lefthook',
   'lexical',
   'mailgun.js',
-  'mediabunny',
   'motion',
-  'msw',
   'neostandard',
   'open',
-  'oxfmt',
   'oxlint',
   'pg',
-  'pino',
   'pinia',
   'playwright',
   'pug',
   'sass',
   'sharp',
   'sonda',
-  'sonner',
-  'srvx',
   'terser',
   'tsdown',
-  'tsrs',
-  'turbo',
   'typescript',
   'vike',
   'vite',
-  'vitest',
   'yaml',
   'zod'
 ])
 const NO_PACKAGES = new Set(['built-in', 'line-clamp'])
 const NAME_WITH_A_MARK = /^(?:@[\w.-]+\/[\w.-]+|[a-z][a-z\d]*(?:-[a-z\d]+)+)$/u
 
-const listAdvised = (rules: readonly Rule[]) => {
+const listAdvised = (rules: readonly Replacement[]) => {
   const words = rules
     .filter(({ builtIn }) => {
       return builtIn !== true
     })
-    .flatMap(({ use = '', otherwise = '' }) => {
+    .flatMap(({ with: use, otherwise = '' }) => {
       return `${use} ${otherwise}`.split(/[\s,]+/u)
     })
 
@@ -117,10 +102,7 @@ const findProblems = async (name: string) => {
   ]
 }
 
-const names = listAdvised([
-  ...Object.values(recommended.rules),
-  ...Object.values(opinionated.rules)
-])
+const names = listAdvised(Object.values(recommended.replace))
 
 const readLane = async (lane: readonly string[]) => {
   return lane.reduce<Promise<string[]>>(async (before, name) => {

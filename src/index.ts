@@ -1,7 +1,7 @@
 export {
   defineConfig,
+  type Choices,
   type Config,
-  type Rule,
-  type Rules
+  type Replacement
 } from './rules/config.ts'
 export { scanner } from './managers/scanner.ts'

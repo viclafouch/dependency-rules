@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import recommended from '../rules/recommended.json' with { type: 'json' }
-import opinionated from '../rules/viclafouch/opinionated.json' with { type: 'json' }
 import { BROWSER_NAMES, type BrowserName } from '../src/project/needs.ts'
 import { createTargetReader } from '../src/project/target.ts'
 import {
@@ -10,7 +9,7 @@ import {
   OLDEST_VERSION,
   parseVersion
 } from '../src/project/version.ts'
-import type { Rule } from '../src/rules/config.ts'
+import type { Replacement } from '../src/rules/config.ts'
 import { createTestFolder } from './helpers/temporary-folder.ts'
 
 const DAY = new Date('2026-12-29')
@@ -22,26 +21,15 @@ const NAMES_OF_BROWSER = {
 const FEATURES = {
   ':focus-visible': 'focus-visible',
   '@container': 'container-queries',
-  '<dialog>, opened with showModal()': 'dialog',
   BroadcastChannel: 'broadcast-channel',
-  'CSS nesting': 'nesting',
-  'Intl.DisplayNames': 'intl-display-names',
-  'Intl.DurationFormat': 'intl-duration-format',
-  'Intl.ListFormat': 'intl-list-format',
-  'Intl.Locale': 'intl-locale-info',
-  'Intl.RelativeTimeFormat': 'intl-relative-time-format',
   'Object.groupBy()': 'array-group',
   'RegExp.escape()': 'regexp-escape',
-  fetch: 'abortsignal-timeout',
   'field-sizing: content': 'field-sizing',
   'loading="lazy"': 'loading-lazy',
   'navigator.clipboard.writeText()': 'async-clipboard',
   'overflow: hidden, with scrollbar-gutter: stable': 'scrollbar-gutter',
   'scrollbar-color and scrollbar-width': 'scrollbar-color',
-  'the popover attribute and CSS anchor positioning': 'anchor-positioning',
-  'Intl.Segmenter': 'intl-segmenter',
   'ReadableStream and WritableStream': 'async-iterable-streams',
-  'CSS scroll-driven animations': 'scroll-driven-animations',
   Temporal: 'temporal',
   URL: 'url',
   'URL.canParse()': 'url-canparse',
@@ -49,7 +37,6 @@ const FEATURES = {
   'randomBytes from node:crypto, or crypto.getRandomValues()':
     'web-cryptography',
   'anchor-name and position-anchor': 'anchor-positioning',
-  'native CSS': 'nesting',
   'scroll-behavior: smooth': 'scroll-behavior',
   'structuredClone()': 'structured-clone',
   ResizeObserver: 'resize-observer',
@@ -67,11 +54,6 @@ const BROWSERS_WITH_RANDOM_UUID = {
   safari: '15.4'
 }
 const BROWSERS_WITH_UNITS = { chrome: '77', firefox: '79', safari: '14.5' }
-const BROWSERS_WITH_PLURAL_RANGES = {
-  chrome: '106',
-  firefox: '116',
-  safari: '15.4'
-}
 const BROWSERS_WITH_SEARCH_PARAMS = {
   chrome: '49',
   firefox: '29',
@@ -83,8 +65,6 @@ const BROWSERS_WITH_DOM_EXCEPTION = {
   firefox: '37',
   safari: '10.3'
 }
-const BROWSERS_WITH_ENCODERS = { chrome: '94', firefox: '130', safari: '26' }
-const BROWSERS_OF_BASE_UI = { chrome: '111', firefox: '113', safari: '16.4' }
 const BROWSERS_OF_TAILWIND_4 = { chrome: '111', firefox: '128', safari: '16.4' }
 const DATA_SCHEMA = z.object({
   features: z.record(
@@ -146,16 +126,11 @@ const OFFICIAL_BROWSERS = new Map([
   }),
   ['crypto.randomUUID()', BROWSERS_WITH_RANDOM_UUID] as const,
   ['Intl.NumberFormat', BROWSERS_WITH_UNITS] as const,
-  ['Intl.PluralRules', BROWSERS_WITH_PLURAL_RANGES] as const,
   ['the @container classes of Tailwind CSS 4', BROWSERS_OF_TAILWIND_4] as const,
-  ['tw-animate-css', BROWSERS_OF_TAILWIND_4] as const,
   ['URL and URLSearchParams', BROWSERS_WITH_SEARCH_PARAMS] as const,
   ['URLSearchParams', BROWSERS_WITH_SEARCH_PARAMS] as const,
   ['EventTarget', BROWSERS_WITH_EVENT_TARGET] as const,
-  ['DOMException', BROWSERS_WITH_DOM_EXCEPTION] as const,
-  ['mediabunny', BROWSERS_WITH_ENCODERS] as const,
-  ['@base-ui/react', BROWSERS_OF_BASE_UI] as const,
-  ['the Autocomplete of @base-ui/react', BROWSERS_OF_BASE_UI] as const
+  ['DOMException', BROWSERS_WITH_DOM_EXCEPTION] as const
 ])
 
 describe(createTargetReader, () => {
@@ -359,19 +334,15 @@ describe(createTargetReader, () => {
 })
 
 describe('the versions of the package', () => {
-  const rules: readonly (readonly [string, Rule])[] = [
-    recommended,
-    opinionated
-  ].flatMap((list) => {
-    return Object.entries<Rule>(list.rules)
-  })
-  const rulesWithBrowsers = rules.filter(([, rule]) => {
-    return rule.needs?.browsers !== undefined
+  const rulesWithBrowsers = Object.entries<Replacement>(
+    recommended.replace
+  ).filter(([, { needs }]) => {
+    return needs?.browsers !== undefined
   })
 
   it.each(rulesWithBrowsers)(
     'are those of the web platform data for %s',
-    (_name, { use = '', needs }) => {
+    (_name, { with: use, needs }) => {
       expect(needs?.browsers).toStrictEqual(OFFICIAL_BROWSERS.get(use))
     }
   )

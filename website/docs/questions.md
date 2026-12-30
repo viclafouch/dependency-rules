@@ -10,7 +10,7 @@
 
 ## Is it one person who decides what is good?
 
-**No.** `recommended`, the list that you start with, holds facts, each with its source. What is better than what is *your* call: write it in your rules, or in [your own list](https://viclafouch.github.io/plutot/docs/share/), which wins. The author has a list of his taste too. It is off, and [it is not advice](https://viclafouch.github.io/plutot/docs/rules/#what-makes-a-fact).
+**No.** plutot comes with facts, each with its source, and with no opinion. What is better than what is *your* call: write it in your rules, or in [your own list](https://viclafouch.github.io/plutot/docs/share/), which wins.
 
 ## `npx` fails in my project
 
@@ -25,7 +25,7 @@ Your project asks for another package manager, in `devEngines`, or a hook blocks
 **You decide.** One line in `plutot.config.ts` lets it in, everywhere or in one part of the project.
 
 ```ts
-moment: { allowIn: ['apps/legacy'] }
+overrides: [{ workspaces: ['apps/legacy'], allow: ['moment'] }]
 ```
 
 > [!NOTE]

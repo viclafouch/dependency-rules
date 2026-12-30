@@ -2,10 +2,9 @@ import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { CONFIG_FILES, findConfigFile } from '#src/project/find-folders.ts'
 import { matchIsRecord } from '#src/project/manifest.ts'
-import type { Approved } from './allow-only.ts'
-import type { Rule } from './config.ts'
-import { BUNDLED_LISTS, type LoadOptions, readList } from './lists.ts'
-import { parseConfig, type ParsedConfig } from './parse-config.ts'
+import { type LoadOptions, readList, readRecommended } from './lists.ts'
+import { parseConfig } from './parse-config.ts'
+import { addRules, type RuleBook } from './rule-book.ts'
 
 const importConfigFile = async (file: string) => {
   try {
@@ -21,93 +20,36 @@ const importConfigFile = async (file: string) => {
   }
 }
 
-const importConfig = async (
-  projectDir: string,
-  askedLists: readonly string[]
-): Promise<ParsedConfig> => {
-  const configFile = findConfigFile(projectDir)
+const readConfig = async (projectDir: string, isInstall: boolean) => {
+  const file = findConfigFile(projectDir)
 
-  if (configFile === undefined && askedLists.length > 0) {
-    return { lists: askedLists, rules: [] }
+  if (file !== undefined) {
+    return parseConfig(await importConfigFile(file), basename(file))
   }
 
-  if (configFile === undefined) {
+  if (isInstall) {
     throw new Error(`plutot found no ${CONFIG_FILES[0]}`)
   }
 
-  const { lists, ...choices } = parseConfig(
-    await importConfigFile(configFile),
-    basename(configFile)
-  )
-
-  return { ...choices, lists: askedLists.length > 0 ? askedLists : lists }
-}
-
-const mergeRules = (known: Rule, rule: Rule): Rule => {
-  if (rule.use === undefined) {
-    return { ...known, ...rule }
-  }
-
-  const {
-    builtIn: _builtIn,
-    needs: _needs,
-    otherwise: _otherwise,
-    ...kept
-  } = known
-
-  return { ...kept, ...rule }
-}
-
-const listAllowed = (rules: ParsedConfig['rules']) => {
-  return rules.flatMap(([name, rule]) => {
-    return rule === 'allow' ? [name] : []
-  })
+  return parseConfig({}, CONFIG_FILES[0])
 }
 
 export const loadRules = async (
   projectDir: string,
   options: LoadOptions = {}
-) => {
-  const config = await importConfig(projectDir, options.lists ?? [])
-  const lists = await Promise.all(
-    config.lists.map(async (name) => {
-      return readList(name, projectDir, options)
-    })
-  )
-  const rules = new Map<string, Rule | 'allow'>()
+): Promise<RuleBook> => {
+  const { isInstall = false, lists = [] } = options
+  const config = await readConfig(projectDir, isInstall)
+  const followed = lists.length > 0 ? lists : config.extends
+  const facts = await readRecommended(config.recommended, projectDir)
+  const shared = followed.flatMap((name) => {
+    return readList(name, projectDir, options)
+  })
 
-  for (const [name, rule] of [...lists, config].flatMap((list) => {
-    return list.rules
-  })) {
-    const known = rules.get(name)
-    rules.set(
-      name,
-      rule === 'allow' || known === 'allow' || known === undefined
-        ? rule
-        : mergeRules(known, rule)
-    )
+  return {
+    rules: addRules(new Map(), [...facts, ...shared, ...config.rules]),
+    overrides: config.overrides,
+    known:
+      config.newPackages === 'ask' ? new Set(['plutot', ...followed]) : null
   }
-
-  const named = new Set(config.allowOnly)
-  const own = new Set(
-    config.rules.map(([name]) => {
-      return name
-    })
-  )
-
-  for (const name of named.difference(own)) {
-    rules.set(name, 'allow')
-  }
-
-  const approved: Approved =
-    config.allowOnly === undefined
-      ? null
-      : new Set([
-          'plutot',
-          ...named,
-          ...listAllowed(config.rules),
-          ...new Set(config.lists).difference(BUNDLED_LISTS)
-        ])
-
-  return { rules, approved }
 }

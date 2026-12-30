@@ -18,32 +18,9 @@ const createFetchOptions = (): RequestInit => {
 }
 
 const RECOMMENDED = 'recommended'
-const OPINIONATED = 'viclafouch/opinionated'
-export const BUNDLED_LISTS: ReadonlySet<string> = new Set([
-  RECOMMENDED,
-  OPINIONATED
-])
-
-const LATEST_LISTS = new Map([
-  [
-    `${RECOMMENDED}@latest`,
-    async () => {
-      return fetch(
-        'https://raw.githubusercontent.com/viclafouch/plutot/main/rules/recommended.json',
-        createFetchOptions()
-      )
-    }
-  ],
-  [
-    `${OPINIONATED}@latest`,
-    async () => {
-      return fetch(
-        'https://raw.githubusercontent.com/viclafouch/plutot/main/rules/viclafouch/opinionated.json',
-        createFetchOptions()
-      )
-    }
-  ]
-])
+const RECOMMENDED_FILE = join(PACKAGE_ROOT, 'rules/recommended.json')
+const LATEST_RECOMMENDED =
+  'https://raw.githubusercontent.com/viclafouch/plutot/main/rules/recommended.json'
 
 const keepLastAnswer = (file: string, json: string, projectDir: string) => {
   if (!existsSync(join(projectDir, 'node_modules'))) {
@@ -58,45 +35,47 @@ const keepLastAnswer = (file: string, json: string, projectDir: string) => {
   }
 }
 
-const readBundledList = (name: string) => {
-  const file = join(PACKAGE_ROOT, `rules/${name}.json`)
-
-  return parseList(readFileSync(file, 'utf8'), name)
+const readBundled = () => {
+  return parseList(readFileSync(RECOMMENDED_FILE, 'utf8'), RECOMMENDED)
 }
 
-const readLastAnswer = (file: string, name: string) => {
+const readLastAnswer = (file: string) => {
   try {
-    return parseList(readFileSync(file, 'utf8'), name)
+    return parseList(readFileSync(file, 'utf8'), RECOMMENDED)
   } catch {
     return null
   }
 }
 
-const readLatestList = async (
-  name: string,
-  fetchList: () => Promise<Response>,
-  projectDir: string
-) => {
-  const lastAnswerFile = join(projectDir, CACHE_FOLDER, `${name}.json`)
+const readLatest = async (projectDir: string) => {
+  const lastAnswerFile = join(projectDir, CACHE_FOLDER, 'recommended.json')
 
   try {
-    const response = await fetchList()
+    const response = await fetch(LATEST_RECOMMENDED, createFetchOptions())
 
     if (!response.ok) {
       throw new Error(`GitHub answered ${response.status}`)
     }
 
     const json = await response.text()
-    const list = parseList(json, name)
+    const list = parseList(json, RECOMMENDED)
     keepLastAnswer(lastAnswerFile, json, projectDir)
 
     return list
   } catch {
-    return (
-      readLastAnswer(lastAnswerFile, name) ??
-      readBundledList(name.replace('@latest', ''))
-    )
+    return readLastAnswer(lastAnswerFile) ?? readBundled()
   }
+}
+
+export const readRecommended = async (
+  choice: boolean | 'latest',
+  projectDir: string
+) => {
+  if (choice === 'latest') {
+    return readLatest(projectDir)
+  }
+
+  return choice ? readBundled() : []
 }
 
 const matchIsInstalled = (name: string, require: NodeJS.Require) => {
@@ -143,27 +122,23 @@ const readInstalledList = (
     `plutot did not follow "${name}": this package is not installed. Run \`plutot check\` after this install.`
   )
 
-  return { lists: [], rules: [] }
+  return []
 }
 
-export const readList = async (
+export const readList = (
   name: string,
   projectDir: string,
   options: LoadOptions
 ) => {
-  if (BUNDLED_LISTS.has(name)) {
-    return readBundledList(name)
-  }
-
-  const fetchList = LATEST_LISTS.get(name)
-
-  if (fetchList !== undefined) {
-    return readLatestList(name, fetchList, projectDir)
+  if (name === RECOMMENDED) {
+    throw new Error(
+      'plutot already follows "recommended": take it out of "extends"'
+    )
   }
 
   if (!matchIsPackageName(name)) {
     throw new Error(
-      `plutot cannot extend "${name}": use 'recommended', or the name of a package that holds your list, such as '@acme/plutot-config'`
+      `plutot cannot extend "${name}": name the package that holds your list, such as '@acme/plutot-config'`
     )
   }
 
