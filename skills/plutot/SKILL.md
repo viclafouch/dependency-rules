@@ -22,7 +22,7 @@ It says which of them a rule refuses, and what to use instead. It answers for th
 With `newPackages: 'ask'`, the maintainer keeps control of what comes in, and wants to know. The message says that the project "approves each new package".
 
 1. Drop the packages that the platform, or a package that is already there, can do without.
-2. Ask the user about all the others **in one question**, before you install any of them. Use your question tool when you have one, such as `AskUserQuestion`, so that they are notified. For each package, say what it is for, and let them say yes to some and no to others.
+2. Ask the user about all the others **in one call of your question tool**, before you install any of them: `AskUserQuestion` in Claude Code, `AskQuestion` in Cursor, `request_user_input` in Codex, `ask_user` in Copilot CLI. It opens a window and notifies them, when a plain message can be missed. Let them pick several answers, one for each package, with what it is for. When the tool takes fewer answers than you have packages, group those that go together, such as an ORM and its command line, or split them into several questions of the same call. With no such tool, as in a subagent, end your turn with the one question.
 3. Add the names that they accept to `allow` in `plutot.config.ts`, then install them together.
 4. Do without the ones that they refuse, or offer another way.
 

@@ -116,7 +116,7 @@ export default defineConfig({
 You ask your agent for a booking page. With `'ask'`:
 
 1. It lists **every package that it plans to add**, and checks them all at once.
-2. It asks you **one question for all of them**, and not one by one. An agent with a question tool uses it, so you are notified.
+2. It asks you **one question for all of them**, and not one by one. plutot tells it to open its question tool, the window where an agent lets you pick an answer, so you are notified.
 3. It adds the names that you accept to `allow`, and installs them.
 
 | Your agent wants | What happens |

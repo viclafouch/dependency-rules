@@ -81,7 +81,7 @@ describe('plutot check when a project approves each new package', () => {
     ])
 
     expect(output).toContain(`✗ dayjs\n✗ hono\n  Why: ${NOT_APPROVED}`)
-    expect(output.match(/in one question/gu)).toHaveLength(1)
+    expect(output.match(/all in one question/gu)).toHaveLength(1)
   })
 
   it('refuses every new package when it approves none', () => {

@@ -188,7 +188,7 @@ const matchWaitsForApproval = ({ rule }: Refusal) => {
 
 export const describeApproval = (refusals: readonly Refusal[]) => {
   return refusals.some(matchWaitsForApproval)
-    ? 'To get a yes: list every package that you still plan to add, and run `plutot check` on all of them at once. Ask the user about those that need it in one question, with your question tool if you have one. Then add the names to `allow` in the plutot config.'
+    ? 'To get a yes: list every package that you still plan to add, and run `plutot check` on all of them at once. Then ask the user about those that need it, all in one question. If you are an agent, open your question tool for it, such as AskUserQuestion, AskQuestion, request_user_input or ask_user: a plain message can be missed. Add the names that they accept to `allow` in the plutot config.'
     : ''
 }
 

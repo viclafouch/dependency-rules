@@ -388,7 +388,7 @@ describe.each(managers)(
       expect(text).toContain('tailwind-merge (apps/web) is not used')
       expect(text).toContain('This project approves each new package')
       expect(text).toContain(
-        'Ask the user about those that need it in one question'
+        'If you are an agent, open your question tool for it, such as AskUserQuestion'
       )
       expect(text).not.toContain('If the replacement')
       expect(hasSucceeded).toBe(false)
