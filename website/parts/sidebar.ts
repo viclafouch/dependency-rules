@@ -1,3 +1,5 @@
+import { escapeHtml } from './html.ts'
+
 export const DOCS = [
   {
     folder: 'docs/',
@@ -8,103 +10,59 @@ export const DOCS = [
       'Look at your project first, then set plutot up in one command.'
   },
   {
-    folder: 'docs/how/',
-    file: 'how.md',
-    name: 'How it works',
-    accent: 'teal',
+    folder: 'docs/config/',
+    file: 'config.md',
+    name: 'Config',
+    accent: 'violet',
     description:
-      'What happens during an install, and where plutot plugs into each package manager.'
+      'Every field of plutot.config.ts: replace, block, allow, newPackages, overrides, recommended and extends.'
   },
   {
-    folder: 'docs/clean/',
-    file: 'clean.md',
-    name: 'Remove and update',
+    folder: 'docs/check/',
+    file: 'check.md',
+    name: 'Check and CI',
     accent: 'green',
     description:
-      'Remove the packages that you no longer need, and see which updates let more of them go.'
-  },
-  {
-    folder: 'docs/rules/',
-    file: 'rules.md',
-    name: 'Refuse a package',
-    accent: 'violet',
-    description: 'Refuse a package, keep it in one folder, or lift a rule.'
-  },
-  {
-    folder: 'docs/share/',
-    file: 'share.md',
-    name: 'Share your rules',
-    accent: 'rose',
-    description: 'Write your rules once, and use them in all your projects.'
-  },
-  {
-    folder: 'docs/ci/',
-    file: 'ci.md',
-    name: 'Check in your CI',
-    accent: 'amber',
-    description:
-      'Stop a refused package in any CI, with or without pull requests, or in a Git hook.'
-  },
-  {
-    folder: 'docs/questions/',
-    file: 'questions.md',
-    name: 'Common questions',
-    accent: 'teal',
-    description: 'Safety, versions, Docker, and why it is not in Rust.'
+      'The plutot check command: what to remove, replace or update, and how to run it in a CI or a Git hook.'
   },
   {
     folder: 'docs/agents/',
     file: 'agents.md',
-    name: 'Set up your AI agent',
+    name: 'AI agents',
     accent: 'rose',
     description: 'A prompt to copy, a skill to install, and pages in Markdown.'
+  },
+  {
+    folder: 'docs/qa/',
+    file: 'qa.md',
+    name: 'Q&A',
+    accent: 'teal',
+    description:
+      'How it works, safety, versions, Docker, and why it is not in Rust.'
   }
 ] as const
 
-const PACKAGES = {
-  folder: 'packages/',
-  name: 'Find a replacement',
-  accent: 'blue'
-} as const
+const RULES = { folder: 'rules/', name: 'Rules', accent: 'amber' } as const
+const [START, CONFIG, ...OTHERS] = DOCS
+const PAGES = [START, CONFIG, RULES, ...OTHERS]
 
 export const readAccent = (folder: string) => {
   return (
-    [...DOCS, PACKAGES].find((page) => {
+    PAGES.find((page) => {
       return page.folder === folder
     })?.accent ?? 'blue'
   )
 }
 
-type LinkParams = {
-  current: string
-  page: { folder: string; name: string; accent: string }
-}
-
-const printLink = ({ current, page }: LinkParams) => {
-  const isCurrent = current === page.folder
-
-  return `<li data-accent="${page.accent}"><a href="/plutot/${page.folder}"${isCurrent ? ' aria-current="page"' : ''}>${page.name}</a></li>`
-}
-
 export const printSidebar = (current: string) => {
-  const agents = DOCS.filter(({ folder }) => {
-    return folder === 'docs/agents/'
+  const links = PAGES.map(({ folder, name, accent }) => {
+    const mark = folder === current ? ' aria-current="page"' : ''
+
+    return `<li data-accent="${accent}"><a href="/plutot/${folder}"${mark}>${escapeHtml(name)}</a></li>`
   })
-  const guides = DOCS.filter(({ folder }) => {
-    return folder !== 'docs/agents/'
-  })
-  const printLinks = (pages: readonly LinkParams['page'][]) => {
-    return pages
-      .map((page) => {
-        return printLink({ current, page })
-      })
-      .join('')
-  }
 
   return `<nav class="sidebar" aria-label="Documentation">
 <h2>Docs</h2>
-<ul role="list">${printLinks([...guides, PACKAGES])}</ul>
-<h2>For AI agents</h2>
-<ul role="list">${printLinks(agents)}<li data-accent="rose"><a href="/plutot/llms.txt">llms.txt</a></li><li data-accent="rose"><a href="/plutot/recommended.json">Rules in JSON</a></li></ul>
+<ul role="list">${links.join('')}</ul>
 </nav>`
 }

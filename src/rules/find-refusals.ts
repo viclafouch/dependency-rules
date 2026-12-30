@@ -1,24 +1,24 @@
-import { posix } from 'node:path'
 import type { Dependency } from '#src/project/dependencies.ts'
 import {
   matchHasNeeds,
   printNeeds,
   type ReadTarget
 } from '#src/project/needs.ts'
-import { type Approved, matchIsApproved, NOT_APPROVED } from './allow-only.ts'
+import { printPlaces } from '#src/text/print-list.ts'
 import type { Rule } from './config.ts'
+import { matchIsApproved, NOT_APPROVED } from './new-packages.ts'
+import {
+  findRule,
+  listWhereAllowed,
+  matchIsPermission,
+  readRulesOf,
+  type RuleBook
+} from './rule-book.ts'
 
 export type Refusal = Dependency & {
   rule: Rule
+  allowedIn?: ReturnType<typeof listWhereAllowed>
   filesThatNameIt?: readonly string[]
-}
-
-const matchWorkspace = (pattern: string, workspace: string) => {
-  const folder = posix.join(pattern).replace(/\/(?:\*{1,2})?$/u, '')
-
-  return /\/\*{1,2}$/u.test(pattern)
-    ? workspace.startsWith(`${folder}/`)
-    : workspace === folder
 }
 
 const readUse = ({ use, needs = {}, otherwise = '' }: Rule) => {
@@ -34,33 +34,18 @@ const matchComesFrom = (
   return hosts.includes(URL.parse(address)?.host ?? '')
 }
 
-type RuleOfName = ReadonlyMap<string, Rule | 'allow'>
-
-export type Choices = { rules: RuleOfName; approved?: Approved }
-
-export const findRule = ({ name }: Dependency, rules: RuleOfName) => {
-  return rules.get(name) ?? rules.get(`${name.split('/')[0]}/*`)
-}
-
 const applyRule = (
   dependency: Dependency,
   rule: Rule,
   readTarget: ReadTarget
 ) => {
-  const { workspace } = dependency
-  const isAllowed =
-    matchComesFrom(dependency, rule.allowFrom) ||
-    rule.allowIn?.some((pattern) => {
-      return matchWorkspace(pattern, workspace)
-    })
-
-  if (isAllowed) {
+  if (matchComesFrom(dependency, rule.allowFrom)) {
     return 'approved'
   }
 
   if (
     rule.needs === undefined ||
-    matchHasNeeds(readTarget(workspace), rule.needs)
+    matchHasNeeds(readTarget(dependency.workspace), rule.needs)
   ) {
     return rule
   }
@@ -72,27 +57,43 @@ const applyRule = (
 
 export const judge = (
   dependencies: readonly Dependency[],
-  { rules, approved = null }: Choices,
+  book: RuleBook,
   readTarget: ReadTarget
 ) => {
   const refusals: Refusal[] = []
   const later: Refusal[] = []
+  const allowedByName = new Map<string, Refusal['allowedIn']>()
+  const readWhereAllowed = (dependency: Dependency) => {
+    const known = allowedByName.get(dependency.name)
+    const allowedIn = known ?? listWhereAllowed(dependency, book)
+    allowedByName.set(dependency.name, allowedIn)
+
+    return allowedIn
+  }
 
   for (const dependency of dependencies) {
-    const rule = findRule(dependency, rules)
+    const rule = findRule(dependency, readRulesOf(book, dependency.workspace))
     const answer =
-      rule === undefined || rule === 'allow'
+      rule === undefined || matchIsPermission(rule)
         ? 'free'
         : applyRule(dependency, rule, readTarget)
+    const refuse = (reason: Rule) => {
+      refusals.push({
+        ...dependency,
+        rule: reason,
+        allowedIn: readWhereAllowed(dependency)
+      })
+    }
 
     if (typeof answer === 'object') {
-      refusals.push({ ...dependency, rule: answer })
+      refuse(answer)
+    } else if (answer !== 'approved' && !matchIsApproved(dependency, book)) {
+      refuse(NOT_APPROVED)
     } else if (
-      answer !== 'approved' &&
-      !matchIsApproved(dependency, approved)
+      answer === 'later' &&
+      rule !== undefined &&
+      !matchIsPermission(rule)
     ) {
-      refusals.push({ ...dependency, rule: NOT_APPROVED })
-    } else if (answer === 'later' && typeof rule === 'object') {
       later.push({ ...dependency, rule })
     }
   }
@@ -100,11 +101,11 @@ export const judge = (
   return { refusals, later }
 }
 
-const removeInvisible = (text: string) => {
+export const removeInvisible = (text: string) => {
   return text.replaceAll(/[\p{Cc}\p{Cf}]+/gu, ' ')
 }
 
-const printPlaces = (group: readonly Refusal[]) => {
+const printWorkspaces = (group: readonly Refusal[]) => {
   const places = [
     ...new Set(
       group.map(({ workspace }) => {
@@ -128,16 +129,37 @@ const groupByName = (refusals: readonly Refusal[]) => {
 
 const describeName = (group: readonly Refusal[], ending: string) => {
   return group.slice(0, 1).map(({ name }) => {
-    return `✗ ${removeInvisible(name)}${printPlaces(group)}${ending}`
+    return `✗ ${removeInvisible(name)}${printWorkspaces(group)}${ending}`
   })
 }
 
-const describeRule = ({ use, why, source, allowIn, allowFrom }: Rule) => {
+const describeWhereAllowed = (allowedIn: NonNullable<Refusal['allowedIn']>) => {
+  const byReason = Map.groupBy(allowedIn, ({ why }) => {
+    return why
+  })
+
+  return [...byReason]
+    .map(([why, group]) => {
+      const places = printPlaces(
+        group.map(({ workspace }) => {
+          return workspace === '.' ? 'the root' : workspace
+        })
+      )
+
+      return why === '' ? places : `${places} (${why})`
+    })
+    .join(', ')
+}
+
+const describeAdvice = ({
+  rule: { use, why, source, allowFrom },
+  allowedIn = []
+}: Refusal) => {
   return [
     ['Use instead', use] as const,
     ['Why', why] as const,
     ['Source', source] as const,
-    ['Allowed in', allowIn?.join(', ') || undefined] as const,
+    ['Allowed in', describeWhereAllowed(allowedIn) || undefined] as const,
     ['Allowed from', allowFrom?.join(', ') || undefined] as const
   ]
     .flatMap(([title, text]) => {
@@ -147,9 +169,7 @@ const describeRule = ({ use, why, source, allowIn, allowFrom }: Rule) => {
 }
 
 export const describeGroups = (refusals: readonly Refusal[], ending = '') => {
-  const byAdvice = Map.groupBy(refusals, ({ rule }) => {
-    return describeRule(rule)
-  })
+  const byAdvice = Map.groupBy(refusals, describeAdvice)
 
   return [...byAdvice]
     .map(([advice, group]) => {

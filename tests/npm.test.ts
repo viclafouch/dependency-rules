@@ -37,7 +37,8 @@ describe('the command line of npm', () => {
   ])('takes no option for a package in `%s`', async (command, { sandbox }) => {
     const project = sandbox.copyTemplate(command.replaceAll(/\W+/gu, '-'))
     project.write({
-      'plutot.config.ts': "export default { allowOnly: ['moment-timezone'] }"
+      'plutot.config.ts':
+        "export default { newPackages: 'ask', allow: ['moment-timezone'] }"
     })
     const { output } = await project.run(`${command} && echo installed`)
 

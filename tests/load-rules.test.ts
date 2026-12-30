@@ -3,18 +3,23 @@ import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import recommended from '../rules/recommended.json' with { type: 'json' }
-import opinionated from '../rules/viclafouch/opinionated.json' with { type: 'json' }
 import { createTargetReader } from '../src/project/target.ts'
-import type { Config, Rule } from '../src/rules/config.ts'
+import type {
+  Config,
+  Permission,
+  Replacement,
+  Rule
+} from '../src/rules/config.ts'
 import {
   describeRefusals,
   judge,
   type Refusal
 } from '../src/rules/find-refusals.ts'
 import { loadRules } from '../src/rules/load-rules.ts'
+import { parseList } from '../src/rules/parse-config.ts'
+import { addRules, type RuleBook } from '../src/rules/rule-book.ts'
 import { createTestFolder, writeFiles } from './helpers/temporary-folder.ts'
 
-const LIST = 'viclafouch/opinionated@latest'
 const COMPANY_LIST = '@acme/plutot-config'
 
 const SHORTEST_REASON = 20
@@ -24,7 +29,7 @@ const DATED = [
 ]
 const TEXT_SCHEMA = z.string().min(1)
 const RULE_SCHEMA = z.strictObject({
-  use: TEXT_SCHEMA,
+  with: TEXT_SCHEMA,
   builtIn: z.literal(true).optional(),
   needs: z
     .strictObject({
@@ -43,6 +48,8 @@ const RULE_SCHEMA = z.strictObject({
   why: z.string().min(SHORTEST_REASON),
   source: z.url({ protocol: /^https$/u })
 })
+
+const FACTS = new Map(parseList(JSON.stringify(recommended), 'recommended'))
 
 const createDependencies = (names: Iterable<string>) => {
   return [...names].map((name) => {
@@ -81,131 +88,178 @@ const createProject = (config: unknown) => {
 
 const createCompanyProject = () => {
   return createProject({
-    extends: ['recommended', COMPANY_LIST],
-    rules: { ky: 'allow' }
+    extends: [COMPANY_LIST],
+    allow: ['ky']
   } satisfies Config)
 }
 
 describe(loadRules, () => {
-  it('completes one field of an extended rule, and lifts another rule', async () => {
-    const project = createProject({
-      extends: ['recommended', 'viclafouch/opinionated'],
-      rules: { moment: { allowIn: ['apps/old'] }, sass: 'allow' }
-    } satisfies Config)
-    const { rules } = await loadRules(project)
+  it('follows the facts with an empty config, and none when they are off', async () => {
+    const { rules } = await loadRules(createProject({}))
+    const { rules: none } = await loadRules(
+      createProject({ recommended: false } satisfies Config)
+    )
 
-    expect(rules.get('moment')).toStrictEqual({
-      ...recommended.rules.moment,
-      ...opinionated.rules.moment,
-      allowIn: ['apps/old']
-    })
-    expect(rules.get('sass')).toBe('allow')
+    expect(rules).toStrictEqual(FACTS)
+    expect(none).toStrictEqual(new Map())
   })
 
-  it('forgets what the old replacement needed when a rule names another one', async () => {
-    const project = createProject({
-      extends: ['recommended'],
-      rules: { moment: { use: 'our own dates' } }
-    } satisfies Config)
-    const { rules } = await loadRules(project)
+  it('reads the three verbs, over the facts', async () => {
+    const { rules } = await loadRules(
+      createProject({
+        replace: {
+          axios: 'fetch',
+          moment: { with: 'our own dates' },
+          prisma: { with: 'drizzle-orm', why: 'Our schema is in Drizzle.' }
+        },
+        block: { request: 'We are leaving it.' },
+        allow: ['tsx', { name: 'ts-node', why: 'NestJS needs it.' }]
+      } satisfies Config)
+    )
 
+    expect(Object.fromEntries(rules)).toMatchObject({
+      axios: { use: 'fetch' },
+      prisma: { use: 'drizzle-orm', why: 'Our schema is in Drizzle.' },
+      tsx: { isAllowed: true },
+      'ts-node': { isAllowed: true, why: 'NestJS needs it.' }
+    })
     expect(rules.get('moment')).toStrictEqual({
       use: 'our own dates',
-      why: recommended.rules.moment.why,
-      source: recommended.rules.moment.source
+      why: recommended.replace.moment.why,
+      source: recommended.replace.moment.source
     })
+    expect(rules.get('request')).toStrictEqual({ why: 'We are leaving it.' })
   })
 
-  it('keeps the last answer of a remote list for a cut network', async () => {
-    const project = createProject({ extends: [LIST] } satisfies Config)
+  it('keeps the last answer of the latest facts for a cut network', async () => {
+    const project = createProject({ recommended: 'latest' } satisfies Config)
     mkdirSync(join(project, 'node_modules'))
     const fetchList = vi
       .fn<typeof fetch>()
-      .mockResolvedValueOnce(Response.json({ rules: { moment: { use: 'A' } } }))
+      .mockResolvedValueOnce(Response.json({ replace: { moment: 'A' } }))
       .mockRejectedValueOnce(new TypeError('fetch failed'))
     vi.stubGlobal('fetch', fetchList)
     const { rules: online } = await loadRules(project)
     const { rules: offline } = await loadRules(project)
 
-    expect(online.get('moment')).toStrictEqual({ use: 'A' })
+    expect(online).toStrictEqual(new Map([['moment', { use: 'A' }]]))
     expect(offline).toStrictEqual(online)
     expect(fetchList).toHaveBeenCalledWith(
-      'https://raw.githubusercontent.com/viclafouch/plutot/main/rules/viclafouch/opinionated.json',
+      'https://raw.githubusercontent.com/viclafouch/plutot/main/rules/recommended.json',
       expect.objectContaining({ redirect: 'error' })
     )
   })
 
   it.each([
-    [{ rules: { moment: { uses: 'Temporal' } } }, 'the rule of "moment"'],
-    [{ rules: { moment: 'Temporal' } }, 'the rule of "moment"'],
+    [{ rules: {} }, 'has no field "rules": it takes replace, block, allow'],
+    [{ replace: ['axios'] }, '"replace" must be an object'],
+    [{ replace: { ms: 1 } }, 'the replacement of "ms" must be a text'],
+    [{ replace: { ms: { use: 'a' } } }, 'has no field "use"'],
+    [{ replace: { ms: { why: 'a' } } }, 'needs a text in "with"'],
+    [{ replace: { ms: { with: 'a', why: 1 } } }, 'needs a text in "why"'],
+    [{ replace: { ms: { with: 'a', builtIn: 'yes' } } }, 'true or false'],
     [
-      { rule: {} },
-      'has no field "rule": it takes allowOnly, extends and rules'
+      { replace: { ms: { with: 'a', allowFrom: ['https://a.com'] } } },
+      'a list of hosts'
     ],
+    [
+      { replace: { ms: { with: 'a', needs: { node: 'latest' } } } },
+      'needs versions'
+    ],
+    [
+      { replace: { ms: { with: 'a', needs: { browsers: { ie: '11' } } } } },
+      'needs versions'
+    ],
+    [{ replace: { 'eslint-*': 'a' } }, '"eslint-*" is not a package name'],
+    [{ block: ['lodash'] }, '"block" must be an object'],
+    [{ block: { lodash: '' } }, 'say why "lodash" is in "block"'],
+    [{ allow: 'zod' }, '"allow" must be a list'],
+    [{ allow: ['eslint-*'] }, '"eslint-*" is not a package name'],
+    [{ allow: [1] }, '"allow" takes names, or objects'],
+    [{ allow: [{ name: 'zod' }] }, 'say why "zod" is in "allow"'],
+    [{ allow: [{ name: 'zod', use: 'a' }] }, 'has no field "use"'],
+    [
+      { replace: { zod: 'a' }, allow: ['zod'] },
+      '"zod" is in "replace" and in "allow". Keep one.'
+    ],
+    [{ newPackages: 'block' }, `"newPackages" is 'allow' or 'ask'`],
+    [{ recommended: 'yes' }, '"recommended" is true, false or'],
+    [{ overrides: {} }, '"overrides" must be a list'],
+    [{ overrides: [{ workspaces: [] }] }, 'a list of folders'],
+    [{ replace: { ms: ' ' } }, 'is empty'],
+    [{ replace: { ms: 'off' } }, 'put its name in "allow"'],
+    [{ replace: { ms: { with: 'off' } } }, 'put its name in "allow"'],
+    [{ block: { ms: ' ' } }, 'say why "ms"'],
+    [{ overrides: [{ allow: ['zod'] }] }, 'a list of folders in "workspaces"'],
+    [
+      { overrides: [{ workspaces: ['a'], extends: [] }] },
+      'one has no field "extends"'
+    ],
+    [{ extends: ['recommended'] }, 'without being asked'],
+    [{ extends: ['recommended@latest'] }, "recommended: 'latest'"],
+    [{ extends: [{}] }, 'the names of packages'],
     [{ extends: ['strict'] }, 'cannot find the list "strict"'],
     [{ extends: ['acme/rules'] }, "such as '@acme/plutot-config'"],
     [{ extends: ['https://a.com/list.json'] }, 'cannot extend "https:'],
-    [{ extends: 'recommended' }, '"extends" must be a list'],
-    [{ rules: { 'eslint-*': 'allow' } }, '"eslint-*" is not a package name'],
-    [{ allowOnly: 'zod' }, '"allowOnly" must be a list'],
-    [{ allowOnly: ['eslint-*'] }, '"eslint-*" is not a package name'],
-    [{ rules: { ms: 'off' } }, "must be 'allow'"],
-    [{ rules: { ms: { allowIn: 'apps/web' } } }, 'a list of folders'],
-    [{ rules: { ms: { use: 1 } } }, 'needs a text in "use"'],
-    [{ rules: { ms: { builtIn: 'yes' } } }, 'needs true or false'],
-    [{ rules: { ms: { allowFrom: ['https://a.com'] } } }, 'a list of hosts'],
-    [
-      { rules: { moment: { needs: { node: 'latest' } } } },
-      'the rule of "moment"'
-    ],
-    [
-      { rules: { moment: { needs: { browsers: { ie: '11' } } } } },
-      'the rule of "moment"'
-    ]
+    [{ extends: '@acme/rules' }, '"extends" must be a list']
   ])('says what is wrong in %j', async (config, message) => {
     await expect(loadRules(createProject(config))).rejects.toThrow(message)
   })
 })
 
+describe('the folders of an override', () => {
+  it.each(['apps/w*', 'apps/{web,api}', '**/web', '/apps/web', '../web'])(
+    'are not %s',
+    async (pattern) => {
+      const project = createProject({ overrides: [{ workspaces: [pattern] }] })
+
+      await expect(loadRules(project)).rejects.toThrow(
+        `"${pattern}" is not a folder`
+      )
+    }
+  )
+})
+
 describe('the list of a company', () => {
-  it('comes from a package, over the lists before it and under the rules of the project', async () => {
+  it('comes from a package, over the facts and under the project', async () => {
     const project = createCompanyProject()
     writeFiles(project, {
       [`node_modules/${COMPANY_LIST}/package.json`]:
         '{ "exports": "./rules.json" }',
       [`node_modules/${COMPANY_LIST}/rules.json`]: JSON.stringify({
-        rules: { moment: { use: '@acme/dates' }, 'left-pad': 'allow', ky: {} }
+        replace: { moment: '@acme/dates' },
+        block: { ky: 'We have our own client.' },
+        allow: ['left-pad']
       })
     })
     const { rules } = await loadRules(project)
 
     expect(rules.get('moment')).toMatchObject({ use: '@acme/dates' })
-    expect(rules.get('left-pad')).toBe('allow')
-    expect(rules.get('ky')).toBe('allow')
-    expect(rules.get('request')).toStrictEqual(recommended.rules.request)
+    expect(rules.get('left-pad')).toStrictEqual({ isAllowed: true })
+    expect(rules.get('ky')).toStrictEqual({ isAllowed: true })
+    expect(rules.get('request')).toStrictEqual(FACTS.get('request'))
   })
 
-  it('comes in without a word in allowOnly', async () => {
-    const { approved } = await loadRules(
+  it('needs no approval of its own', async () => {
+    const { known } = await loadRules(
       createProject({
-        extends: ['recommended', COMPANY_LIST],
-        allowOnly: []
+        extends: [COMPANY_LIST],
+        newPackages: 'ask'
       } satisfies Config),
       { isInstall: true, warn: vi.fn<(message: string) => void>() }
     )
 
-    expect(approved).toStrictEqual(new Set(['plutot', COMPANY_LIST]))
+    expect(known).toStrictEqual(new Set(['plutot', COMPANY_LIST]))
   })
 
   it('blocks no install when it is missing, and says so', async () => {
     const warn = vi.fn<(message: string) => void>()
-    const project = createCompanyProject()
-    const { rules } = await loadRules(project, {
+    const { rules } = await loadRules(createCompanyProject(), {
       isInstall: true,
       warn
     })
 
-    expect(rules.get('request')).toStrictEqual(recommended.rules.request)
+    expect(rules.get('request')).toStrictEqual(FACTS.get('request'))
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining(`did not follow "${COMPANY_LIST}"`)
     )
@@ -215,14 +269,20 @@ describe('the list of a company', () => {
     {
       title: 'names no file',
       manifest: '{ "exports": { "import": "./rules.json" } }',
-      list: '{ "rules": {} }',
+      list: '{ "allow": [] }',
       message: 'must name a JSON file'
     },
     {
       title: 'is no JSON',
       manifest: '{ "exports": "./rules.json" }',
-      list: '{ "rules": {}, }',
+      list: '{ "allow": [], }',
       message: `cannot read the list "${COMPANY_LIST}": it is no JSON`
+    },
+    {
+      title: 'has none of the verbs',
+      manifest: '{ "exports": "./rules.json" }',
+      list: '{ "rules": {} }',
+      message: `${COMPANY_LIST}: a list takes replace, block and allow`
     }
   ])(
     'says what is wrong when it $title',
@@ -240,26 +300,28 @@ describe('the list of a company', () => {
   )
 })
 
-describe('the latest list', () => {
+describe('the latest facts', () => {
   it.each([
-    ['holds no rules', Response.json({ moment: {} })],
-    ['is missing', new Response('', { status: 404 })]
+    ['hold no verb', Response.json({ moment: {} })],
+    ['are missing', new Response('', { status: 404 })]
   ])(
-    'gives way to the one of the package when it %s',
+    'give way to those of the package when they %s',
     async (_title, answer) => {
       vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(answer))
-      const { rules } = await loadRules(createProject({ extends: [LIST] }))
+      const { rules } = await loadRules(
+        createProject({ recommended: 'latest' })
+      )
 
-      expect(rules.get('moment')).toStrictEqual(opinionated.rules.moment)
+      expect(rules).toStrictEqual(FACTS)
     }
   )
 })
 
 describe(judge, () => {
   it('lets one package of a refused scope in', () => {
-    const rules = new Map<string, Rule | 'allow'>([
+    const rules = new Map<string, Rule | Permission>([
       ['@radix-ui/*', { use: '@base-ui/react' }],
-      ['@radix-ui/react-slot', 'allow']
+      ['@radix-ui/react-slot', { isAllowed: true }]
     ])
     const { refusals } = judge(
       createDependencies(['@radix-ui/react-slot', '@radix-ui/react-dialog']),
@@ -312,7 +374,7 @@ describe(judge, () => {
           address
         }
       ],
-      { rules: new Map([['xlsx', recommended.rules.xlsx]]) },
+      { rules: FACTS },
       readNewest
     )
 
@@ -325,16 +387,77 @@ describe(judge, () => {
     ['apps/*', 'apps/web', 0],
     ['./apps/**', 'apps/web/nested', 0],
     ['.', '.', 0],
+    ['*', 'apps/web', 0],
+    ['./*', 'apps/web', 0],
+    ['**', '.', 0],
     ['apps/web', 'apps/website', 1],
     ['apps/*', 'apps', 1]
-  ])('reads allowIn %s in %s', (pattern, workspace, count) => {
+  ])('reads an override of %s in %s', (pattern, workspace, count) => {
+    const book: RuleBook = {
+      rules: new Map([['moment', { use: 'Temporal' }]]),
+      overrides: [
+        { workspaces: [pattern], rules: [['moment', { isAllowed: true }]] }
+      ]
+    }
     const { refusals } = judge(
       [{ alias: 'moment', name: 'moment', workspace, specifier: '2' }],
-      { rules: new Map([['moment', { allowIn: [pattern] }]]) },
+      book,
       readNewest
     )
 
     expect(refusals).toHaveLength(count)
+  })
+
+  it('names the workspaces where the package may go, and those alone', () => {
+    const book: RuleBook = {
+      rules: new Map([
+        ['@a/*', { why: 'Old.' }],
+        ['@a/c', { why: 'Old.' }]
+      ]),
+      workspaces: ['.', 'apps/api', 'apps/web'],
+      overrides: [
+        { workspaces: ['apps/*'], rules: [['@a/*', { isAllowed: true }]] },
+        { workspaces: ['apps/web'], rules: [['@a/b', { why: 'Not here.' }]] }
+      ]
+    }
+    const { refusals } = judge(
+      createDependencies(['@a/b', '@a/c']),
+      book,
+      readNewest
+    )
+
+    expect(refusals).toMatchObject([
+      { name: '@a/b', allowedIn: [{ workspace: 'apps/api' }] },
+      { name: '@a/c', allowedIn: [] }
+    ])
+  })
+
+  it('forgets the reason of a block that a replacement takes over', () => {
+    const rules = addRules(new Map([['lodash', { why: 'Write it.' }]]), [
+      ['lodash', { use: 'es-toolkit' }]
+    ])
+
+    expect(rules.get('lodash')).toStrictEqual({ use: 'es-toolkit' })
+  })
+
+  it('refuses in one workspace alone what its override blocks', () => {
+    const book: RuleBook = {
+      rules: new Map(),
+      overrides: [
+        { workspaces: ['apps/web'], rules: [['@a/*', { why: 'Not here.' }]] }
+      ]
+    }
+    const { refusals } = judge(
+      ['apps/web', 'apps/api'].map((workspace) => {
+        return { alias: '@a/b', name: '@a/b', workspace, specifier: '1' }
+      }),
+      book,
+      readNewest
+    )
+
+    expect(refusals).toMatchObject([
+      { workspace: 'apps/web', rule: { why: 'Not here.' } }
+    ])
   })
 
   it('says once what several workspaces share', () => {
@@ -369,24 +492,7 @@ describe(judge, () => {
   })
 })
 
-describe('the lists of the package', () => {
-  it('never let an opinion lift a fact', async () => {
-    const { rules } = await loadRules(
-      createProject({ extends: ['recommended', 'viclafouch/opinionated'] })
-    )
-    const facts = createDependencies(Object.keys(recommended.rules))
-    const alone = judge(
-      facts,
-      { rules: new Map<string, Rule>(Object.entries(recommended.rules)) },
-      readOldest
-    )
-    const together = judge(facts, { rules }, readOldest)
-
-    expect(listNames(together.refusals)).toStrictEqual(
-      expect.arrayContaining(listNames(alone.refusals))
-    )
-  })
-
+describe('the facts of the package', () => {
   it('leave React Native what its engine does not have', () => {
     const project = createTestFolder({
       'package.json': '{"dependencies":{"react-native":"0.86.0"}}'
@@ -398,7 +504,7 @@ describe('the lists of the package', () => {
         'request',
         'url-parse'
       ]),
-      { rules: new Map<string, Rule>(Object.entries(recommended.rules)) },
+      { rules: FACTS },
       createTargetReader(project, { node: '26' })
     )
 
@@ -417,54 +523,42 @@ describe('the lists of the package', () => {
     ])
   })
 
-  it.each([
-    { list: recommended, name: 'recommended' },
-    { list: opinionated, name: 'opinionated' }
-  ])('explain every rule of $name, in alphabetical order', ({ list }) => {
-    const names = Object.keys(list.rules)
+  it('are all explained, in alphabetical order', () => {
+    const names = Object.keys(recommended.replace)
 
     expect(names).toStrictEqual(names.toSorted())
     expect(
-      z.record(z.string(), RULE_SCHEMA).safeParse(list.rules).success
+      z.record(z.string(), RULE_SCHEMA).safeParse(recommended.replace).success
     ).toBe(true)
   })
 
-  it.each([
-    { list: recommended, name: 'recommended' },
-    { list: opinionated, name: 'opinionated' }
-  ])(
-    'give no measure and no status that the next release makes false, in $name',
-    ({ list }) => {
-      const dated = Object.entries<Rule>(list.rules).filter(
-        ([, { use = '', otherwise = '', why = '' }]) => {
-          const text = [use, otherwise, why].join(' ')
+  it('give no measure and no status that the next release makes false', () => {
+    const dated = Object.entries<Replacement>(recommended.replace).filter(
+      ([, { with: use, otherwise = '', why = '' }]) => {
+        const text = [use, otherwise, why].join(' ')
 
-          return DATED.some((pattern) => {
-            return pattern.test(text)
-          })
-        }
-      )
-
-      expect(
-        dated.map(([name]) => {
-          return name
+        return DATED.some((pattern) => {
+          return pattern.test(text)
         })
-      ).toStrictEqual([])
-    }
-  )
+      }
+    )
+
+    expect(
+      dated.map(([name]) => {
+        return name
+      })
+    ).toStrictEqual([])
+  })
 
   it.each([
     ['the newest', readNewest],
     ['the oldest', readOldest]
   ])(
     'never advise a package that they refuse, on %s platforms',
-    async (_title, readTarget) => {
-      const { rules } = await loadRules(
-        createProject({ extends: ['recommended', 'viclafouch/opinionated'] })
-      )
+    (_title, readTarget) => {
       const { refusals } = judge(
-        createDependencies(rules.keys()),
-        { rules },
+        createDependencies(FACTS.keys()),
+        { rules: FACTS },
         readTarget
       )
       const refused = new Set(listNames(refusals))

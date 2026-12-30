@@ -58,10 +58,7 @@ describe('what an install of this package does', () => {
       packages: { 'ms@2.1.3': {} }
     }
     const before = structuredClone(lockfile)
-    writeFileSync(
-      join(lockfileDir, 'plutot.config.mjs'),
-      'export default { extends: ["recommended"] }'
-    )
+    writeFileSync(join(lockfileDir, 'plutot.config.mjs'), 'export default {}')
     rememberInstall({ lockfileDir, wantedLockfile: null })
 
     await expect(refuseInstall(lockfile)).resolves.toBe(lockfile)
@@ -74,7 +71,7 @@ describe('what an install of this package does', () => {
       const lockfileDir = createTestFolder({
         'apps/notes.txt': 'mine',
         'node_modules/ms/index.js': '',
-        'plutot.config.mjs': 'export default { rules: { moment: {} } }'
+        'plutot.config.mjs': "export default { block: { moment: 'Old.' } }"
       })
       rememberInstall({ lockfileDir, wantedLockfile: null })
       const lockfile = {

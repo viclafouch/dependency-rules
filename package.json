@@ -45,8 +45,7 @@
     ".": "./dist/index.mjs",
     "./recommended.json": "./rules/recommended.json",
     "./package.json": "./package.json",
-    "./npm": "./dist/npm.mjs",
-    "./viclafouch/opinionated.json": "./rules/viclafouch/opinionated.json"
+    "./npm": "./dist/npm.mjs"
   },
   "scripts": {
     "build": "tsdown",

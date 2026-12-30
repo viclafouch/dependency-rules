@@ -10,27 +10,13 @@ const rows = [...document.querySelectorAll<HTMLElement>('.rules > li')].map(
     return {
       element,
       isFamous: element.dataset.famous !== undefined,
-      lists: element.dataset.lists?.split(' ') ?? [],
       name: element.dataset.name ?? '',
-      uses: new Map(
-        [...element.querySelectorAll<HTMLElement>('.advice')].map((advice) => {
-          const use = advice.querySelector('.use strong')
-
-          return [
-            advice.dataset.list,
-            use?.textContent.toLowerCase() ?? ''
-          ] as const
-        })
-      )
+      use: element.querySelector('.use strong')?.textContent.toLowerCase() ?? ''
     }
   }
 )
 
 const list = document.querySelector<HTMLElement>('.rules')
-const filters = [
-  ...document.querySelectorAll<HTMLButtonElement>('button[data-filter]')
-]
-
 const setShown = (element: HTMLElement, isShown: boolean) => {
   if (isShown) {
     element.removeAttribute('hidden')
@@ -43,20 +29,10 @@ const countRules = (count: number) => {
   return count === 1 ? '1 package' : `${count} packages`
 }
 
-const readFilter = () => {
-  return list?.dataset.filter ?? 'recommended'
-}
-
-const matchIsInList = (lists: readonly string[]) => {
-  return lists.includes(readFilter())
-}
-
 const filterRows = (query: string) => {
-  const shown = rows.filter(({ element, name, uses, isFamous, lists }) => {
-    const use = uses.get(readFilter()) ?? ''
-    const isAsked =
+  const shown = rows.filter(({ element, name, use, isFamous }) => {
+    const isShown =
       query === '' ? isFamous : name.includes(query) || use.includes(query)
-    const isShown = isAsked && matchIsInList(lists)
     setShown(element, isShown)
 
     return isShown
@@ -77,31 +53,13 @@ const readQuery = (target: HTMLFormElement) => {
   return typeof value === 'string' ? value.trim().toLowerCase() : ''
 }
 
-const setFilter = (name: string | undefined) => {
-  if (list !== null) {
-    list.dataset.filter = name
-  }
-
-  for (const filter of filters) {
-    filter.setAttribute('aria-pressed', String(filter.dataset.filter === name))
-  }
-}
-
-const openLinkedRow = (query: string) => {
+const openLinkedRow = () => {
   const id = decodeURIComponent(location.hash.slice(1))
-  const target = document.querySelector(`.rules [id="${CSS.escape(id)}"]`)
-  const row = target?.closest<HTMLElement>('.rules > li') ?? null
+  const row = document.querySelector<HTMLElement>(
+    `.rules > li[id="${CSS.escape(id)}"]`
+  )
 
   if (row !== null) {
-    const lists = row.dataset.lists?.split(' ') ?? []
-    const asked = id.endsWith('--opinion') ? 'opinion' : readFilter()
-    const name = lists.includes(asked) ? asked : lists[0]
-
-    if (name !== readFilter()) {
-      setFilter(name)
-      filterRows(query)
-    }
-
     setShown(row, true)
     row.scrollIntoView({ block: 'center' })
   }
@@ -123,22 +81,13 @@ const startSearch = (target: HTMLFormElement) => {
     filterRows(query)
   })
 
-  for (const filter of filters) {
-    filter.addEventListener('click', () => {
-      setFilter(filter.dataset.filter)
-      filterRows(readQuery(target))
-    })
-  }
-
   target.addEventListener('submit', (event) => {
     event.preventDefault()
   })
   filterRows(readQuery(target))
   list?.toggleAttribute('data-ready', true)
-  openLinkedRow(readQuery(target))
-  addEventListener('hashchange', () => {
-    openLinkedRow(readQuery(target))
-  })
+  openLinkedRow()
+  addEventListener('hashchange', openLinkedRow)
 }
 
 const copy = async (button: HTMLButtonElement) => {
@@ -170,16 +119,12 @@ if (form !== null) {
 }
 
 showAll?.addEventListener('click', () => {
-  const shown = rows.filter(({ lists }) => {
-    return matchIsInList(lists)
-  })
-
-  for (const { element } of shown) {
+  for (const { element } of rows) {
     setShown(element, true)
   }
 
   if (status !== null) {
-    status.textContent = countRules(shown.length)
+    status.textContent = countRules(rows.length)
   }
 
   showAll.hidden = true

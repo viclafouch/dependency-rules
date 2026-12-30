@@ -8,18 +8,25 @@ import { keepNew, readBase, readCommitted } from '#src/project/history.ts'
 import type { ReadTarget } from '#src/project/needs.ts'
 import { readAddress, readAskedName } from '#src/project/specifier.ts'
 import type { AskedTarget } from '#src/project/target.ts'
-import { approveWhatIsThere } from '#src/rules/allow-only.ts'
 import {
-  type Choices,
   describeAudit,
   describeGroups,
   describeLater,
   judge,
-  type Refusal
+  type Refusal,
+  removeInvisible
 } from '#src/rules/find-refusals.ts'
 import { loadRules } from '#src/rules/load-rules.ts'
+import { addKnownPackages } from '#src/rules/new-packages.ts'
+import {
+  findRule,
+  matchIsPermission,
+  matchWorkspace,
+  readRulesOf,
+  type RuleBook
+} from '#src/rules/rule-book.ts'
 import { paint } from '#src/text/paint.ts'
-import { printList } from '#src/text/print-list.ts'
+import { printList, printPlaces } from '#src/text/print-list.ts'
 import { describeAnnotations } from './annotate.ts'
 import { init, readInitCommand } from './init.ts'
 
@@ -32,20 +39,11 @@ Options of check:
   --browsers "last 2 years"
                           As if the project supported these browsers, such as "chrome 120" or "baseline 2024"
   --base origin/main      Only what is new since this branch was created from that one
-  --list recommended      The list to follow, instead of those of the config. It can be repeated.
+  --list @acme/plutot-config
+                          The shared list to follow, instead of those of the config. It can be repeated.
 
 check exits with 1 when a package breaks a rule.
 The guide: https://viclafouch.github.io/plutot/llms.txt`
-
-const MAX_PLACES = 5
-
-const printPlaces = (places: readonly string[]) => {
-  const others = places.length - MAX_PLACES
-
-  return others > 0
-    ? `${places.slice(0, MAX_PLACES).join(', ')} and ${others} more`
-    : places.join(', ')
-}
 
 const printFollowed = (count: number) => {
   return count === 1
@@ -147,50 +145,85 @@ const readChecked = async (
     : keepNewSince(base, projectDir, project)
 }
 
-const readChoices = async (
+const spreadOverWorkspaces = (
+  dependencies: readonly Dependency[],
+  workspaces: readonly string[] = []
+) => {
+  return workspaces.flatMap((workspace) => {
+    return dependencies.map((dependency) => {
+      return { ...dependency, workspace }
+    })
+  })
+}
+
+const readRuleBook = async (
   projectDir: string,
   dependencies: readonly Dependency[],
   { names, base, lists }: Pick<CheckParams, 'names' | 'base' | 'lists'>
-): Promise<Choices> => {
-  const { rules, approved } = await loadRules(projectDir, { lists })
+): Promise<RuleBook> => {
+  const book = await loadRules(projectDir, { lists })
 
-  if (approved === null || (names.length === 0 && base === undefined)) {
-    return { rules }
+  if (names.length === 0 && base === undefined) {
+    return { ...book, known: null }
   }
 
   const project = await listDependencies(projectDir)
+  const bookOfNames = { ...book, workspaces: project.workspaces }
 
-  return {
-    rules,
-    approved: await approveWhatIsThere({
-      approved,
-      dependencies,
-      projectDir,
-      committed:
-        base === undefined
-          ? readCommitted(projectDir, project.workspaces)
-          : readBase(projectDir, project.workspaces, base),
-      readUncommitted: async () => {
-        return base === undefined ? project.dependencies : []
-      }
-    })
-  }
+  return addKnownPackages(names.length > 0 ? bookOfNames : book, {
+    dependencies:
+      names.length > 0
+        ? spreadOverWorkspaces(dependencies, project.workspaces)
+        : dependencies,
+    projectDir,
+    committed:
+      base === undefined
+        ? readCommitted(projectDir, project.workspaces)
+        : readBase(projectDir, project.workspaces, base),
+    readUncommitted: async () => {
+      return base === undefined ? project.dependencies : []
+    }
+  })
 }
 
-const describeFree = (dependencies: readonly Dependency[]) => {
+const describeReasons = (
+  dependencies: readonly Dependency[],
+  book: RuleBook
+) => {
+  return dependencies.flatMap((dependency) => {
+    const rule = findRule(dependency, readRulesOf(book, dependency.workspace))
+
+    return matchIsPermission(rule) && rule.why !== undefined
+      ? [`  ${dependency.name}: ${removeInvisible(rule.why)}`]
+      : []
+  })
+}
+
+const describeFree = (
+  dependencies: readonly Dependency[],
+  book: RuleBook,
+  place = ''
+) => {
   const names = dependencies.map(({ name }) => {
     return name
   })
 
-  return `✓ No rule refuses ${printList(names)}.`
+  return [
+    `✓ No rule refuses ${printList(names)}${place}.`,
+    ...describeReasons(dependencies, book)
+  ].join('\n')
 }
 
 const describePass = (
   dependencies: readonly Dependency[],
-  { names, base }: Pick<CheckParams, 'names' | 'base'>
+  {
+    names,
+    base,
+    book
+  }: Pick<CheckParams, 'names' | 'base'> & { book: RuleBook }
 ) => {
   if (names.length > 0) {
-    return describeFree(dependencies)
+    return describeFree(dependencies, book)
   }
 
   return base === undefined
@@ -199,19 +232,50 @@ const describePass = (
 }
 
 const reportAskedNames = (
-  dependencies: readonly Dependency[],
-  refusals: readonly Refusal[]
+  free: readonly Dependency[],
+  refusals: readonly Refusal[],
+  book: RuleBook
 ) => {
-  const free = dependencies.filter(({ name }) => {
-    return !refusals.some((refusal) => {
-      return refusal.name === name
+  const refusedSomewhere = new Set(
+    refusals.map(({ name }) => {
+      return name
     })
-  })
+  )
+  const { true: partly = [], false: everywhere = [] } = Object.groupBy(
+    free,
+    ({ name }) => {
+      return refusedSomewhere.has(name) ? 'true' : 'false'
+    }
+  )
   console.info(paint(describeGroups(refusals)))
   process.exitCode = 1
 
-  if (free.length > 0) {
-    console.info(paint(`\n${describeFree(free)}`))
+  if (partly.length > 0) {
+    console.info(
+      paint(`\n${describeFree(partly, book, ' in the other workspaces')}`)
+    )
+  }
+
+  if (everywhere.length > 0) {
+    console.info(paint(`\n${describeFree(everywhere, book)}`))
+  }
+}
+
+const warnAboutLostOverrides = ({ overrides = [], workspaces }: RuleBook) => {
+  const lost = overrides
+    .flatMap((override) => {
+      return override.workspaces
+    })
+    .filter((pattern) => {
+      return !workspaces?.some((workspace) => {
+        return matchWorkspace(pattern, workspace)
+      })
+    })
+
+  if (lost.length > 0) {
+    console.warn(
+      `! No workspace matches ${printList(lost)}, in the overrides of the config.\n`
+    )
   }
 }
 
@@ -242,21 +306,32 @@ const check = async ({ names, lists, base, ...asked }: CheckParams) => {
   const dependencies = await readChecked(projectDir, { names, base })
   const { createTargetReader } = await import('#src/project/target.ts')
   const readTarget = createTargetReader(projectDir, asked)
-  const choices = await readChoices(projectDir, dependencies, {
+  const book = await readRuleBook(projectDir, dependencies, {
     names,
     base,
-    lists: hasConfig || lists.length > 0 ? lists : ['recommended']
+    lists
   })
-  const { refusals, later } = judge(dependencies, choices, readTarget)
+  warnAboutLostOverrides(book)
+  const { refusals, later } = judge(dependencies, book, readTarget)
+  const free = dependencies.filter(({ name }) => {
+    return !refusals.some((refusal) => {
+      return refusal.name === name
+    })
+  })
+  const elsewhere =
+    names.length > 0
+      ? judge(spreadOverWorkspaces(free, book.workspaces), book, readTarget)
+          .refusals
+      : []
 
   if (dependencies.length > 0) {
     console.info(`${describeTargets(dependencies, readTarget)}\n`)
   }
 
-  if (refusals.length === 0) {
-    console.info(paint(describePass(dependencies, { names, base })))
+  if (refusals.length === 0 && elsewhere.length === 0) {
+    console.info(paint(describePass(dependencies, { names, base, book })))
   } else if (names.length > 0) {
-    reportAskedNames(dependencies, refusals)
+    reportAskedNames(free, [...refusals, ...elsewhere], book)
   } else {
     reportProject(refusals, projectDir)
   }
@@ -271,9 +346,7 @@ const check = async ({ names, lists, base, ...asked }: CheckParams) => {
     const command = readInitCommand(projectDir)
     const nextStep =
       command === null ? '' : `\nTo have each install follow it: ${command}`
-    console.info(
-      `\nNo config here, so this is the \`recommended\` list.${nextStep}`
-    )
+    console.info(`\nNo config here, so these are the default rules.${nextStep}`)
   }
 }
 

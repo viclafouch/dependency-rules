@@ -1,0 +1,38 @@
+<h1>Rules</h1>
+<p class="intro">
+  The
+  <!-- count -->
+  packages that plutot refuses by default, and what to use instead.
+</p>
+<section class="legend">
+  <h2>Why a package is here</h2>
+  <ul role="list">
+    <!-- reasons -->
+  </ul>
+  <p>
+    Each rule has its source. Add yours in
+    <a href="/plutot/docs/config/">your config</a>.
+  </p>
+</section>
+<form class="search" role="search">
+  <label for="query">Name of a package</label>
+  <input
+    id="query"
+    name="q"
+    type="search"
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false"
+    placeholder="moment"
+  />
+</form>
+<p class="count" role="status">A few of them:</p>
+<ul class="rules" role="list"><!-- rules --></ul>
+<button class="all" type="button">Show every package</button>
+<p class="nothing" hidden>
+  No rule names it, so plutot lets it in.
+  <a href="https://github.com/viclafouch/plutot/issues/new?template=rule.yml"
+    >Suggest a rule</a
+  >
+  if people should stop installing it.
+</p>

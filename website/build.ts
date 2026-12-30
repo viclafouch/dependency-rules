@@ -33,7 +33,7 @@ import {
   printCommandInMarkdown,
   printHeroCommand
 } from './parts/managers.ts'
-import { COUNT, PACKAGES } from './parts/packages.ts'
+import { COUNT, RULES } from './parts/rules.ts'
 import { DOCS, printSidebar, readAccent } from './parts/sidebar.ts'
 import { printSwaps, SHORT_SWAPS } from './parts/swaps.ts'
 import { printPrompts, printTerminal } from './parts/terminal.ts'
@@ -146,23 +146,23 @@ const createDocsPages = () => {
   })
 }
 
-const createPackagesPage = (): Page => {
-  const folder = 'packages/'
+const createRulesPage = (): Page => {
+  const folder = 'rules/'
 
   return {
     folder,
-    title: 'Find a replacement for an npm package | plutot',
-    description: `${COUNT} npm packages that are abandoned, renamed or built into the platform, each with its replacement, a reason and a source.`,
-    markdown: PACKAGES.markdown,
+    title: 'Rules | plutot',
+    description: `The ${COUNT} npm packages that plutot refuses by default, each with its replacement, a reason and a source.`,
+    markdown: RULES.markdown,
     html: wrapInDocs(
       folder,
-      `See ${HOME_URL}packages/index.md`,
-      fill(readWebsite('pages/packages.html'), PACKAGES.parts)
+      `See ${HOME_URL}rules/index.md`,
+      fill(readWebsite('pages/rules.html'), RULES.parts)
     )
   }
 }
 
-const docsPages = [...createDocsPages(), createPackagesPage()]
+const docsPages = [...createDocsPages(), createRulesPage()]
 const guide = fill(readWebsite('llms.txt'), {
   pages: docsPages
     .map(({ folder, title, description }) => {
@@ -188,7 +188,7 @@ const home: Page = {
     recommendedCount: COUNT,
     session: SESSION,
     shortConfig: printCode(SHORT_CONFIG, 'ts'),
-    swaps: printSwaps(recommended.rules),
+    swaps: printSwaps(recommended.replace),
     versions: VERSIONS,
     worksWith: printLogos({
       npm: 'npm',
@@ -249,15 +249,14 @@ write(
 write('page.js', SCRIPT)
 write('style.css', STYLE)
 
-mkdirSync(join(OUT, 'viclafouch'))
-
 for (const file of ['icon.svg', 'card.png']) {
   copyFileSync(join(WEBSITE, 'assets', file), join(OUT, file))
 }
 
-for (const file of ['recommended.json', 'viclafouch/opinionated.json']) {
-  copyFileSync(join(ROOT, 'rules', file), join(OUT, file))
-}
+copyFileSync(
+  join(ROOT, 'rules/recommended.json'),
+  join(OUT, 'recommended.json')
+)
 
 for (const [file, url] of Object.entries(FONT_FILES)) {
   copyFileSync(fileURLToPath(url), join(OUT, file))

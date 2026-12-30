@@ -52,7 +52,7 @@ const createProject = () => {
     'package.json': '{ "workspaces": ["apps/*"], "engines": { "node": "24" } }',
     'apps/legacy/package.json': '{}',
     'plutot.config.mjs':
-      "export default { extends: ['recommended'], rules: { request: { allowIn: ['apps/legacy'] } } }"
+      "export default { overrides: [{ workspaces: ['apps/legacy'], allow: ['request'] }] }"
   })
 }
 
@@ -66,7 +66,7 @@ describe('what plutot check prints', () => {
       'package.json':
         '{ "dependencies": { "@a/one": "1", "@a/two": "1", "request": "2" } }',
       'plutot.config.mjs':
-        "export default { rules: { '@a/*': { use: 'b' }, request: { use: 'fetch', builtIn: true } } }"
+        "export default { recommended: false, replace: { '@a/*': 'b', request: { with: 'fetch', builtIn: true } } }"
     })
 
     expect(check(folder).output).toContain(
@@ -488,6 +488,71 @@ describe('plutot check with the names of packages', () => {
     const { output } = check(createProject(), ['react', 'react@19'])
 
     expect(output).toContain('✓ No rule refuses react.')
+  })
+
+  it('says why the project allows a package', () => {
+    const folder = createTestFolder({
+      'package.json': '{}',
+      'plutot.config.mjs':
+        "export default { allow: ['tsx', { name: 'ts-node', why: 'NestJS needs it.' }] }"
+    })
+
+    expect(check(folder, ['tsx', 'ts-node']).output).toContain(
+      '✓ No rule refuses tsx and ts-node.\n  ts-node: NestJS needs it.\n'
+    )
+  })
+
+  it('says why one folder alone takes the package', () => {
+    const folder = createTestFolder({
+      'package.json': '{ "workspaces": ["apps/*"] }',
+      'apps/legacy/package.json': '{}',
+      'plutot.config.mjs': `export default {
+        overrides: [
+          {
+            workspaces: ['apps/legacy'],
+            allow: [{ name: 'moment', why: 'The old charts need it.' }]
+          }
+        ]
+      }`
+    })
+
+    expect(check(folder, ['moment']).output).toContain(
+      'Allowed in: apps/legacy (The old charts need it.)'
+    )
+  })
+
+  it('answers for the workspaces that run a newer Node.js', () => {
+    const folder = createTestFolder({
+      'package.json':
+        '{ "workspaces": ["apps/*"], "engines": { "node": "20" } }',
+      'apps/new/package.json': '{ "engines": { "node": "26" } }',
+      'plutot.config.mjs':
+        "export default { replace: { late: { with: 'node', needs: { node: '26' } } } }"
+    })
+    const { output } = check(folder, ['late'])
+
+    expect(output).toContain('✗ late (apps/new)')
+    expect(output).toContain('✓ No rule refuses late in the other workspaces.')
+  })
+
+  it('says where an override refuses the package, and names a folder that is not there', () => {
+    const folder = createTestFolder({
+      'package.json': '{ "workspaces": ["apps/*"] }',
+      'apps/web/package.json': '{}',
+      'plutot.config.mjs': `export default {
+        overrides: [
+          { workspaces: ['apps/web'], block: { jsdom: 'Not here.' } },
+          { workspaces: ['apps/wbe'], allow: ['zod'] }
+        ]
+      }`
+    })
+    const { output, status } = check(folder, ['jsdom', 'zod'])
+
+    expect(output).toContain('✗ jsdom (apps/web)\n  Why: Not here.')
+    expect(output).toContain('✓ No rule refuses jsdom in the other workspaces.')
+    expect(output).toContain('✓ No rule refuses zod.')
+    expect(output).toContain('! No workspace matches apps/wbe')
+    expect(status).toBe(1)
   })
 
   it('names the folders that keep the package', () => {

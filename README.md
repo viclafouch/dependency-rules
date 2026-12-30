@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://viclafouch.github.io/plutot/docs/">Docs</a> ·
-  <a href="https://viclafouch.github.io/plutot/packages/">Every package</a> ·
+  <a href="https://viclafouch.github.io/plutot/rules/">Rules</a> ·
   <a href="https://viclafouch.github.io/plutot/llms.txt">llms.txt</a>
 </p>
 
@@ -50,12 +50,11 @@ Your choices are in one file of the project:
 import { defineConfig } from 'plutot'
 
 export default defineConfig({
-  extends: ['recommended'],
-  rules: {
-    prisma: { use: 'drizzle-orm' },
-    '@prisma/client': { use: 'drizzle-orm' },
-    'styled-components': { use: 'tailwindcss' },
-    axios: { use: 'fetch', why: 'Our API client is built on fetch.' }
+  replace: {
+    prisma: 'drizzle-orm',
+    '@prisma/client': 'drizzle-orm',
+    'styled-components': 'tailwindcss',
+    axios: { with: 'fetch', why: 'Our API client is built on fetch.' }
   }
 })
 ```
@@ -123,13 +122,13 @@ For Node.js 26.0, Chrome 159, Firefox 162, Safari 27.3
 2 to replace. 1 of them needs no new package: Node.js or the browser does the job.
 ```
 
-The best replacement is often no package at all. plutot reads the Node.js and the browsers that you support, and [waits, or names another package](https://viclafouch.github.io/plutot/docs/clean/), when the best choice is too recent for you.
+The best replacement is often no package at all. plutot reads the Node.js and the browsers that you support, and [waits, or names another package](https://viclafouch.github.io/plutot/docs/check/#it-follows-your-versions), when the best choice is too recent for you.
 
 | Ask | Answer |
 | --- | --- |
 | `plutot check moment` | May I add this one? |
 | `plutot check --node 26 --browsers "last 1 version"` | What would an upgrade let me remove? |
-| `plutot check --base origin/main` | Does this branch add a refused package? Made for [your CI](https://viclafouch.github.io/plutot/docs/ci/) |
+| `plutot check --base origin/main` | Does this branch add a refused package? Made for [your CI](https://viclafouch.github.io/plutot/docs/check/#in-your-ci) |
 
 ## Set it up
 
@@ -141,43 +140,40 @@ npx plutot init
 
 Commit what it wrote, and the rules follow the project, for your whole team and every agent. The packages that you already have stay.
 
-An install can still skip them, with `ignore-scripts` in npm for example, and Yarn has no place to check one. [A line in your CI](https://viclafouch.github.io/plutot/docs/ci/), or in a Git hook, stops the last ones.
+An install can still skip them, with `ignore-scripts` in npm for example, and Yarn has no place to check one. [A line in your CI](https://viclafouch.github.io/plutot/docs/check/#in-your-ci), or in a Git hook, stops the last ones.
 
 ## Make it yours
 
-A project follows lists, then its own rules. The last one wins.
+plutot starts with [default rules](https://viclafouch.github.io/plutot/rules/): packages that are deprecated, abandoned, renamed, or built into the platform. Everybody can check them, as each one has a source. The rest is your choice:
 
-| List | What is in it |
+```ts
+export default defineConfig({
+  replace: { axios: 'fetch' },
+  block: { '@acme/*': 'We are leaving these.' },
+  allow: ['@acme/icons', 'ts-node']
+})
+```
+
+Do you want to approve **each new package**? One more line, and your agent has to ask you first:
+
+```ts
+newPackages: 'ask',
+allow: ['zod', 'hono', '@types/*']
+```
+
+| You want to | You write |
 | --- | --- |
-| [`recommended`](rules/recommended.json) | **Facts** that everybody can check: deprecated, abandoned, renamed, or built into the platform. On by default |
-| `@acme/plutot-config` | **Yours**: a small package that all your projects follow. [Share your rules](https://viclafouch.github.io/plutot/docs/share/) |
+| Let a package in one folder alone | `overrides: [{ workspaces: ['apps/legacy'], allow: ['moment'] }]` |
+| Follow the same rules in all your projects | `extends: ['@acme/plutot-config']`, [a small package of yours](https://viclafouch.github.io/plutot/docs/config/#extends), from [a repository to copy](https://github.com/viclafouch/plutot-config) |
+| Start without the default rules | `recommended: false` |
 
-Every rule of `recommended` has a reason and a source. Keep a package in one folder, refuse a whole scope, or let one in that a list refuses:
-
-```ts
-rules: {
-  moment: { allowIn: ['apps/legacy'] },
-  '@acme-legacy/*': { use: '@acme/ui' },
-  'ts-node': 'allow'
-}
-```
-
-Or turn it around, and let in **only what you approved**. For any other package, your agent has to ask you:
-
-```ts
-allowOnly: ['zod', 'hono', '@types/*']
-```
-
-[Everything that a rule can say](https://viclafouch.github.io/plutot/docs/rules/)
-
-> [!WARNING]
-> **[`viclafouch/opinionated`](rules/viclafouch/opinionated.json) is my taste, and not advice.** It is off, and it refuses excellent packages only because I like another one. I am nobody to tell you which library is better. Read it out of curiosity, then write [your own list](https://viclafouch.github.io/plutot/docs/share/).
+[Every field of the config](https://viclafouch.github.io/plutot/docs/config/)
 
 ## Good to know
 
-- **It runs on** Node.js 22.18 or later, on macOS and Linux, with npm 12, pnpm 10.20 (12.16 for pnpm 12), Bun 1.3.14 or aube 2. Your project can target an older Node.js. [On Windows](https://viclafouch.github.io/plutot/docs/questions/#which-versions-does-it-need), some refusals are missing.
+- **It runs on** Node.js 22.18 or later, on macOS and Linux, with npm 12, pnpm 10.20 (12.16 for pnpm 12), Bun 1.3.14 or aube 2. Your project can target an older Node.js. [On Windows](https://viclafouch.github.io/plutot/docs/qa/#which-versions-does-it-need), some refusals are missing.
 - **It brings no other package**, and runs inside your installs: [here is all that it can do](SECURITY.md).
-- **Something is wrong?** [Docker, a fresh clone, knip, or how to take it out](https://viclafouch.github.io/plutot/docs/questions/).
+- **Something is wrong?** [Docker, a fresh clone, knip, or how to take it out](https://viclafouch.github.io/plutot/docs/qa/).
 
 A rule is missing or wrong? [Suggest it](https://github.com/viclafouch/plutot/issues/new?template=rule.yml), or read [how to contribute](CONTRIBUTING.md).
 

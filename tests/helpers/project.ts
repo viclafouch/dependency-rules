@@ -13,15 +13,13 @@ export const CLI = join(import.meta.dirname, '../../dist/cli.mjs').replaceAll(
 export const RULES = `import { defineConfig } from 'plutot'
 
 export default defineConfig({
-  extends: ['recommended', 'viclafouch/opinionated'],
-  rules: {
-    '@types/moment': 'allow',
-    'tailwind-merge': { allowIn: ['apps/mobile'] }
-  }
+  replace: { 'tailwind-merge': 'cn' },
+  allow: ['@types/moment'],
+  overrides: [{ workspaces: ['apps/mobile'], allow: ['tailwind-merge'] }]
 })
 `
 const NO_LOCK_WHILE_COPIED = '-c maintenance.auto=false'
-const NO_RULES = 'export default { rules: {} }'
+const NO_RULES = 'export default { recommended: false }'
 
 type Manager = {
   name: string

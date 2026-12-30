@@ -25,7 +25,7 @@ A rule speaks of the latest versions. When the project is too old for the replac
 
 When the replacement cannot do the job, tell the user what is missing, and wait: lifting a rule or skipping the check is their decision.
 
-A package that "is not in `allowOnly`" has no replacement: this project approves each new one. Do the job with the platform and the packages that are there, or tell the user why you need it. They decide, and the name goes in `allowOnly` once they agree.
+When the message says that the project "approves each new package", there is no replacement to take. Do the job with the platform and the packages that are there, or tell the user why you need this one. They decide, and the name goes in `allow` once they agree.
 
 ## Audit a repository
 
@@ -46,17 +46,20 @@ When the user corrects your choice of a package, offer to make it a rule, so tha
 
 ```ts
 // plutot.config.ts
-rules: {
-  axios: { use: 'fetch', why: 'Our API client is built on fetch.' },
-  moment: { allowIn: ['apps/legacy'] },
-  'ts-node': 'allow'
-}
+export default defineConfig({
+  replace: {
+    axios: { with: 'fetch', why: 'Our API client is built on fetch.' }
+  },
+  block: { lodash: 'We write these helpers ourselves.' },
+  allow: [{ name: 'ts-node', why: 'NestJS needs it.' }],
+  overrides: [{ workspaces: ['apps/legacy'], allow: ['moment'] }]
+})
 ```
 
-`why` answers someone who likes the package, `allowIn` lists the folders that keep it, and `'allow'` lets in a package that a list refuses. A key is the exact name of a package or a whole scope such as `@acme/*`, so `lodash` and `lodash-es` take one line each.
+`replace` names what to use instead, `block` says why nothing replaces it, `allow` lets in a package that another rule refuses, by its name alone or with a reason, and `overrides` does it for some folders alone. A key is the exact name of a package or a whole scope such as `@acme/*`, so `lodash` and `lodash-es` take one line each. With `newPackages: 'ask'`, every new package needs its name in `allow`.
 
-When several projects need the same rule, offer a shared list: a package with one JSON file, named in `extends`. https://viclafouch.github.io/plutot/docs/share/index.md
+When several projects need the same rule, offer a shared list: a package with one JSON file, named in `extends`. https://viclafouch.github.io/plutot/docs/config/index.md
 
 Then run `plutot check axios`: it shows the rule as the next agent will read it. A package that the last commit still lists counts as one that the project has: once it is taken out, the refusal starts with the next commit.
 
-Every field of a rule: https://viclafouch.github.io/plutot/docs/rules/index.md
+Every field of a rule: https://viclafouch.github.io/plutot/docs/config/index.md

@@ -1,4 +1,4 @@
-# Set up your AI agent
+# AI agents
 
 A rule in `AGENTS.md` can get lost in a long context, *a failed install cannot*. The refusal is a **guardrail** in the loop of the agent: it reads the error in the terminal, corrects itself, and goes on. This part needs no setup.
 
@@ -33,12 +33,8 @@ pnpm approve plutot
 > [!CAUTION]
 > A refusal is *your* decision. The skill tells the agent to ask you before it lifts a rule or skips the check.
 
-## Read these pages as an agent
+## Pages for agents
 
 - [llms.txt](https://viclafouch.github.io/plutot/llms.txt): the short guide, and the map of the site
 - Each page has a :markdown: Markdown version: add `index.md` to its address
 - [recommended.json](https://viclafouch.github.io/plutot/recommended.json): every rule as data
-
-## Why there is no MCP server
-
-An agent already has a terminal. One command gives it the same answer, with nothing to run in the background, and no tool definition to fill its context.

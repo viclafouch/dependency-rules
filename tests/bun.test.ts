@@ -47,7 +47,7 @@ describe('the command line of bun', () => {
     const project = sandbox.copyTemplate('advised')
     const { host } = new URL(sandbox.registry)
     project.write({
-      'plutot.config.ts': `export default { rules: { moment: { allowFrom: ['${host}'] } } }`
+      'plutot.config.ts': `export default { replace: { moment: { with: 'Temporal', allowFrom: ['${host}'] } } }`
     })
     const { output } = await project.run(
       `bun add ${sandbox.registry}moment/-/package.tgz && echo installed`

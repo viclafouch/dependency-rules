@@ -2,15 +2,23 @@
 import { defineConfig } from 'plutot'
 
 export default defineConfig({
-  extends: ['recommended'],
-  rules: {
-    // Refuse a package, and say why
-    axios: { use: 'fetch', why: 'Our API client is built on fetch.' },
+  // Not this one, rather that one
+  replace: {
+    axios: 'fetch',
+    prisma: {
+      with: 'drizzle-orm',
+      why: 'Our schema is in Drizzle.'
+    }
+  },
 
-    // Keep a package in one folder
-    moment: { allowIn: ['apps/legacy'] },
+  // Nothing instead, and the reason
+  block: {
+    '@acme/*': 'We are leaving these.'
+  },
 
-    // Let one in that a list refuses
-    'ts-node': 'allow'
-  }
+  // Let it in, although another rule refuses it
+  allow: [
+    '@acme/icons',
+    { name: 'ts-node', why: 'NestJS needs it.' }
+  ]
 })

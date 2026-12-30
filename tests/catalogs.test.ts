@@ -8,8 +8,8 @@ import {
   MANAGERS
 } from './helpers/project.ts'
 
-const NO_RULES = 'export default { rules: {} }'
-const RULES = "export default { rules: { moment: { use: 'Temporal' } } }"
+const NO_RULES = 'export default { recommended: false }'
+const RULES = "export default { replace: { moment: 'Temporal' } }"
 
 const writeInFile = (text: string, file: string, specifier: string) => {
   if (file === 'package.json') {

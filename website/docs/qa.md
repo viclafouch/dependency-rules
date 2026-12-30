@@ -1,4 +1,26 @@
-# Common questions
+# Q&A
+
+## How does it work?
+
+plutot is a small script that your package manager calls during each install. It keeps what is new since your last commit, compares it with your rules, and makes the install fail when one of them refuses a package. There is no server, no account, and nothing runs in the background.
+
+`plutot init` puts it where each package manager lets a project add its own check:
+
+| Tool          | The place                  | The file                |
+| ------------- | -------------------------- | ----------------------- |
+| :pnpm: pnpm   | a hook, in a `pnpmfile`    | `pnpm-workspace.yaml`   |
+| :npm: npm     | an extension               | `.npm-extension.mjs`    |
+| :bun: Bun     | the security scanner       | `bunfig.toml`           |
+| :aube: aube   | the security scanner       | the workspace file      |
+| :yarn: Yarn   | none                       | run `plutot check` yourself  |
+
+You commit this file, so the check follows the project to every machine, for every person and every agent.
+
+## What does it never touch?
+
+- **Your code.** It never edits it. You, or your agent, make the change.
+- **The packages of your packages.** It looks only at those that your project asks for by name.
+- **Your data.** It sends nothing. It downloads something in one case: the default rules, with `recommended: 'latest'`.
 
 ## Do I need an AI agent, a team or a CI?
 
@@ -8,9 +30,9 @@
 
 **No.** plutot looks only at *new* packages. The ones that you already have stay, and you replace them when you want.
 
-## Is it one person who decides what is good?
+## Who decides what is refused?
 
-**No.** `recommended`, the list that you start with, holds facts, each with its source. What is better than what is *your* call: write it in your rules, or in [your own list](https://viclafouch.github.io/plutot/docs/share/), which wins. The author has a list of his taste too. It is off, and [it is not advice](https://viclafouch.github.io/plutot/docs/rules/#what-makes-a-fact).
+**You do.** plutot comes with default rules, for the packages that are deprecated, abandoned, renamed, or built into the platform. Each one has its source. [Your config](https://viclafouch.github.io/plutot/docs/config/) wins over them.
 
 ## `npx` fails in my project
 
@@ -18,14 +40,14 @@ Your project asks for another package manager, in `devEngines`, or a hook blocks
 
 ## Can it advise something that does not work for me?
 
-**Rarely.** It reads which version of :node: Node.js and which browsers your project supports. When the best choice is too recent for you, it names another one, or lets the package in until you are ready. It starts from Node.js 18 and the browsers of 2020: with older ones, check a replacement yourself. It does not look at the versions of your other packages: when the message names a version that you do not have yet, update that package first. [See how](https://viclafouch.github.io/plutot/docs/clean/).
+**Rarely.** It reads which version of :node: Node.js and which browsers your project supports. When the best choice is too recent for you, it names another one, or lets the package in until you are ready. It starts from Node.js 18 and the browsers of 2020: with older ones, check a replacement yourself. It does not look at the versions of your other packages: when the message names a version that you do not have yet, update that package first. [See how](https://viclafouch.github.io/plutot/docs/check/#it-follows-your-versions).
 
 ## What if I want the package that it refuses?
 
 **You decide.** One line in `plutot.config.ts` lets it in, everywhere or in one part of the project.
 
 ```ts
-moment: { allowIn: ['apps/legacy'] }
+overrides: [{ workspaces: ['apps/legacy'], allow: ['moment'] }]
 ```
 
 > [!NOTE]
@@ -63,7 +85,7 @@ RUN npm ci
 
 ## knip or Fallow says that something is unused
 
-Add `plutot.config.ts` to their `entry`, and the package of [your shared list](https://viclafouch.github.io/plutot/docs/share/) to the dependencies that they ignore.
+Add `plutot.config.ts` to their `entry`, and the package of [your shared list](https://viclafouch.github.io/plutot/docs/config/#extends) to the dependencies that they ignore.
 
 ## A refused package came in on a fresh clone
 
@@ -83,3 +105,7 @@ Remove the package, `plutot.config.ts`, and what `init` wrote:
 ## :rust: Why is it not written in Rust?
 
 A pnpm install would save only **2 ms**. npm, pnpm, Bun and aube accept only JavaScript at that place, and starting it is what costs. And you can read all of its code.
+
+## Why is there no MCP server?
+
+An agent already has a terminal. One command gives it the same answer, with nothing to run in the background, and no tool definition to fill its context.
