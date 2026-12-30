@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import recommended from '#rules/recommended.json' with { type: 'json' }
 import { SCRIPT, STYLE } from './parts/assets.ts'
 import { checkLinks } from './parts/check-links.ts'
+import { checkMarkdown, toMarkdownFile } from './parts/check-markdown.ts'
 import { FONT_FILES } from './parts/fonts.ts'
 import {
   printDiff,
@@ -65,10 +66,6 @@ const write = (file: string, content: string) => {
   const path = join(OUT, file)
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, content)
-}
-
-const toMarkdownFile = (folder: string) => {
-  return folder === '' ? 'index.md' : folder.replace(/\/$/u, '.md')
 }
 
 const PROMPT = readWebsite('snippets/prompt.txt').trim()
@@ -263,3 +260,4 @@ for (const [file, url] of Object.entries(FONT_FILES)) {
 }
 
 checkLinks({ root: ROOT, out: OUT })
+checkMarkdown(OUT)
