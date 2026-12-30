@@ -1,20 +1,11 @@
-const FEATURES = [
-  'Add a page to book a room.',
-  'Now add a page to cancel a booking.'
+export const PROMPTS_BEFORE = [
+  'Build a booking app for my hotel with <b>Drizzle</b>, <b>Postgres</b> and <b>Tailwind</b>. Guests pick their dates, pay online and get an email. I also want a dashboard with all the bookings.',
+  'Add a page to cancel a booking. Use <b>Drizzle</b> and <b>Tailwind</b> like everywhere else.'
 ] as const
-const PACKAGES = [
-  'For the dates, use <b>Temporal</b>, not <b>moment</b>.',
-  'For the requests, use <b>fetch</b>, not <b>axios</b>.',
-  'For the styles, use <b>Tailwind</b>, not <b>styled-components</b>.',
-  'Check that each library is still maintained.'
+export const PROMPTS_AFTER = [
+  'Build a booking app for my hotel. Guests pick their dates, pay online and get an email. I also want a dashboard with all the bookings.',
+  'Add a page to cancel a booking.'
 ] as const
-
-export const PROMPTS_AFTER = FEATURES.map((feature) => {
-  return [feature]
-})
-export const PROMPTS_BEFORE = FEATURES.map((feature) => {
-  return [feature, ...PACKAGES]
-})
 
 const STEPS = [
   {

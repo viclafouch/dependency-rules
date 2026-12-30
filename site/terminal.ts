@@ -86,9 +86,9 @@ const printWindow = (content: string) => {
 <div class="log">${content}</div></figure>`
 }
 
-export const printPrompts = (prompts: readonly (readonly string[])[]) => {
-  const typed = prompts.map((lines) => {
-    return `<p class="asked prompt">${lines.join('<br>')}</p>`
+export const printPrompts = (prompts: readonly string[]) => {
+  const typed = prompts.map((prompt) => {
+    return `<p class="asked prompt">${prompt}</p>`
   })
 
   return printWindow(typed.join(''))

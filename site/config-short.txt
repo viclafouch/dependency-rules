@@ -4,9 +4,10 @@ export default defineConfig({
   // No abandoned library
   extends: ['recommended'],
   rules: {
-    axios: { use: 'fetch' },
+    prisma: { use: 'drizzle-orm' },
+    mongodb: { use: 'postgres' },
     'styled-components': {
-      use: 'Tailwind'
+      use: 'tailwindcss'
     }
   }
 })

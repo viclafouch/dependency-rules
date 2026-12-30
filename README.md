@@ -21,7 +21,7 @@ $ npm install moment   # in a project on Node.js 26 and the browsers of 2026
     Source: https://momentjs.com/news/
 ```
 
-An instruction can get lost in a long context, *a failed install cannot*. Prompt for the feature, and leave the packages to the guardrail.
+An instruction can get lost in a long context, *a failed install cannot*. Describe the app in your prompt, and leave the stack to the guardrail.
 
 It also **cleans**: it reads which Node.js and which browsers you support, and tells you the packages that they made useless.
 
