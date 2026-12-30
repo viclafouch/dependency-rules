@@ -907,8 +907,9 @@ button:active {
 }
 
 s {
-  text-decoration-color: color-mix(in oklab, currentcolor 40%, transparent);
-  text-decoration-thickness: 1px;
+  color: var(--ink);
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
 }
 
 .instead-name {
@@ -1049,10 +1050,6 @@ s {
 
 .goes {
   color: var(--green);
-}
-
-.goes s {
-  color: var(--red);
 }
 
 .goes span {
