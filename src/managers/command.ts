@@ -19,8 +19,17 @@ const INSTALL_COMMANDS = new Set([
   'add',
   'i',
   'in',
+  'ins',
+  'inst',
+  'insta',
+  'instal',
   'install',
-  'install-test'
+  'install-test',
+  'isnt',
+  'isnta',
+  'isntal',
+  'isntall',
+  'it'
 ])
 const FOLDER_OPTIONS = [
   '--cwd',
@@ -33,7 +42,9 @@ const FILTER_OPTIONS = [
   '--filter-prod',
   '-F'
 ] as const satisfies readonly string[]
-const WORKSPACE_OPTIONS_OF_NPM = [
+export const EVERY_WORKSPACE_OF_NPM = '--workspaces'
+export const ROOT_TOO_OF_NPM = '--include-workspace-root'
+export const WORKSPACE_OPTIONS_OF_NPM = [
   '--workspace',
   '-w'
 ] as const satisfies readonly string[]
@@ -126,16 +137,23 @@ const findPackageFolder = (start: string): string => {
     : findPackageFolder(parent)
 }
 
-const createChoiceMatcher = (choice: string) => {
+const createChoiceMatcher = (choice: string, canNameParent: boolean) => {
   const pattern = join(choice.replaceAll(/^\.{3}|\.{3}$|[{}^]/gu, ''))
     .replace(/\/$/u, '')
     .replaceAll(/[.+?$()|[\]\\]/gu, String.raw`\$&`)
     .replaceAll(/\*+/gu, '.*')
-  const matcher = new RegExp(`^${pattern}$`, 'u')
+  const matcher = new RegExp(
+    `^${pattern}${canNameParent ? '(?:/[^/]+)?' : ''}$`,
+    'u'
+  )
 
   return (text: string) => {
     return matcher.test(text)
   }
+}
+
+const toRealPath = (path: string) => {
+  return existsSync(path) ? realpathSync(path) : path
 }
 
 const readWorkspaceName = (folder: string) => {
@@ -152,7 +170,15 @@ const findWorkspaces = ({
   workspaces
 }: AskedParams) => {
   const root = realpathSync(projectDir)
-  const choices = readOptions(args, WORKSPACE_OPTIONS)
+  const choicesOfNpm = readOptions(args, WORKSPACE_OPTIONS_OF_NPM)
+  const choices = [...choicesOfNpm, ...readOptions(args, FILTER_OPTIONS)]
+  const hasRoot = args.includes(ROOT_TOO_OF_NPM)
+
+  if (choices.length === 0 && args.includes(EVERY_WORKSPACE_OF_NPM)) {
+    return workspaces.filter((workspace) => {
+      return hasRoot || workspace !== '.'
+    })
+  }
 
   if (
     choices.length === 0 &&
@@ -175,9 +201,10 @@ const findWorkspaces = ({
     const isExcluded = choice.startsWith('!')
     const wanted = choice.replace(/^!/u, '')
     const matchIsWanted = createChoiceMatcher(
-      /^\.\.?(?:\/|$)/u.test(wanted)
-        ? relative(root, resolve(realFolder, wanted))
-        : wanted
+      /^(?:\.{1,2}(?:\/|$)|\/)/u.test(wanted)
+        ? relative(root, toRealPath(resolve(realFolder, wanted)))
+        : wanted,
+      choicesOfNpm.includes(choice)
     )
 
     return { isExcluded, matchIsWanted }
@@ -205,8 +232,9 @@ const findWorkspaces = ({
       ? []
       : workspaces.filter((workspace) => {
           return (
-            !matchIsNamed(workspace, true) &&
-            (hasOnlyExclusions || matchIsNamed(workspace, false))
+            (hasRoot && workspace === '.') ||
+            (!matchIsNamed(workspace, true) &&
+              (hasOnlyExclusions || matchIsNamed(workspace, false)))
           )
         })
 
@@ -224,15 +252,17 @@ export const listAsked = (params: AskedParams): Dependency[] => {
     return []
   }
 
-  const commandIndex = params.args.findIndex((argument) => {
-    return INSTALL_COMMANDS.has(argument)
+  const matchIsValueOfOption = (index: number) => {
+    return OPTIONS_WITH_A_FOLDER.has(params.args[index - 1] ?? '')
+  }
+  const commandIndex = params.args.findIndex((argument, index) => {
+    return INSTALL_COMMANDS.has(argument) && !matchIsValueOfOption(index)
   })
   const asked = params.args.flatMap((argument, index) => {
-    const isValueOfOption = OPTIONS_WITH_A_FOLDER.has(
-      params.args[index - 1] ?? ''
-    )
     const name =
-      isValueOfOption || index === commandIndex || argument.startsWith('-')
+      matchIsValueOfOption(index) ||
+      index === commandIndex ||
+      argument.startsWith('-')
         ? undefined
         : readAskedName(argument)
 

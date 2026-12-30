@@ -69,7 +69,7 @@ export default defineConfig({
 })
 ```
 
-`replace` names what to use instead, `block` says why nothing replaces it, `allow` lets in a package that another rule refuses, by its name alone or with a reason, and `overrides` does it for some folders alone. A key is the exact name of a package or a whole scope such as `@acme/*`, so `lodash` and `lodash-es` take one line each. With `newPackages: 'ask'`, every new package needs its name in `allow`.
+`replace` names what to use instead, `block` says why nothing replaces it, `allow` lets in a package that another rule refuses, by its name alone or with a reason, and `overrides` does it for some folders alone. A key is the exact name of a package or a whole scope such as `@acme/*`, so `lodash` and `lodash-es` take one line each, and the exact name wins over the scope. With `newPackages: 'ask'`, every new package needs its name in `allow`.
 
 When several projects need the same rule, offer a shared list: a package with one JSON file, named in `extends`. https://viclafouch.github.io/plutot/docs/config.md
 

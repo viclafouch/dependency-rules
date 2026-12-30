@@ -61,7 +61,7 @@ An install already refuses most packages. A check in your CI stops the last ones
 
 <!-- run plutot check --base origin/main -->
 
-It fails when a branch **adds** a refused package. The old ones stay out of it.
+It fails when a branch **adds** a refused package. The old ones stay out of it. It does not compare two versions of a Git submodule: run it in the repository of that submodule too.
 
 | How you work | What to run |
 | ------------ | ----------- |

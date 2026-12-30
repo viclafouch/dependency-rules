@@ -5,7 +5,7 @@ import { basename, dirname, join, relative } from 'node:path'
 import { describeOldNode } from '#src/managers/oldest-node.ts'
 import { PROOF_VARIABLE } from '#src/managers/proof.ts'
 import { findConfigFile } from '#src/project/find-folders.ts'
-import { readManifest } from '#src/project/manifest.ts'
+import { matchIsRecord, readManifest } from '#src/project/manifest.ts'
 import { printList } from '#src/text/print-list.ts'
 import { listDockerfilesWithout } from './dockerfiles.ts'
 import {
@@ -301,6 +301,16 @@ const warnAboutDockerfiles = (projectDir: string, file: string) => {
   }
 }
 
+const warnAboutOldNpm = (projectDir: string) => {
+  const { devEngines } = readManifest(join(projectDir, 'package.json'))
+
+  if (!matchIsRecord(devEngines) || devEngines.packageManager === undefined) {
+    console.warn(
+      `\n! npm ${OLDEST_NPM - 1} skips the rules, and writes a lockfile that \`npm ci\` refuses. To keep it out, add this to package.json:\n  "devEngines": { "packageManager": { "name": "npm", "version": ">=${OLDEST_NPM}" } }\n`
+    )
+  }
+}
+
 const createConfig = (projectDir: string) => {
   const isModule =
     readManifest(join(projectDir, 'package.json')).type === 'module'
@@ -365,6 +375,10 @@ export const init = (projectDir: string) => {
     throw new Error(
       `${command} installed the project and never called plutot, so nothing is refused yet. A setting of the project turns it off, such as another scanner, another pnpmfile or an ignored extension. ${ONLY_CHECK_WORKS}`
     )
+  }
+
+  if (command === 'npm') {
+    warnAboutOldNpm(projectDir)
   }
 
   console.info(

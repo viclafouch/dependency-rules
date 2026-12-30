@@ -5,6 +5,10 @@ import { createRefusalError } from '#src/rules/find-refusals.ts'
 import { refuseNew } from '#src/rules/refuse.ts'
 import { dropRemoved, listAsked } from './command.ts'
 import { NPM_OPTIONS_WITH_A_VALUE } from './npm-options.ts'
+import {
+  dropWorkspaceSwitches,
+  readWorkspaceOptions
+} from './npm-workspaces.ts'
 import { leaveProof } from './proof.ts'
 
 const dropValuesOfOptions = (args: readonly string[]) => {
@@ -21,7 +25,11 @@ const dropValuesOfOptions = (args: readonly string[]) => {
 
 export const refuseNewPackages = async (projectDir: string) => {
   leaveProof()
-  const args = dropValuesOfOptions(process.argv.slice(2))
+  const typed = process.argv.slice(2)
+  const args = [
+    ...dropWorkspaceSwitches(dropValuesOfOptions(typed)),
+    ...readWorkspaceOptions(typed)
+  ]
   const command = process.env.npm_command
   const { dependencies, workspaces } = await listDependencies(projectDir)
   const committed = readCommitted(projectDir, workspaces)
