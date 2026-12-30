@@ -3,18 +3,7 @@
   "extends": "npm:@viclafouch/fallow-config/published.jsonc",
   "rules": {
     // Fallow 4.1 turned it down to `warn`.
-    "unused-file": "error",
-    // It counts the tests and cannot judge them: a copy that goes away is no loss.
-    "weakened-test": "warn"
-  },
-  // The list of the shared config, without `test-weakened`, for the same reason.
-  "audit": {
-    "failOnWeakening": [
-      "threshold-lowered",
-      "suppression-added",
-      "security-check-removed",
-      "trusted-file-edited"
-    ]
+    "unused-file": "error"
   },
   // dist holds a copy of them, so nobody installs them.
   "ignoreDependencies": ["browserslist", "yaml"]
