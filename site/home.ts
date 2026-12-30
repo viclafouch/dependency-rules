@@ -1,3 +1,14 @@
+const FEATURE = 'Add a page to book a room.'
+
+export const PROMPT_WITH = [FEATURE] as const
+export const PROMPT_WITHOUT = [
+  FEATURE,
+  'For the dates, use <b>Temporal</b>, not <b>moment</b>.',
+  'For the requests, use <b>fetch</b>, not <b>axios</b>.',
+  'For the styles, use <b>Tailwind</b>, not <b>styled-components</b>.',
+  'Check that each library is still maintained.'
+] as const
+
 const STEPS = [
   {
     title: 'Plug it in, once',

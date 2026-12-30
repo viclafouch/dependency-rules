@@ -22,7 +22,12 @@ import { checkLinks } from './check-links.ts'
 import recommended from './recommended.json' with { type: 'json' }
 import { DOCS, printSidebar, readAccent } from './site/docs.ts'
 import { FONT_FILES } from './site/fonts.ts'
-import { printDiff, printSteps } from './site/home.ts'
+import {
+  printDiff,
+  printSteps,
+  PROMPT_WITH,
+  PROMPT_WITHOUT
+} from './site/home.ts'
 import {
   escapeHtml,
   fill,
@@ -38,7 +43,7 @@ import {
   printHeroCommand
 } from './site/managers.ts'
 import { printSwaps, SHORT_SWAPS } from './site/swaps.ts'
-import { printTerminal } from './site/terminal.ts'
+import { printPrompt, printTerminal } from './site/terminal.ts'
 import opinionated from './viclafouch/opinionated.json' with { type: 'json' }
 
 type Page = {
@@ -188,6 +193,8 @@ const home: Page = {
     heroCommand: printHeroCommand(),
     closingCommand: printHeroCommand(),
     diff: printDiff(),
+    promptWith: printPrompt(PROMPT_WITH),
+    promptWithout: printPrompt(PROMPT_WITHOUT),
     steps: printSteps(),
     opinionatedCount: String(Object.keys(opinionated.rules).length),
     recommendedCount: String(Object.keys(recommended.rules).length),

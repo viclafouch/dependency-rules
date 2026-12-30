@@ -81,6 +81,15 @@ const streamSteps = (steps: readonly string[]) => {
   })
 }
 
+const printWindow = (content: string) => {
+  return `<figure class="terminal session"><figcaption><span class="dots" aria-hidden="true"></span>booking-app: claude</figcaption>
+<div class="log">${content}</div></figure>`
+}
+
+export const printPrompt = (lines: readonly string[]) => {
+  return printWindow(`<p class="asked prompt">${lines.join('<br>')}</p>`)
+}
+
 const printCase = ({ id, prompt, steps }: Case, index: number) => {
   const lines = [
     `<p class="asked prompt">${escapeHtml(prompt)}</p>`,
@@ -96,6 +105,5 @@ export const printSession = (cases: readonly Case[]) => {
   })
 
   return `<div class="demo"><div class="cases"><button type="button" class="control">Pause</button><div role="group" aria-label="What you ask your agent">${tabs.join('')}</div></div>
-<figure class="terminal session"><figcaption><span class="dots" aria-hidden="true"></span>booking-app: claude</figcaption>
-<div class="log">${cases.map(printCase).join('')}</div></figure><p class="hint">This project follows both lists, and runs on Node.js 26.</p></div>`
+${printWindow(cases.map(printCase).join(''))}<p class="hint">This project follows both lists, and runs on Node.js 26.</p></div>`
 }

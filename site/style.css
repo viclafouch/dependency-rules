@@ -725,48 +725,33 @@ button:active {
 
 .rewrite {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem 2.5rem;
   margin-top: 2.5rem;
 }
 
-.rewrite figure {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  margin: 0;
-}
-
-.rewrite figcaption {
+.rewrite h3 {
   margin-bottom: 0.75rem;
-  font-weight: 700;
-}
-
-.bubble {
-  align-self: start;
-  padding: 1.25rem 1.5rem;
-  border-radius: 1.25rem 1.25rem 0.25rem;
-  background: var(--code);
   font-size: 1.125rem;
+  letter-spacing: 0;
 }
 
-.bubble p {
+.rewrite .terminal {
   margin: 0;
-  padding-block: 0.25rem;
 }
 
-.bubble b {
-  color: var(--ink);
+.rewrite .terminal + h3 {
+  margin-top: 1.75rem;
 }
 
-.after {
-  display: grid;
-  align-content: start;
-  gap: 1.5rem;
-}
-
-.script .code {
+.rewrite .code {
   margin: 0;
   border: 2px solid var(--green);
+}
+
+.asked b {
+  color: #fff;
+  white-space: nowrap;
 }
 
 .steps {
