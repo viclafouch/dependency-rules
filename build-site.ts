@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import {
   copyFileSync,
   mkdirSync,
@@ -298,6 +299,20 @@ const home: Page = {
   })
 }
 
+const SCRIPT = stripTypeScriptTypes(
+  readFileSync(new URL('site/page.ts', import.meta.url), 'utf8')
+)
+const HASH_LENGTH = 10
+
+const nameByContent = (file: string, content: string) => {
+  const hash = createHash('sha256').update(content).digest('hex')
+
+  return `/plutot/${file}?v=${hash.slice(0, HASH_LENGTH)}`
+}
+
+const ASSETS = `<link rel="stylesheet" href="${nameByContent('style.css', readSite('style.css'))}" />
+<script type="module" src="${nameByContent('page.js', SCRIPT)}"></script>`
+
 rmSync(OUT, { recursive: true, force: true })
 
 for (const { folder, title, description, html, markdown } of [
@@ -307,8 +322,7 @@ for (const { folder, title, description, html, markdown } of [
   write(
     `${folder}index.html`,
     fill(readSite('layout.html'), {
-      assets:
-        '<link rel="stylesheet" href="/plutot/style.css" />\n<script type="module" src="/plutot/page.js"></script>',
+      assets: ASSETS,
       content: html,
       look: folder === '' ? 'home' : 'inside',
       accent: readAccent(folder),
@@ -330,12 +344,7 @@ write(
     })
     .join('\n')
 )
-write(
-  'page.js',
-  stripTypeScriptTypes(
-    readFileSync(new URL('site/page.ts', import.meta.url), 'utf8')
-  )
-)
+write('page.js', SCRIPT)
 
 mkdirSync(join(OUT, 'viclafouch'))
 

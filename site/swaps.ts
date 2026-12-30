@@ -1,29 +1,60 @@
 import { escapeHtml } from './html.ts'
 
-type Rules = Readonly<Record<string, { use?: string; why?: string }>>
+type Rules = Readonly<Record<string, { use?: string }>>
 
-type Swap = { before: readonly string[]; after: string; found?: string }
+type Swap = {
+  before: readonly [string, string]
+  after: string
+  found?: string
+  because: string
+}
 
 const SWAPS: readonly Swap[] = [
-  { before: ['moment', 'date-fns', 'dayjs'], after: 'Temporal' },
-  { before: ['axios', 'ky', 'node-fetch'], after: 'fetch' },
-  { before: ['tsx', 'dotenv', 'nodemon'], after: 'node' },
+  {
+    before: ['moment', 'date-fns'],
+    after: 'Temporal',
+    because: 'The date API of JavaScript itself.'
+  },
+  {
+    before: ['axios', 'node-fetch'],
+    after: 'fetch',
+    because: 'Built into Node.js and every browser.'
+  },
+  {
+    before: ['tsx', 'dotenv'],
+    after: 'node',
+    because: 'It runs .ts files and reads .env files.'
+  },
   {
     before: ['@testing-library/react', 'jsdom'],
-    after: 'Vitest in a browser',
-    found: 'browser mode of Vitest'
+    after: 'Vitest browser',
+    found: 'browser mode of Vitest',
+    because: 'The tests run in a real browser.'
   },
-  { before: ['swiper', 'embla-carousel-react'], after: 'CSS scroll snap' },
+  {
+    before: ['embla-carousel-react', 'swiper'],
+    after: 'CSS scroll snap',
+    because: 'The browser handles the swipe.'
+  },
   {
     before: ['@floating-ui/react', 'react-tooltip'],
     after: 'CSS anchors',
-    found: 'CSS anchor positioning'
+    found: 'CSS anchor positioning',
+    because: 'CSS keeps a box beside its button.'
   },
-  { before: ['react-textarea-autosize'], after: 'field-sizing' }
+  {
+    before: ['react-textarea-autosize', 'autosize'],
+    after: 'field-sizing',
+    because: 'One line of CSS does it.'
+  }
 ]
 const KNOWN_TO_ALL = 2
+const LONGEST_REASON = 40
 
-const readReason = ({ before, after, found = after }: Swap, rules: Rules) => {
+const checkSwap = (
+  { before, after, found = after, because }: Swap,
+  rules: Rules
+) => {
   const wrong = before.find((name) => {
     return !rules[name]?.use?.includes(found)
   })
@@ -32,10 +63,9 @@ const readReason = ({ before, after, found = after }: Swap, rules: Rules) => {
     throw new Error(`No rule replaces ${wrong} with ${found}`)
   }
 
-  const [first = ''] = before
-  const why = rules[first]?.why ?? ''
-
-  return why.split(/(?<=\.) /u)[0] ?? why
+  if (because.length > LONGEST_REASON) {
+    throw new Error(`"${because}" does not fit on one line of site/swaps.ts`)
+  }
 }
 
 const ARROW =
@@ -53,14 +83,16 @@ export const SHORT_SWAPS = {
   html: SWAPS.slice(0, KNOWN_TO_ALL).map(printSwap).join(''),
   text: SWAPS.slice(0, KNOWN_TO_ALL)
     .map(({ before, after }) => {
-      return `- Instead of ${before.join(', ')}: ${after}`
+      return `- Instead of ${before.join(' or ')}: ${after}`
     })
     .join('\n')
 }
 
 export const printSwaps = (rules: Rules) => {
   const rows = SWAPS.map((swap) => {
-    return `<li>${printSwap(swap)}<p class="reason">${escapeHtml(readReason(swap, rules))}</p></li>`
+    checkSwap(swap, rules)
+
+    return `<li>${printSwap(swap)}<p class="reason">${escapeHtml(swap.because)}</p></li>`
   })
 
   return `<div class="swaps"><div class="swap-heads" aria-hidden="true"><span>Refused</span><span></span><span>Use instead</span><span>Because</span></div><ul role="list">${rows.join('')}</ul></div>`
