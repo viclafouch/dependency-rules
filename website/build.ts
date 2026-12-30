@@ -67,6 +67,10 @@ const write = (file: string, content: string) => {
   writeFileSync(path, content)
 }
 
+const toMarkdownFile = (folder: string) => {
+  return folder === '' ? 'index.md' : folder.replace(/\/$/u, '.md')
+}
+
 const PROMPT = readWebsite('snippets/prompt.txt').trim()
 const SHORT_CONFIG = readWebsite('snippets/config-short.txt').trim()
 
@@ -151,7 +155,7 @@ const createRulesPage = (): Page => {
     markdown: RULES.markdown,
     html: wrapInDocs(
       folder,
-      `See ${HOME_URL}rules/index.md`,
+      `See ${HOME_URL}${toMarkdownFile(folder)}`,
       fill(readWebsite('pages/rules.html'), RULES.parts)
     )
   }
@@ -161,7 +165,7 @@ const docsPages = [...createDocsPages(), createRulesPage()]
 const guide = fill(readWebsite('llms.txt'), {
   pages: docsPages
     .map(({ folder, title, description }) => {
-      return `- [${title.replace(' | plutot', '')}](${HOME_URL}${folder}index.md): ${description}`
+      return `- [${title.replace(' | plutot', '')}](${HOME_URL}${toMarkdownFile(folder)}): ${description}`
     })
     .join('\n')
 })
@@ -225,10 +229,11 @@ for (const { folder, title, description, html, markdown } of [
       github: readLogo('github'),
       description: escapeHtml(description),
       title: escapeHtml(title),
+      markdown: `${HOME_URL}${toMarkdownFile(folder)}`,
       url: `${HOME_URL}${folder}`
     })
   )
-  write(`${folder}index.md`, markdown)
+  write(toMarkdownFile(folder), markdown)
   write(`${folder}index.txt`, markdown)
 }
 
