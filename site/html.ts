@@ -32,6 +32,21 @@ const colorCode = (code: string, lang = 'text') => {
   return html.replace(/^<pre[^>]*><code>/u, '').replace(/<\/code><\/pre>$/u, '')
 }
 
+const ROLES = {
+  table: 'table',
+  thead: 'rowgroup',
+  tbody: 'rowgroup',
+  tr: 'row',
+  th: 'columnheader',
+  td: 'cell'
+} as const
+
+const keepTableRoles = (html: string) => {
+  return Object.entries(ROLES).reduce((text, [tag, role]) => {
+    return text.replaceAll(`<${tag}>`, `<${tag} role="${role}">`)
+  }, html)
+}
+
 const wrapCode = (html: string) => {
   const isLine = !html.trim().includes('\n')
   const kind = isLine ? 'code line' : 'code'
@@ -77,10 +92,12 @@ export const renderPage = (markdown: string, blocks: Parts) => {
         return blocks[name] ?? ''
       })
     },
-    drawLogos(
-      html.replaceAll(CODE_BLOCK, (_block, code: string) => {
-        return wrapCode(code)
-      })
+    keepTableRoles(
+      drawLogos(
+        html.replaceAll(CODE_BLOCK, (_block, code: string) => {
+          return wrapCode(code)
+        })
+      )
     )
   )
 }

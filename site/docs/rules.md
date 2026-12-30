@@ -12,6 +12,17 @@ Your rules live in `plutot.config.ts`, at the root of the project.
 | `viclafouch/opinionated` | **The opinion of one person**, the author of plutot: what is native first, then TanStack, then tools written in :rust: Rust. Off until you ask for it |
 | `@your-team/plutot-config` | **Your opinion**, in a package that all your repositories follow. [Share one list](https://viclafouch.github.io/plutot/docs/share/) |
 
+Turn a list on by its name, in `extends`:
+
+```ts
+export default defineConfig({
+  extends: [
+    'recommended',
+    'viclafouch/opinionated'
+  ]
+})
+```
+
 A list wins over the one before it, and your own rules win over them all. [See every package](https://viclafouch.github.io/plutot/packages/).
 
 > [!NOTE]

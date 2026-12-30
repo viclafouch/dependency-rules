@@ -1413,7 +1413,7 @@ s {
 }
 
 .sheet td code {
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .sheet table {
@@ -1853,6 +1853,30 @@ footer p:last-child {
 }
 
 @media (width < 50rem) {
+  .sheet thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .sheet :is(table, tbody, tr, td) {
+    display: block;
+  }
+
+  .sheet tr {
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sheet td {
+    padding: 0.125rem 0;
+    border: 0;
+  }
+
+  .sheet td code {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
   .legend,
   .rules > li {
     grid-template-columns: minmax(0, 1fr);
