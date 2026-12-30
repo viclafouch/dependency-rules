@@ -30,7 +30,7 @@ const HOLDS: readonly { what: string; tools: readonly Tool[] }[] = [
 const STEPS = [
   {
     title: 'Plug it in, once',
-    text: 'One command adds a check to your package manager, for the whole team.',
+    text: 'One command adds a check to your package manager. Commit it, and it follows the project.',
     screen: [
       '<span class="typed">$ plutot init</span>',
       '<span class="allowed">✓ Installs follow your rules.</span>'
@@ -46,7 +46,7 @@ const STEPS = [
   },
   {
     title: 'A refusal stops it',
-    text: 'The install fails, and says what to use. Your agent reads it, and goes on.',
+    text: 'The install fails, and says what to use. You, or your agent, go on with that.',
     screen: [
       '<span class="refused">✗ moment is not used here.</span>',
       '<span class="instead">Use instead: Temporal</span>'

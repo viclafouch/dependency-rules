@@ -157,7 +157,7 @@ const createPackagesPage = (): Page => {
 
   return {
     folder,
-    title: 'Find a package, and what to use instead | plutot',
+    title: 'Find a replacement for an npm package | plutot',
     description: `${COUNT} npm packages that are abandoned, renamed or built into the platform, each with its replacement, a reason and a source.`,
     markdown: PACKAGES.markdown,
     html: wrapInDocs(
@@ -178,9 +178,9 @@ const guide = fill(readSite('llms.txt'), {
 })
 const home: Page = {
   folder: '',
-  title: 'plutot: decide which packages your AI can install',
+  title: 'plutot: decide which packages get installed',
   description:
-    'Write the rule once. When your AI adds a package that you refused, the install fails and names the one to use instead. With npm, pnpm, Bun and aube.',
+    'Write the rule once. When your AI agent or a teammate adds a package that you refused, the install fails and names the one to use instead. With npm, pnpm, Bun and aube.',
   markdown: guide,
   html: fill(readSite('pages/home.html'), {
     copyPrompt: printCopyButton(PROMPT, 'Copy the audit prompt', 'main'),

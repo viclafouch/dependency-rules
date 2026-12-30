@@ -1,4 +1,4 @@
-# Clean your project
+# Remove old packages
 
 The best replacement is often **no package at all**. Node.js, the browsers and JavaScript now do what you once had to install, and nobody comes back to remove the old packages.
 

@@ -203,7 +203,7 @@ export const PACKAGES = {
       .join(''),
     rules: NAMES.map(printRow).join('\n')
   },
-  markdown: `# Find a package
+  markdown: `# Find a replacement
 
 plutot knows ${COUNT} packages, in two lists.
 

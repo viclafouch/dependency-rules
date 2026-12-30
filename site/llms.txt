@@ -6,7 +6,7 @@ Run it with the package manager of the project, which its lockfile names: `npx p
 
 - `plutot check` lists what to replace, and counts the packages that need no replacement to install. It follows the Node.js and the browsers that the project supports. It installs nothing, changes nothing, and exits with 1 when it finds something.
 - `plutot check moment axios` says whether a rule refuses these packages at the root of the project, before you add them. `Allowed in` lists the folders where one may still go.
-- `plutot check --base origin/main` looks at what the branch adds, and nothing else.
+- `plutot check --base origin/main` looks at what the branch adds, and nothing else. On `main` itself it finds nothing new and always passes: there, name the commit before the push. `--base HEAD` looks at what is not committed yet, for a Git hook.
 - `plutot check --node 26 --browsers "last 1 version"` shows what newer versions would bring.
 - `plutot init` sets it up, at the root, beside the lockfile. It adds a dev dependency, writes `plutot.config.ts` (`.mts` without `"type": "module"`) and one setting of the package manager, then runs an install. All of it goes in the commit. The packages that the project already has stay: only a new one is refused.
 
@@ -14,7 +14,7 @@ Run it with the package manager of the project, which its lockfile names: `npx p
 
 When an install refuses a package, use the replacement that the message names. When it cannot do the job, tell the user what is missing, and wait: lifting a rule or skipping the check is their decision.
 
-A project can follow three kinds of lists in `extends`: `recommended` for the facts, `viclafouch/opinionated` for the opinion of the author, and the name of an installed package, such as `@acme/plutot-config`, for the choices of a company.
+A project can follow three kinds of lists in `extends`: `recommended` for the facts, `viclafouch/opinionated` for the opinion of the author, and the name of an installed package, such as `@acme/plutot-config`, for rules that several projects share.
 
 `skills add viclafouch/plutot`, with the same runner, installs all of this as a skill.
 

@@ -51,7 +51,7 @@ rules: {
 
 `why` answers someone who likes the package, `allowIn` lists the folders that keep it, and `'off'` lifts a rule. A key is the exact name of a package or a whole scope such as `@acme/*`, so `lodash` and `lodash-es` take one line each.
 
-When several repositories need the same rule, offer a shared list: a package with one JSON file, named in `extends`. https://viclafouch.github.io/plutot/docs/share/index.md
+When several projects need the same rule, offer a shared list: a package with one JSON file, named in `extends`. https://viclafouch.github.io/plutot/docs/share/index.md
 
 Then run `plutot check axios`: it shows the rule as the next agent will read it. A package that the last commit still lists counts as one that the project has: once it is taken out, the refusal starts with the next commit.
 

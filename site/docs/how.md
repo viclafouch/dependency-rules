@@ -22,9 +22,9 @@ Each package manager has a place where a project can add its own check. `plutot 
 | :npm: npm     | an extension               | `.npm-extension.mjs`    |
 | :bun: Bun     | the security scanner       | `bunfig.toml`           |
 | :aube: aube   | the security scanner       | the workspace file      |
-| :yarn: Yarn   | none                       | run `plutot check` in the CI |
+| :yarn: Yarn   | none                       | run `plutot check` yourself  |
 
-You commit this file, so the check follows the project to every machine, and to every agent.
+You commit this file, so the check follows the project to every machine, for every person and every agent.
 
 ## What it leaves alone
 
@@ -33,6 +33,6 @@ You commit this file, so the check follows the project to every machine, and to 
 - **Your data.** It sends nothing. It downloads something in one case: a list that you follow with `@latest`.
 
 > [!NOTE]
-> Somebody can still skip the check, with `--ignore-scripts` in npm for example. That is why [your pull requests](https://viclafouch.github.io/plutot/docs/ci/) get it too.
+> Somebody can still skip the check, with `--ignore-scripts` in npm for example. To stop that too, [check in your CI](https://viclafouch.github.io/plutot/docs/ci/).
 
 The code is short, and open: [here is all that it can do](https://github.com/viclafouch/plutot/blob/main/SECURITY.md).

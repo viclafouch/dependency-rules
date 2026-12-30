@@ -1,6 +1,6 @@
-# For agents
+# Set up your AI agent
 
-An instruction can be forgotten, *a failed install cannot*. The refusal shows in the terminal, where every agent already looks, so there is nothing to plug in.
+An instruction can be forgotten, *a failed install cannot*. The refusal shows in the terminal, where every agent already looks, so a refusal needs no setup.
 
 <!-- agents -->
 

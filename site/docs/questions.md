@@ -1,4 +1,8 @@
-# Questions
+# Common questions
+
+## Do I need an AI agent, a team or a CI?
+
+**No.** One project and a terminal are enough. The install refuses a package in the same way, whoever types the command.
 
 ## My project already has old packages. Will it break?
 
@@ -25,7 +29,7 @@ moment: { allowIn: ['apps/legacy'] }
 ```
 
 > [!NOTE]
-> Your AI is told to ask you before it writes that line.
+> Your agent is told to ask you before it writes that line.
 
 ## Is it safe?
 

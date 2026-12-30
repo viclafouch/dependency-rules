@@ -1,7 +1,7 @@
 {
   "name": "plutot",
   "version": "0.0.0",
-  "description": "Decide which packages your AI can install. npm, pnpm, Bun and aube refuse the others at install time, and name what to use instead, or what to remove.",
+  "description": "Decide which packages get installed. npm, pnpm, Bun and aube refuse the others at install time, and name what to use instead, or what to remove.",
   "keywords": [
     "agents",
     "aube",

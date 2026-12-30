@@ -1,6 +1,6 @@
-# Share one list
+# Share your rules
 
-You have ten repositories and one opinion. Write it **once**, in a package, and let each repository follow it. It works for a company, a team, or your own projects.
+You have several projects, and the same rules for all of them. Write them **once**, in a package, and let each project follow it. It works for a company, a team, or one person.
 
 ## 1. Make the package
 
@@ -34,7 +34,7 @@ Publish it where your other packages live. *A private registry works: your packa
 
 ## 2. Follow it
 
-In each repository, add `@acme/plutot-config` to the dev dependencies, then name it in `plutot.config.ts`:
+In each project, add `@acme/plutot-config` to the dev dependencies, then name it in `plutot.config.ts`:
 
 ```ts
 import { defineConfig } from 'plutot'
@@ -44,19 +44,19 @@ export default defineConfig({
 })
 ```
 
-The last list wins, so yours can replace or lift a rule of `recommended`. A repository can still add `rules` of its own, on top.
+The last list wins, so yours can replace or lift a rule of `recommended`. A project can still add `rules` of its own, on top.
 
 ## 3. Change a rule once
 
-Publish a new version. Each repository takes it like any other update, with Renovate or Dependabot, **in a diff that somebody reviews**. Nothing changes behind your back.
+Publish a new version. Each project takes it like any other update, by hand or with a tool such as Renovate or Dependabot, **in a diff that you can read**. Nothing changes behind your back.
 
-A new rule blocks no install: the packages that a repository already has stay, and `plutot check` lists them when you want to move.
+A new rule blocks no install: the packages that a project already has stay, and `plutot check` lists them when you want to move.
 
 > [!TIP]
-> What would your list change in a repository? Install the package there, then run `plutot check --list @acme/plutot-config`.
+> What would your list change in a project? Install the package there, then run `plutot check --list @acme/plutot-config`.
 
 > [!WARNING]
-> The list has to be installed, and named in the dev dependencies of the project. On a fresh clone, run a plain install before you add a package. In the CI, install the dependencies before `plutot check`.
+> The list has to be installed, and named in the dev dependencies of the project. On a fresh clone, run a plain install before you add a package. In your CI, install the dependencies before `plutot check`.
 
 ## Start from an opinion
 

@@ -48,11 +48,6 @@
   --soft-ink: light-dark(#585a75, #afb1c6);
   --line: light-dark(#e3e4ec, #2e3040);
   --code: light-dark(#f6f6fa, #1b1d29);
-  --belt: #3f4264;
-  --kraft: #d6b088;
-  --kraft-ink: #23243a;
-  --stop: #c4544f;
-  --new: #4b6fd0;
   --blue: light-dark(#3352b0, #9ab3f5);
   --violet: light-dark(#6a45aa, #c5a8f5);
   --green: light-dark(#216443, #86d3ab);
@@ -267,26 +262,22 @@ button:active {
   color: var(--accent);
 }
 
-.hero {
+.hero,
+.closing {
   color-scheme: light;
-  --accent: #3a5cc0;
-  --soft-ink: #474a68;
+  --accent: #2f4a96;
+  --soft-ink: #45425a;
 
+  background: linear-gradient(100deg in oklab, #ecd3b1, #dfbd92);
+  color: #23243a;
+}
+
+.hero {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   align-items: center;
   gap: 2.5rem clamp(2rem, 4vw, 4.5rem);
-  margin-inline: clamp(0.5rem, 1.5vw, 1.25rem);
-  padding: clamp(2.5rem, 7vh, 5rem) clamp(1.25rem, 4vw, 4rem);
-  border-radius: 1.5rem;
-  background: linear-gradient(
-    in oklab,
-    #bcdcf5,
-    #d9dcf6 38%,
-    #f0dcea 68%,
-    #fbe6d4
-  );
-  color: #23243a;
+  padding: clamp(2.5rem, 7vh, 5rem) var(--gutter);
 }
 
 .hero h1 {
@@ -620,6 +611,7 @@ button:active {
 }
 
 .managed {
+  container-type: inline-size;
   margin: 1.25rem 0;
   border: 1px solid var(--line);
   border-radius: 0.75rem;
@@ -650,7 +642,7 @@ button:active {
   flex: none;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.625rem 1rem;
+  padding: 0.625rem clamp(0.25rem, 5cqi - 0.8125rem, 1rem);
   border-radius: 0;
   background: none;
   color: var(--soft-ink);
@@ -1151,25 +1143,12 @@ s {
 }
 
 .closing {
-  color-scheme: light;
-  --accent: #3a5cc0;
-  --soft-ink: #474a68;
-
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 2rem clamp(2rem, 4vw, 4.5rem);
-  margin: clamp(4rem, 12vh, 7.5rem) clamp(0.5rem, 1.5vw, 1.25rem) 0;
-  padding: clamp(2rem, 5vh, 3rem) clamp(1.25rem, 4vw, 4rem);
-  border-radius: 1.5rem;
-  background: linear-gradient(
-    in oklab,
-    #bcdcf5,
-    #d9dcf6 38%,
-    #f0dcea 68%,
-    #fbe6d4
-  );
-  color: #23243a;
+  margin-top: clamp(4rem, 12vh, 7.5rem);
+  padding: clamp(2rem, 5vh, 3rem) var(--gutter);
 }
 
 .closing h2 {
@@ -1267,7 +1246,7 @@ s {
 
 .docs {
   display: grid;
-  grid-template-columns: 15.5rem minmax(0, 1fr) 15rem;
+  grid-template-columns: 16.5rem minmax(0, 1fr) 15rem;
   max-width: 90rem;
   margin-inline: auto;
 }
@@ -1804,7 +1783,7 @@ footer p:last-child {
 
 @media (width < 78rem) {
   .docs {
-    grid-template-columns: 14.5rem minmax(0, 1fr);
+    grid-template-columns: 16rem minmax(0, 1fr);
   }
 
   .contents {
@@ -1975,14 +1954,7 @@ footer p:last-child {
 
 @media (width < 40rem) {
   .hero {
-    padding: 2rem 1rem 1rem;
-  }
-
-  .hero h1,
-  .lede,
-  .start,
-  .or {
-    margin-inline: 0.25rem;
+    padding-block: 2rem;
   }
 
   .main {

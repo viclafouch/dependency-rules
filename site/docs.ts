@@ -18,7 +18,7 @@ export const DOCS = [
   {
     folder: 'docs/clean/',
     file: 'clean.md',
-    name: 'Clean your project',
+    name: 'Remove old packages',
     accent: 'green',
     description:
       'Remove the packages that your Node.js and your browsers made useless.'
@@ -26,36 +26,36 @@ export const DOCS = [
   {
     folder: 'docs/rules/',
     file: 'rules.md',
-    name: 'Write your rules',
+    name: 'Refuse a package',
     accent: 'violet',
     description: 'Refuse a package, keep it in one folder, or lift a rule.'
   },
   {
     folder: 'docs/share/',
     file: 'share.md',
-    name: 'Share one list',
+    name: 'Share your rules',
     accent: 'rose',
-    description:
-      'One package holds the choices of a team, for every repository.'
+    description: 'Write your rules once, and use them in all your projects.'
   },
   {
     folder: 'docs/ci/',
     file: 'ci.md',
-    name: 'Check pull requests',
+    name: 'Check in your CI',
     accent: 'amber',
-    description: 'Fail a pull request that adds a refused package.'
+    description:
+      'Stop a refused package in any CI, with or without pull requests, or in a Git hook.'
   },
   {
     folder: 'docs/questions/',
     file: 'questions.md',
-    name: 'Questions',
+    name: 'Common questions',
     accent: 'teal',
     description: 'Safety, versions, Docker, and why it is not in Rust.'
   },
   {
     folder: 'docs/agents/',
     file: 'agents.md',
-    name: 'Prompt and skill',
+    name: 'Set up your AI agent',
     accent: 'rose',
     description: 'A prompt to copy, a skill to install, and pages in Markdown.'
   }
@@ -63,7 +63,7 @@ export const DOCS = [
 
 const PACKAGES = {
   folder: 'packages/',
-  name: 'Find a package',
+  name: 'Find a replacement',
   accent: 'blue'
 } as const
 
@@ -104,7 +104,7 @@ export const printSidebar = (current: string) => {
   return `<nav class="sidebar" aria-label="Documentation">
 <h2>Docs</h2>
 <ul role="list">${printLinks([...guides, PACKAGES])}</ul>
-<h2>For agents</h2>
+<h2>For AI agents</h2>
 <ul role="list">${printLinks(agents)}<li data-accent="rose"><a href="/plutot/llms.txt">llms.txt</a></li><li data-accent="rose"><a href="/plutot/recommended.json">Rules in JSON</a></li></ul>
 </nav>`
 }

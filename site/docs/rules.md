@@ -1,6 +1,6 @@
-# Write your rules
+# Refuse a package
 
-Your rules live in `plutot.config.ts`, at the root of the project.
+One line refuses a package, one line lets it in. These lines are your **rules**, and they live in `plutot.config.ts`, at the root of the project.
 
 <!-- config -->
 
@@ -10,7 +10,7 @@ Your rules live in `plutot.config.ts`, at the root of the project.
 | ---- | ------------- |
 | `recommended` | **Facts.** A package that is deprecated, abandoned, renamed, or built into the platform. `init` turns it on |
 | `viclafouch/opinionated` | **The opinion of one person**, the author of plutot: what is native first, then TanStack, then tools written in :rust: Rust. Off until you ask for it |
-| `@your-team/plutot-config` | **Your opinion**, in a package that all your repositories follow. [Share one list](https://viclafouch.github.io/plutot/docs/share/) |
+| `@your-team/plutot-config` | **Your opinion**, in a package that all your projects follow. [Share your rules](https://viclafouch.github.io/plutot/docs/share/) |
 
 Turn a list on by its name, in `extends`:
 
@@ -76,4 +76,4 @@ moment: {
 }
 ```
 
-plutot compares it with the versions of your project. [Clean your project](https://viclafouch.github.io/plutot/docs/clean/) says where it reads them.
+plutot compares it with the versions of your project. [Remove old packages](https://viclafouch.github.io/plutot/docs/clean/) says where it reads them.

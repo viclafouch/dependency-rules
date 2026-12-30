@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://viclafouch.github.io/plutot/">
-    <img alt="Decide which packages your AI can install: moment is refused, use Temporal instead" src="https://raw.githubusercontent.com/viclafouch/plutot/main/.github/assets/banner.png">
+    <img alt="Decide which packages get installed: moment is refused, use Temporal instead" src="https://raw.githubusercontent.com/viclafouch/plutot/main/.github/assets/banner.png">
   </a>
 </p>
 
@@ -10,7 +10,7 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/npm/l/plutot?color=1f2650"></a>
 </p>
 
-**Decide which packages your AI can install.** You write the rule once. When your AI adds a package that you refused, the install fails, and the error names the one to use instead:
+**Decide which packages get installed.** You write the rule once. When your AI agent, a teammate or you add a package that you refused, the install fails, and the error names the one to use instead:
 
 ```diff
 $ npm install moment   # in a project on Node.js 26 and the browsers of 2026
@@ -120,22 +120,28 @@ export default defineConfig({
 | --- | --- |
 | [`recommended`](recommended.json) | **Facts** that everybody can check: deprecated, abandoned, renamed, or built into the platform. On by default |
 | [`viclafouch/opinionated`](viclafouch/opinionated.json) | **My opinion**, off by default: native first, then TanStack, then tools written in Rust. Many packages that it replaces are excellent |
-| `@acme/plutot-config` | **Yours**: a small package that every repository of your team follows. [Share one list](https://viclafouch.github.io/plutot/docs/share/) |
+| `@acme/plutot-config` | **Yours**: a small package that all your projects follow. [Share your rules](https://viclafouch.github.io/plutot/docs/share/) |
 
 The last list wins, and your own rules win over them all. Every rule of the first two has a reason and a source.
 
 > [!NOTE]
 > `recommended@latest` and `viclafouch/opinionated@latest` download the list from GitHub each time a new package comes in.
 
-## ✅ In CI
+## ✅ In your CI, or in a Git hook
 
-Fail a pull request that adds a refused package, and leave the old ones alone:
+Fail a branch that adds a refused package, and leave the old ones alone:
 
 ```bash
 npx plutot check --base origin/main
 ```
 
-Or fail as long as one is left:
+No pull requests, or no CI? This looks at what you added since your last commit. Put it in a Git hook:
+
+```bash
+npx plutot check --base HEAD
+```
+
+Or fail as long as one is left, old or new:
 
 ```bash
 npx plutot check
@@ -144,7 +150,7 @@ npx plutot check
 In GitHub Actions, the refusals also show on their lines of the `package.json`.
 
 <details>
-<summary>A complete job</summary>
+<summary>A complete job for GitHub Actions</summary>
 
 ```yaml
 name: plutot
@@ -160,7 +166,7 @@ jobs:
       - run: npx --yes --force plutot check --base "origin/${{ github.base_ref }}"
 ```
 
-It works with every package manager. [The one for GitLab](https://viclafouch.github.io/plutot/docs/ci/) is in the docs.
+It works with every package manager. [GitLab, the other CIs, and a push straight to `main`](https://viclafouch.github.io/plutot/docs/ci/) are in the docs.
 
 </details>
 
