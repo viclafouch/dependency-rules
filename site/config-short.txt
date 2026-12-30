@@ -1,0 +1,13 @@
+import { defineConfig } from 'plutot'
+
+export default defineConfig({
+  // No abandoned library
+  extends: ['recommended'],
+  rules: {
+    prisma: { use: 'drizzle-orm' },
+    mongodb: { use: 'postgres' },
+    'styled-components': {
+      use: 'tailwindcss'
+    }
+  }
+})

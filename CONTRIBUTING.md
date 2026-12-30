@@ -4,14 +4,15 @@
 
 Most contributions are one entry in a JSON file.
 
-- [`recommended.json`](recommended.json) holds facts alone: the package is deprecated, abandoned, renamed, or built into the platform. A package that is only worse than another one has no place there.
-- [`opinionated.json`](opinionated.json) is the taste of the author. Open an issue before a pull request.
+- [`recommended.json`](recommended.json) holds facts that everybody can check. One of these is enough: the author of the package deprecated, archived or renamed it, the platform or the framework does the whole job, or it has had no release for three years. Faster, smaller or nicer is an opinion.
+- [`viclafouch/opinionated.json`](viclafouch/opinionated.json) is the opinion of one person, and carries their name. Open an issue before a pull request, or [make your own list](https://viclafouch.github.io/plutot/docs/share/): it takes two files.
 
-Projects on `recommended@latest` and `opinionated@latest` read these files straight from `main`: a merged rule reaches them at once, before any release.
+Projects on `recommended@latest` and `viclafouch/opinionated@latest` read these files straight from `main`: a merged rule reaches them at once, before any release.
 
 ```json
 "left-pad": {
   "use": "String.prototype.padStart()",
+  "builtIn": true,
   "why": "JavaScript does it with one built-in method.",
   "source": "https://www.npmjs.com/package/left-pad"
 }
@@ -19,7 +20,11 @@ Projects on `recommended@latest` and `opinionated@latest` read these files strai
 
 - `why` answers “why not?” to someone who likes the package, in one or two plain sentences with a fact.
 - `source` is a page that says it: the author, the official docs, a measure.
-- `needs` names the Node.js and the browsers that have the replacement, when Node.js 18 or the browsers of 2020 lack it.
+- `builtIn` says that the replacement needs no package: Node.js, the browsers or JavaScript do it.
+- `allowFrom` names the host of a better copy, when the package has one outside the registry.
+- `needs` names the Node.js and the browsers that have the replacement, when Node.js 18 or the browsers of 2020 lack it. Name the browsers too when React Native lacks it: its rule then waits there. What needs `fetch` names Node.js 18 too, as many packages still run on 16.
+- A rule speaks of the latest versions, so that a project that is behind has a reason to update. When the replacement came with a version of a package, `use` or `why` names it.
+- The replacement is maintained and has no known security hole: `pnpm run advice` reads npm and [OSV](https://osv.dev) for each of them.
 - The names stay in alphabetical order. The tests check all of this.
 
 ## The code

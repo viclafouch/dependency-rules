@@ -1,113 +1,147 @@
 <main>
-  <div class="sky">
-    <section class="hero">
-      <h1>Stop your AI from installing old packages</h1>
+  <section class="hero">
+    <div class="pitch">
+      <h1>Decide which packages get installed</h1>
       <p class="lede">
-        It learned from years of old code, so it often adds packages that nobody
-        maintains. plutot <em>refuses them</em> during the install, and tells
-        your AI what to use instead.
+        A guardrail for your AI agents, and for your team. When one of them adds
+        a package that you refused, the install fails, and the error names what
+        to use instead.
       </p>
-      <div class="actions">
+      <div class="start">
         <!-- copyPrompt -->
-        <span class="command"
-          ><code>npx plutot check</code><!-- copyCommand --></span
-        >
+        <p class="hint">
+          Paste it to your agent. It tells you what to replace in your project,
+          and changes nothing.
+        </p>
       </div>
-      <p class="hint">
-        Paste the prompt to your AI. It audits your repository, and changes
-        nothing without your yes.
+      <p class="or">Or look yourself:</p>
+      <!-- heroCommand -->
+    </div>
+    <!-- session -->
+  </section>
+
+  <section class="band">
+    <div class="intro">
+      <h2>Describe the app, not the stack</h2>
+      <p>
+        Your stack lives in one file, and not in the context of each session.
+        When an agent installs a package that the file refuses, the install
+        fails, and sends it back to yours.
       </p>
-      <!-- agents -->
-    </section>
+    </div>
+    <div class="rewrite">
+      <div class="before">
+        <h3>Before: your stack is in every prompt</h3>
+        <!-- promptBefore -->
+      </div>
+      <div class="after">
+        <h3>After: you say what you want</h3>
+        <!-- promptAfter -->
+        <h4>Your stack, in <code>plutot.config.ts</code></h4>
+        <!-- shortConfig -->
+      </div>
+    </div>
+  </section>
 
-    <section class="belt" aria-label="Old packages and their replacements">
-      <div class="pairs">
-        <p>Your AI asks for</p>
-        <p>plutot answers</p>
-        <ul role="list">
-          <!-- phonePairs -->
-        </ul>
-      </div>
-      <div
-        class="lanes"
-        role="img"
-        aria-label="Old packages in brown boxes go through a gate named plutôt, and come out as better ones in blue boxes. <!-- sceneText -->"
-      >
-        <!-- lanes -->
-        <div class="gate"><span>plutôt</span></div>
-      </div>
-      <div class="caption">
-        <p>What your project <strong>gets</strong></p>
-        <button class="pause" type="button" aria-pressed="false" hidden>
-          Pause
-        </button>
-        <p>What your AI <strong>asks for</strong></p>
-      </div>
-    </section>
-  </div>
+  <section class="band">
+    <div class="intro">
+      <h2>How it works</h2>
+    </div>
+    <!-- steps -->
+    <p class="origin">
+      It runs on your machine, in less than a tenth of a second.
+      <a href="/plutot/docs/how/">Look under the hood</a>
+    </p>
+  </section>
 
-  <section class="story">
-    <h2>In plain words</h2>
-    <ol>
-      <li data-accent="blue">
-        <div class="drawing" aria-hidden="true">
-          <div class="box new"><b>dates</b></div>
-          <div class="box new"><b>buttons</b></div>
-        </div>
-        <h3>A package is a box of ready-made code</h3>
-        <p>
-          Nobody writes everything by hand. To show a date or a button, a
-          project <em>orders a box</em> that someone else filled.
-        </p>
-      </li>
-      <li data-accent="amber">
-        <div class="drawing" aria-hidden="true">
-          <div class="box old"><b>request</b></div>
-          <div class="box old"><b>node-sass</b></div>
-        </div>
-        <h3>Your AI orders from memory</h3>
-        <p>
-          It learned from years of old code. So it asks for boxes that were
-          <em>famous back then</em>. Some of them are abandoned.
-        </p>
-      </li>
-      <li data-accent="green">
-        <div class="drawing" aria-hidden="true">
-          <div class="box old refused"><b>request</b></div>
-          <div class="box new"><b>fetch</b></div>
-        </div>
-        <h3>plutot stands at the door</h3>
-        <p>
-          It reads the label. An old box stays outside, and the AI hears
-          <em>which one to take instead</em>.
-        </p>
-      </li>
-    </ol>
-    <p class="next">
-      <a class="button" href="/plutot/docs/">Set it up in one command</a>
+  <section class="band">
+    <div class="intro">
+      <h2>Not this one, rather that one</h2>
+      <p>
+        The knowledge of a model stops at its training cutoff. These work today,
+        and most of them need no package at all.
+      </p>
+    </div>
+    <!-- swaps -->
+    <p class="origin">
+      <code>moment</code> and <code>node-fetch</code> are refused by default,
+      and <code>react-textarea-autosize</code> once your browsers are recent
+      enough. The others are an opinion: turn it on if you share it.
       <a href="/plutot/packages/"
-        >See the
+        >See all
         <!-- count -->
-        packages it knows</a
+        packages</a
       >
     </p>
   </section>
 
-  <section class="works">
-    <div>
-      <h2>Inside your package manager</h2>
-      <!-- managers -->
+  <section class="band">
+    <div class="intro">
+      <h2>The best package is often none</h2>
+      <p>
+        plutot reads the versions that your project supports. Too recent for
+        you? It names another one, or tells you which update to make.
+      </p>
     </div>
-    <div>
-      <h2>And in your pipeline</h2>
-      <!-- pipelines -->
+    <!-- versions -->
+    <p class="more-link">
+      <a href="/plutot/docs/clean/">Remove and update</a>
+    </p>
+  </section>
+
+  <section class="band">
+    <div class="intro">
+      <h2>Facts for everyone. Opinions carry a name.</h2>
+    </div>
+    <div class="lists">
+      <article>
+        <h3><code>recommended</code></h3>
+        <p class="whose">Facts, on by default</p>
+        <p>
+          <!-- recommendedCount -->
+          packages that are deprecated, abandoned, renamed, or built into the
+          platform.
+        </p>
+        <p>
+          <a href="/plutot/docs/rules/#what-makes-a-fact">What makes a fact</a>
+        </p>
+      </article>
+      <article>
+        <h3><code>viclafouch/opinionated</code></h3>
+        <p class="whose">My opinion, off by default</p>
+        <p>
+          <!-- opinionatedCount -->
+          choices of mine: native first, then TanStack, then Rust. Take them, or
+          leave them.
+        </p>
+      </article>
+      <article class="yours">
+        <h3><code>@your-team/plutot-config</code></h3>
+        <p class="whose">Your opinion</p>
+        <p>One small package, one source of truth for all your projects.</p>
+        <p><a href="/plutot/docs/share/">Share your rules</a></p>
+      </article>
     </div>
   </section>
 
-  <ul class="facts" role="list">
-    <li>MIT license</li>
-    <li>Runs on your machine</li>
-    <li>No account</li>
-    <li>No other package inside</li>
-  </ul>
+  <section class="band works">
+    <h2>It works with what you have</h2>
+    <!-- worksWith -->
+  </section>
+
+  <section class="closing">
+    <div>
+      <h2>Keep what you need</h2>
+      <p>
+        See what your project could drop, replace or update. It changes nothing.
+      </p>
+      <!-- closingCommand -->
+      <ul class="facts" role="list">
+        <li>MIT license</li>
+        <li>Runs on your machine</li>
+        <li>No other package inside</li>
+      </ul>
+    </div>
+    <!-- diff -->
+  </section>
 </main>

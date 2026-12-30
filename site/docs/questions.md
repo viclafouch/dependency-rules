@@ -1,12 +1,24 @@
-# Questions
+# Common questions
+
+## Do I need an AI agent, a team or a CI?
+
+**No.** One project and a terminal are enough. The install refuses a package in the same way, whoever types the command.
 
 ## My project already has old packages. Will it break?
 
-**No.** plutot looks at *new* packages alone. The ones that you already have stay, and you replace them when you want.
+**No.** plutot looks only at *new* packages. The ones that you already have stay, and you replace them when you want.
+
+## Is it one person who decides what is good?
+
+**No.** `recommended`, the list that you start with, holds facts, each with its source. The opinions of the author sit in another list, `viclafouch/opinionated`, which stays off until you ask for it. And [your own list](https://viclafouch.github.io/plutot/docs/share/) wins over both.
+
+## `npx` fails in my project
+
+Your project asks for another package manager, in `devEngines`, or a hook blocks npm. Pick yours above any command of these pages: `pnpm dlx`, `bunx`, `aubx` and `yarn dlx` do the same as `npx`. With Yarn 1, which has no `dlx`, `npx` works.
 
 ## Can it advise something that does not work for me?
 
-**No.** It reads which version of :node: Node.js and which browsers your project supports. When the best choice is too recent for you, it names another one, or lets the package in until you are ready.
+**Rarely.** It reads which version of :node: Node.js and which browsers your project supports. When the best choice is too recent for you, it names another one, or lets the package in until you are ready. It starts from Node.js 18 and the browsers of 2020: with older ones, check a replacement yourself. It does not look at the versions of your other packages: when the message names a version that you do not have yet, update that package first. [See how](https://viclafouch.github.io/plutot/docs/clean/).
 
 ## What if I want the package that it refuses?
 
@@ -17,7 +29,7 @@ moment: { allowIn: ['apps/legacy'] }
 ```
 
 > [!NOTE]
-> Your AI is told to ask you before it writes that line.
+> Your agent is told to ask you before it writes that line.
 
 ## Is it safe?
 
@@ -47,10 +59,14 @@ COPY package*.json .npm-extension.mjs ./
 RUN npm ci
 ```
 
+## knip or Fallow says that something is unused
+
+Add `plutot.config.ts` to their `entry`, and the package of [your shared list](https://viclafouch.github.io/plutot/docs/share/) to the dependencies that they ignore.
+
 ## A refused package came in on a fresh clone
 
 npm and aube call plutot once it is in `node_modules`. After `git clone`, run a plain install before you add a package. pnpm and Bun check from the first command.
 
 ## :rust: Why is it not written in Rust?
 
-A pnpm install would gain **2 ms**. npm, pnpm, Bun and aube take JavaScript alone at that place, and starting it is what costs. And you can read all of its code.
+A pnpm install would save only **2 ms**. npm, pnpm, Bun and aube accept only JavaScript at that place, and starting it is what costs. And you can read all of its code.

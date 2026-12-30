@@ -4,19 +4,27 @@ const form = document.querySelector<HTMLFormElement>('.search')
 const status = document.querySelector<HTMLElement>('.count')
 const nothing = document.querySelector<HTMLElement>('.nothing')
 const showAll = document.querySelector<HTMLButtonElement>('.all')
-const pause = document.querySelector<HTMLButtonElement>('.pause')
-const lanes = document.querySelector<HTMLElement>('.lanes')
 const canFindHidden = 'onbeforematch' in HTMLElement.prototype
 const rows = [...document.querySelectorAll<HTMLElement>('.rules > li')].map(
   (element) => {
     return {
       element,
       isFamous: element.dataset.famous !== undefined,
+      lists: element.dataset.lists?.split(' ') ?? [],
       name: element.dataset.name ?? '',
-      use: element.querySelector('.use')?.textContent.toLowerCase() ?? ''
+      use: [...element.querySelectorAll('.use strong')]
+        .map((use) => {
+          return use.textContent.toLowerCase()
+        })
+        .join(' ')
     }
   }
 )
+
+const list = document.querySelector<HTMLElement>('.rules')
+const filters = [
+  ...document.querySelectorAll<HTMLButtonElement>('button[data-filter]')
+]
 
 const setShown = (element: HTMLElement, isShown: boolean) => {
   if (isShown) {
@@ -30,10 +38,19 @@ const countRules = (count: number) => {
   return count === 1 ? '1 package' : `${count} packages`
 }
 
+const readFilter = () => {
+  return list?.dataset.filter ?? 'all'
+}
+
+const matchIsInList = (lists: readonly string[]) => {
+  return readFilter() === 'all' || lists.includes(readFilter())
+}
+
 const filterRows = (query: string) => {
-  const shown = rows.filter(({ element, name, use, isFamous }) => {
-    const isShown =
+  const shown = rows.filter(({ element, name, use, isFamous, lists }) => {
+    const isAsked =
       query === '' ? isFamous : name.includes(query) || use.includes(query)
+    const isShown = isAsked && matchIsInList(lists)
     setShown(element, isShown)
 
     return isShown
@@ -56,9 +73,8 @@ const readQuery = (target: HTMLFormElement) => {
 
 const openLinkedRow = () => {
   const id = decodeURIComponent(location.hash.slice(1))
-  const row = document.querySelector<HTMLElement>(
-    `.rules > li[id="${CSS.escape(id)}"]`
-  )
+  const target = document.querySelector(`.rules [id="${CSS.escape(id)}"]`)
+  const row = target?.closest<HTMLElement>('.rules > li') ?? null
 
   if (row !== null) {
     setShown(row, true)
@@ -73,7 +89,6 @@ const startSearch = (target: HTMLFormElement) => {
     input.value = new URLSearchParams(location.search).get('q') ?? ''
   }
 
-  target.hidden = false
   target.addEventListener('input', () => {
     const query = readQuery(target)
     const url = new URL(location.href)
@@ -82,10 +97,26 @@ const startSearch = (target: HTMLFormElement) => {
     history.replaceState(null, '', url)
     filterRows(query)
   })
+
+  for (const filter of filters) {
+    filter.addEventListener('click', () => {
+      if (list !== null) {
+        list.dataset.filter = filter.dataset.filter
+      }
+
+      for (const other of filters) {
+        other.setAttribute('aria-pressed', String(other === filter))
+      }
+
+      filterRows(readQuery(target))
+    })
+  }
+
   target.addEventListener('submit', (event) => {
     event.preventDefault()
   })
   filterRows(readQuery(target))
+  list?.toggleAttribute('data-ready', true)
   openLinkedRow()
   addEventListener('hashchange', openLinkedRow)
 }
@@ -95,6 +126,7 @@ const copy = async (button: HTMLButtonElement) => {
   const text =
     button.dataset.copy || button.previousElementSibling?.textContent || ''
   await navigator.clipboard.writeText(text)
+  button.style.minWidth = `${button.offsetWidth}px`
   button.textContent = 'Copied'
   button.disabled = true
   setTimeout(() => {
@@ -118,12 +150,16 @@ if (form !== null) {
 }
 
 showAll?.addEventListener('click', () => {
-  for (const { element } of rows) {
+  const shown = rows.filter(({ lists }) => {
+    return matchIsInList(lists)
+  })
+
+  for (const { element } of shown) {
     setShown(element, true)
   }
 
   if (status !== null) {
-    status.textContent = countRules(rows.length)
+    status.textContent = countRules(shown.length)
   }
 
   showAll.hidden = true
@@ -132,17 +168,111 @@ showAll?.addEventListener('click', () => {
 for (const button of document.querySelectorAll<HTMLButtonElement>(
   '[data-copy]'
 )) {
-  button.hidden = false
   button.addEventListener('click', () => {
     void copy(button)
   })
 }
 
-if (pause !== null) {
-  pause.hidden = false
-  pause.addEventListener('click', () => {
-    const isPaused = pause.getAttribute('aria-pressed') !== 'true'
-    pause.setAttribute('aria-pressed', String(isPaused))
-    lanes?.toggleAttribute('data-paused', isPaused)
+const choices = [
+  ...document.querySelectorAll<HTMLButtonElement>('[data-manager-choice]')
+]
+
+const showManager = (manager: string | undefined) => {
+  document.documentElement.dataset.manager = manager
+
+  for (const choice of choices) {
+    choice.setAttribute(
+      'aria-pressed',
+      String(choice.dataset.managerChoice === manager)
+    )
+  }
+}
+
+const rememberManager = (manager: string) => {
+  try {
+    localStorage.setItem('manager', manager)
+  } catch (error) {
+    console.warn('The choice stays on this page alone', error)
+  }
+}
+
+showManager(document.documentElement.dataset.manager)
+
+for (const choice of choices) {
+  choice.addEventListener('click', () => {
+    const { managerChoice = 'pnpm' } = choice.dataset
+    showManager(managerChoice)
+    rememberManager(managerChoice)
   })
+}
+
+const startSession = (session: HTMLElement) => {
+  const control = session.querySelector<HTMLElement>('.control')
+  const tabs = [
+    ...session.querySelectorAll<HTMLButtonElement>('[data-show-case]')
+  ]
+  const cases = [...session.querySelectorAll<HTMLElement>('[data-case]')]
+
+  if (control === null) {
+    return
+  }
+
+  const setRotating = (isRotating: boolean) => {
+    session.toggleAttribute('data-rotating', isRotating)
+    control.textContent = isRotating ? 'Pause' : 'Play'
+  }
+
+  const showCase = (id: string | undefined) => {
+    for (const tab of tabs) {
+      tab.setAttribute('aria-pressed', String(tab.dataset.showCase === id))
+    }
+
+    for (const element of cases) {
+      element.toggleAttribute('data-shown', element.dataset.case === id)
+    }
+  }
+
+  for (const [index, tab] of tabs.entries()) {
+    tab.addEventListener('click', () => {
+      setRotating(false)
+      showCase(tab.dataset.showCase)
+    })
+    tab.addEventListener('animationend', () => {
+      showCase(tabs[(index + 1) % tabs.length]?.dataset.showCase)
+    })
+  }
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return
+  }
+
+  control.addEventListener('click', () => {
+    setRotating(!session.hasAttribute('data-rotating'))
+  })
+  setRotating(true)
+}
+
+const demo = document.querySelector<HTMLElement>('.demo')
+
+if (demo !== null) {
+  startSession(demo)
+}
+
+const diff = document.querySelector<HTMLElement>('.diff')
+
+if (
+  diff !== null &&
+  matchMedia('(prefers-reduced-motion: no-preference)').matches
+) {
+  diff.dataset.state = 'waiting'
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (entry?.isIntersecting === true) {
+        observer.disconnect()
+        diff.dataset.state = 'done'
+      }
+    },
+    { threshold: 0.6 }
+  )
+  observer.observe(diff)
 }

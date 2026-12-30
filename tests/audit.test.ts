@@ -24,7 +24,7 @@ describe.each(
         browserslist: 'baseline 2026'
       }),
       'apps/web/package.json': createWebManifest({
-        'temporal-polyfill': '1',
+        '@js-temporal/polyfill': '0',
         moment: '2'
       })
     })
@@ -34,10 +34,10 @@ describe.each(
     const status = await project.run('git status --short')
 
     expect(today.output).toMatch(
-      /✗ moment \(apps\/web\)\n[^✗]+\n1 to replace\.[^✗]+temporal-polyfill → Temporal, from Node\.js 26/u
+      /✗ moment \(apps\/web\)\n[^✗]+\n1 to replace\.[^✗]+@js-temporal\/polyfill → Temporal, from Node\.js 26/u
     )
     expect(tomorrow.output).toMatch(
-      /✗ temporal-polyfill \(apps\/web\)\n[^✗]+✗ moment \(apps\/web\)\n[^✗]+\n2 to replace\./u
+      /✗ @js-temporal\/polyfill \(apps\/web\)\n[^✗]+✗ moment \(apps\/web\)\n[^✗]+\n2 to replace\./u
     )
     expect(status.output).toBe('')
   })

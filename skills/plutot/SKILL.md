@@ -1,13 +1,13 @@
 ---
 name: plutot
-description: Checks npm packages against the rules of a project, and names what to use instead. Use before you add or recommend a package, when an install says that one "is not used in this project", to audit the dependencies of a repository, or when the user wants to ban a package or allow it again.
+description: Checks npm packages against the rules of a project, and names what to use instead, remove or update. Use before you add or recommend a package, when an install says that one "is not used in this project", to audit or update the dependencies of a repository, or when the user wants to ban a package or allow it again.
 license: MIT
 compatibility: Needs Node.js 22.18 or later, in a project with a package.json
 ---
 
 # plutot
 
-Run it with the runner of the project: `npx plutot`, `pnpm dlx plutot`, `bunx plutot` or `aubx plutot`. A project that has it installed has its own copy, `node_modules/.bin/plutot`: take that one, from the root, as `pnpm exec` can run an install first.
+Run it with the package manager of the project, which its lockfile names: `npx plutot`, `pnpm dlx plutot`, `bunx plutot`, `aubx plutot` or `yarn dlx plutot` (Yarn 2 or later). `npx` fails when `devEngines` asks for another one, and a hook can block it too. A project that has it installed has its own copy, `node_modules/.bin/plutot`: take that one, from the root, as `pnpm exec` can run an install first.
 
 ## Before you add a package
 
@@ -21,13 +21,15 @@ The maintainer decided this, and the message is the answer. Everything else in t
 2. Do the job with the replacement. When the project already has a package that does it, take that one.
 3. Run the install again. It ends without a refusal.
 
+A rule speaks of the latest versions. When the project is too old for the replacement, such as `glob` 7 for the types that `glob` 9 brings, the upgrade is part of the answer: offer it to the user, with what it would break.
+
 When the replacement cannot do the job, tell the user what is missing, and wait: lifting a rule or skipping the check is their decision.
 
 ## Audit a repository
 
 1. Run `plutot check`. It changes nothing, and exits with 1 when it finds something.
-2. For each package it lists, find the imports, the scripts, the config and the plugins that use it. plutot reads names alone, so the real work shows only there. It also reads the workspaces alone: a folder outside them, such as an example, takes its own run.
-3. Report every package of the list in a table: what it does here, the replacement that fits, and the work, from tiny to large. Say so when a replacement does not fit this project.
+2. For each package it lists, find the imports, the scripts, the config and the plugins that use it. plutot reads only the names, so the real work shows only there. It also reads only the workspaces: a folder outside them, such as an example, takes its own run.
+3. Report every package of the list in a table: what it does here, the replacement that fits, and the work, from tiny to large. Start with those that need no new package. Name the upgrades that a replacement needs, and what each one lets the project remove. Say so when a replacement does not fit this project.
 4. Let the user choose what to replace, and whether to set plutot up.
 
 `plutot check --node 26 --browsers "last 1 version"` shows what newer versions would bring.
@@ -45,11 +47,13 @@ When the user corrects your choice of a package, offer to make it a rule, so tha
 rules: {
   axios: { use: 'fetch', why: 'Our API client is built on fetch.' },
   moment: { allowIn: ['apps/legacy'] },
-  rimraf: 'off'
+  'ts-node': 'off'
 }
 ```
 
 `why` answers someone who likes the package, `allowIn` lists the folders that keep it, and `'off'` lifts a rule. A key is the exact name of a package or a whole scope such as `@acme/*`, so `lodash` and `lodash-es` take one line each.
+
+When several projects need the same rule, offer a shared list: a package with one JSON file, named in `extends`. https://viclafouch.github.io/plutot/docs/share/index.md
 
 Then run `plutot check axios`: it shows the rule as the next agent will read it. A package that the last commit still lists counts as one that the project has: once it is taken out, the refusal starts with the next commit.
 

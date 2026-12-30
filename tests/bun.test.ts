@@ -26,4 +26,17 @@ describe('the command line of bun', () => {
 
     expect(output).toMatch(/installed\n$/u)
   })
+
+  it('allows the bare address of an allowed host', async ({ sandbox }) => {
+    const project = sandbox.copyTemplate('advised')
+    const { host } = new URL(sandbox.registry)
+    project.write({
+      'plutot.config.ts': `export default { rules: { moment: { allowFrom: ['${host}'] } } }`
+    })
+    const { output } = await project.run(
+      `bun add ${sandbox.registry}moment/-/package.tgz && echo installed`
+    )
+
+    expect(output).toMatch(/installed\n$/u)
+  })
 })

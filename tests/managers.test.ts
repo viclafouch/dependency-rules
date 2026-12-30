@@ -303,6 +303,53 @@ describe.each(managers)('an install with $name', ({ name, ciInstall, it }) => {
   })
 })
 
+describe.each(managers)('the list of a company with $name', ({ name, it }) => {
+  it('comes in from a package, and refuses the next one', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('company')
+    project.write({
+      'plutot.config.ts':
+        "export default { extends: ['recommended', '@acme/plutot-config'] }"
+    })
+    const early = await project.run(
+      `npm pkg set 'devDependencies[@acme/plutot-config]=^2.0.0' && ${name} install && echo installed`
+    )
+    const refused = await project.run(`${name} add optional-peer`, {
+      cwd: 'apps/web'
+    })
+
+    expect(early.output).toMatch(/installed\n$/u)
+    expect(name === 'pnpm' || early.output.includes('did not follow')).toBe(
+      true
+    )
+    expect(refused.output).toContain('Use instead: our own peer')
+    expect(refused.hasSucceeded).toBe(false)
+  })
+})
+
+describe.each(managers)('an allowed address with $name', ({ name, it }) => {
+  it('lets the package in from there, under its name or another one', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('address')
+    const { host } = new URL(sandbox.registry)
+    const address = `${sandbox.registry}moment/-/package.tgz`
+    project.write({
+      'plutot.config.ts': `export default { rules: { moment: { allowFrom: ['${host}'] } } }`,
+      'apps/web/package.json': createWebManifest({
+        moment: address,
+        dates: address
+      })
+    })
+    const advised = await project.run(
+      `npm_config_allow_remote=all ${name} install && echo installed`
+    )
+
+    expect(advised.output).toMatch(/installed\n$/u)
+  })
+})
+
 describe.each(managers)('a config that $name cannot read', ({ name, it }) => {
   it('says which file is wrong when it cannot read the config', async ({
     sandbox

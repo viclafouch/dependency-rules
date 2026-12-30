@@ -30,7 +30,7 @@ const listAskedOfBun = (params: ReadAskedParams): Dependency[] => {
   )
   const namesOfAddresses = packages.flatMap(({ name, requestedRange }) => {
     return requestedRange !== undefined && args.includes(requestedRange)
-      ? [name]
+      ? [`${name}@${requestedRange}`]
       : []
   })
 
@@ -56,7 +56,12 @@ export const scanner = {
     const asked = isBun
       ? listAskedOfBun({ packages, args, projectDir, workspaces })
       : []
+    const warnings: string[] = []
+    const collect = (message: string) => {
+      warnings.push(message)
+    }
     const refusals = await refuseNew({
+      ...(isBun ? {} : { warn: collect }),
       dependencies: dropRemoved(
         [...dependencies, ...asked],
         readCommandName(args),
@@ -69,7 +74,7 @@ export const scanner = {
       }
     })
 
-    return refusals.map((refusal, index) => {
+    const refused = refusals.map((refusal, index) => {
       const isLast = index === refusals.length - 1
 
       return {
@@ -79,5 +84,12 @@ export const scanner = {
         description: describeRefusals([refusal], isLast ? undefined : '')
       }
     })
+
+    return [
+      ...warnings.map((description) => {
+        return { level: 'warn', package: 'plutot', url: null, description }
+      }),
+      ...refused
+    ]
   }
 }

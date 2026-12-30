@@ -22,6 +22,13 @@ const readUse = ({ use, needs = {}, otherwise = '' }: Rule) => {
     : `${otherwise}, as ${use} needs ${printNeeds(needs)}`
 }
 
+const matchComesFrom = (
+  { address = '' }: Dependency,
+  hosts: readonly string[] = []
+) => {
+  return hosts.includes(URL.parse(address)?.host ?? '')
+}
+
 type RuleOfName = ReadonlyMap<string, Rule | 'off'>
 
 export const findRule = ({ name }: Dependency, rules: RuleOfName) => {
@@ -42,6 +49,7 @@ export const judge = (
     const isAllowed =
       rule === undefined ||
       rule === 'off' ||
+      matchComesFrom(dependency, rule.allowFrom) ||
       rule.allowIn?.some((pattern) => {
         return matchWorkspace(pattern, workspace)
       })
@@ -58,7 +66,10 @@ export const judge = (
     } else if (rule.otherwise === undefined) {
       later.push({ ...dependency, rule })
     } else {
-      refusals.push({ ...dependency, rule: { ...rule, use: readUse(rule) } })
+      refusals.push({
+        ...dependency,
+        rule: { ...rule, use: readUse(rule), builtIn: false }
+      })
     }
   }
 
@@ -91,34 +102,44 @@ const groupByName = (refusals: readonly Refusal[]) => {
   ]
 }
 
-const describeGroup = (group: readonly Refusal[], ending: string) => {
-  return group.slice(0, 1).map(({ name, rule }) => {
-    return [
-      `✗ ${removeInvisible(name)}${printPlaces(group)}${ending}`,
-      ...[
-        ['Use instead', rule.use] as const,
-        ['Why', rule.why] as const,
-        ['Source', rule.source] as const,
-        ['Allowed in', rule.allowIn?.join(', ') || undefined] as const
-      ].flatMap(([title, text]) => {
-        return text === undefined
-          ? []
-          : [`  ${title}: ${removeInvisible(text)}`]
-      })
-    ].join('\n')
+const describeName = (group: readonly Refusal[], ending: string) => {
+  return group.slice(0, 1).map(({ name }) => {
+    return `✗ ${removeInvisible(name)}${printPlaces(group)}${ending}`
   })
 }
 
+const describeRule = ({ use, why, source, allowIn, allowFrom }: Rule) => {
+  return [
+    ['Use instead', use] as const,
+    ['Why', why] as const,
+    ['Source', source] as const,
+    ['Allowed in', allowIn?.join(', ') || undefined] as const,
+    ['Allowed from', allowFrom?.join(', ') || undefined] as const
+  ]
+    .flatMap(([title, text]) => {
+      return text === undefined ? [] : [`  ${title}: ${removeInvisible(text)}`]
+    })
+    .join('\n')
+}
+
 export const describeGroups = (refusals: readonly Refusal[], ending = '') => {
-  return groupByName(refusals)
-    .flatMap((group) => {
-      return describeGroup(group, ending)
+  const byAdvice = Map.groupBy(refusals, ({ rule }) => {
+    return describeRule(rule)
+  })
+
+  return [...byAdvice]
+    .map(([advice, group]) => {
+      const names = groupByName(group).flatMap((places) => {
+        return describeName(places, ending)
+      })
+
+      return [...names, advice].filter(Boolean).join('\n')
     })
     .join('\n\n')
 }
 
 const NEXT_STEP =
-  'If the replacement cannot do the job, ask the maintainer before you change the plutot config.'
+  'If the replacement needs a newer version of a package, offer that upgrade. If it cannot do the job, ask the maintainer before you change the plutot config.'
 
 const describeLeftovers = (refusals: readonly Refusal[]) => {
   return refusals.flatMap(({ name, filesThatNameIt = [] }) => {
@@ -141,7 +162,23 @@ export const describeRefusals = (
 }
 
 export const describeAudit = (refusals: readonly Refusal[]) => {
-  return `${describeGroups(refusals)}\n\n${groupByName(refusals).length} to replace.`
+  const byName = [
+    ...Map.groupBy(refusals, ({ name }) => {
+      return name
+    }).values()
+  ]
+  const count = byName.filter((group) => {
+    return group.every(({ rule }) => {
+      return rule.builtIn
+    })
+  }).length
+  const total = `${byName.length} to replace.`
+  const cleaning = `${count} of them ${count === 1 ? 'needs' : 'need'} no new package: Node.js or the browser does the job.`
+
+  return [
+    describeGroups(refusals),
+    count === 0 ? total : `${total} ${cleaning}`
+  ].join('\n\n')
 }
 
 export const describeLater = (later: readonly Refusal[]) => {

@@ -1,13 +1,14 @@
 {
   "name": "plutot",
   "version": "0.0.0",
-  "description": "Decide which packages your project uses. npm, pnpm, Bun and aube refuse the others at install time, and tell the person or the agent what to use instead.",
+  "description": "Decide which packages get installed. npm, pnpm, Bun and aube refuse the others at install time, and name what to use instead, what to remove, or what to update.",
   "keywords": [
     "agents",
     "aube",
     "bun",
     "config",
     "dependencies",
+    "guardrails",
     "install",
     "npm",
     "pnpm",
@@ -27,9 +28,9 @@
   "files": [
     "THIRD_PARTY_LICENSES",
     "dist",
-    "opinionated.json",
     "recommended.json",
-    "skills"
+    "skills",
+    "viclafouch"
   ],
   "type": "module",
   "sideEffects": false,
@@ -38,7 +39,7 @@
     "./recommended.json": "./recommended.json",
     "./package.json": "./package.json",
     "./npm": "./dist/npm.mjs",
-    "./opinionated.json": "./opinionated.json"
+    "./viclafouch/opinionated.json": "./viclafouch/opinionated.json"
   },
   "scripts": {
     "build": "tsdown",
@@ -52,6 +53,7 @@
     "test": "vitest run",
     "prepublishOnly": "pnpm run check",
     "site": "node build-site.ts",
+    "advice": "node check-advice.ts",
     "benchmark": "tsdown && node tests/benchmark.ts"
   },
   "devDependencies": {

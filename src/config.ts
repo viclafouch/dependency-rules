@@ -2,11 +2,13 @@ import type { Needs } from './needs.ts'
 
 export type Rule = {
   use?: string
+  builtIn?: boolean
   needs?: Needs
   otherwise?: string
   why?: string
   source?: string
   allowIn?: readonly string[]
+  allowFrom?: readonly string[]
 }
 export type Rules = Readonly<Record<string, Rule | 'off'>>
 

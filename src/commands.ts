@@ -11,12 +11,13 @@ import {
   type Refusal
 } from './find-refusals.ts'
 import { keepNew, readBase } from './history.ts'
-import { init } from './init.ts'
+import { init, readInitCommand } from './init.ts'
 import { findProjectDir, loadRules, matchHasConfig } from './load-rules.ts'
 import type { ReadTarget } from './needs.ts'
 import { resolveOwnName } from './own-name.ts'
+import { paint } from './paint.ts'
 import { printList } from './print-list.ts'
-import { readAskedName } from './specifier.ts'
+import { readAddress, readAskedName } from './specifier.ts'
 import type { AskedTarget } from './target.ts'
 
 const HELP = `plutot check             List every package that breaks a rule. It installs and changes nothing.
@@ -27,8 +28,8 @@ Options of check:
   --node 26               As if the project ran on this Node.js
   --browsers "last 2 years"
                           As if the project supported these browsers, such as "chrome 120" or "baseline 2024"
-  --base origin/main      Only what is new since this branch left that one
-  --list opinionated      The list to follow, instead of those of the config. It can be repeated.
+  --base origin/main      Only what is new since this branch was created from that one
+  --list recommended      The list to follow, instead of those of the config. It can be repeated.
 
 check exits with 1 when a package breaks a rule.
 The guide: https://viclafouch.github.io/plutot/llms.txt`
@@ -88,7 +89,7 @@ const keepNewSince = async (
 
   if (committed === null) {
     throw new Error(
-      `plutot cannot find where this branch left "${base}". In CI, fetch the whole history first, with \`fetch-depth: 0\` for actions/checkout.`
+      `plutot cannot find where this branch started from "${base}". In CI, fetch the whole history first, with \`fetch-depth: 0\` for actions/checkout.`
     )
   }
 
@@ -107,15 +108,25 @@ const toDependencies = (names: readonly string[]): Dependency[] => {
     const name = readAskedName(asked)
 
     if (name === undefined) {
-      throw new Error(`"${asked}" is no name of a package`)
+      throw new Error(`"${asked}" is not a package name`)
     }
 
-    return name
+    return {
+      alias: name,
+      name,
+      workspace: '.',
+      specifier: '',
+      ...readAddress([asked])
+    }
   })
 
-  return [...new Set(found)].map((name) => {
-    return { alias: name, name, workspace: '.', specifier: '' }
-  })
+  return [
+    ...new Map(
+      found.map((dependency) => {
+        return [`${dependency.name} ${dependency.address}`, dependency]
+      })
+    ).values()
+  ]
 }
 
 const readChecked = async (
@@ -163,16 +174,16 @@ const reportAskedNames = (
       return refusal.name === name
     })
   })
-  console.info(describeGroups(refusals))
+  console.info(paint(describeGroups(refusals)))
   process.exitCode = 1
 
   if (free.length > 0) {
-    console.info(`\n${describeFree(free)}`)
+    console.info(paint(`\n${describeFree(free)}`))
   }
 }
 
 const reportProject = (refusals: readonly Refusal[], projectDir: string) => {
-  console.info(describeAudit(refusals))
+  console.info(paint(describeAudit(refusals)))
   process.exitCode = 1
 
   if (process.env.GITHUB_ACTIONS === 'true') {
@@ -198,10 +209,9 @@ const check = async ({ names, lists, base, ...asked }: CheckParams) => {
   const dependencies = await readChecked(projectDir, { names, base })
   const { createTargetReader } = await import('./target.ts')
   const readTarget = createTargetReader(projectDir, asked)
-  const rules = await loadRules(
-    projectDir,
-    hasConfig || lists.length > 0 ? lists : ['recommended']
-  )
+  const rules = await loadRules(projectDir, {
+    lists: hasConfig || lists.length > 0 ? lists : ['recommended']
+  })
   const { refusals, later } = judge(dependencies, rules, readTarget)
 
   if (dependencies.length > 0) {
@@ -209,7 +219,7 @@ const check = async ({ names, lists, base, ...asked }: CheckParams) => {
   }
 
   if (refusals.length === 0) {
-    console.info(describePass(dependencies, { names, base }))
+    console.info(paint(describePass(dependencies, { names, base })))
   } else if (names.length > 0) {
     reportAskedNames(dependencies, refusals)
   } else {
@@ -217,12 +227,17 @@ const check = async ({ names, lists, base, ...asked }: CheckParams) => {
   }
 
   if (later.length > 0) {
-    console.info(`\nLater, with newer versions:\n${describeLater(later)}`)
+    console.info(
+      `\nAllowed until the project has what the replacement needs:\n${describeLater(later)}`
+    )
   }
 
   if (!hasConfig && lists.length === 0) {
+    const command = readInitCommand(projectDir)
+    const nextStep =
+      command === null ? '' : `\nTo have each install follow it: ${command}`
     console.info(
-      '\nNo config here, so this is the `recommended` list. Add `--list recommended --list opinionated` for the choices of its author too.'
+      `\nNo config here, so this is the \`recommended\` list.${nextStep}`
     )
   }
 }

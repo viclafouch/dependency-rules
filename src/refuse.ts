@@ -1,17 +1,20 @@
 import { findRule, judge } from './find-refusals.ts'
 import { keepNew } from './history.ts'
 import { addFilesThatNameIt } from './leftovers.ts'
+import type { LoadOptions } from './lists.ts'
 import { loadRules } from './load-rules.ts'
 
-export const refuseNew = async (params: Parameters<typeof keepNew>[0]) => {
+type RefuseParams = Parameters<typeof keepNew>[0] & Pick<LoadOptions, 'warn'>
+
+export const refuseNew = async (params: RefuseParams) => {
   const added = await keepNew(params)
 
   if (added.length === 0) {
     return []
   }
 
-  const { projectDir } = params
-  const rules = await loadRules(projectDir)
+  const { projectDir, warn } = params
+  const rules = await loadRules(projectDir, { isInstall: true, warn })
   const ruled = added.filter((dependency) => {
     return findRule(dependency, rules) !== undefined
   })

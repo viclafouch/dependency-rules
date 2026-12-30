@@ -10,6 +10,8 @@ const PACKAGE_ROOT = join(import.meta.dirname, '..')
 const MANIFEST_SCHEMA = z.looseObject({ name: z.string(), version: z.string() })
 const ADDRESS_SCHEMA = z.object({ port: z.number() })
 const NOT_FOUND = 404
+const COMPANY_RULES =
+  '{ "rules": { "optional-peer": { "use": "our own peer" } } }'
 
 const EMPTY_PACKAGES = [
   { name: 'moment', dependencies: {} },
@@ -22,7 +24,12 @@ const EMPTY_PACKAGES = [
     peerDependencies: { moment: '^2.0.0' },
     peerDependenciesMeta: { moment: { optional: true } }
   },
-  { name: 'tailwind-merge', dependencies: {} }
+  { name: 'tailwind-merge', dependencies: {} },
+  {
+    name: '@acme/plutot-config',
+    dependencies: {},
+    main: 'rules.json'
+  }
 ]
 
 const packEmptyPackage = (
@@ -30,10 +37,11 @@ const packEmptyPackage = (
   sandboxFolder: string
 ) => {
   const folder = join(sandboxFolder, 'registry', fields.name)
-  const manifest = { ...fields, version: '2.0.0', main: 'index.js' }
+  const manifest = { main: 'index.js', ...fields, version: '2.0.0' }
   mkdirSync(join(folder, 'package'), { recursive: true })
   writeFileSync(join(folder, 'package/package.json'), JSON.stringify(manifest))
   writeFileSync(join(folder, 'package/index.js'), '')
+  writeFileSync(join(folder, 'package/rules.json'), COMPANY_RULES)
 
   return {
     manifest,

@@ -2,20 +2,22 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import opinionated from '../opinionated.json' with { type: 'json' }
 import recommended from '../recommended.json' with { type: 'json' }
 import type { Config, Rule } from '../src/config.ts'
 import { describeRefusals, judge, type Refusal } from '../src/find-refusals.ts'
 import { loadRules } from '../src/load-rules.ts'
 import { createTargetReader } from '../src/target.ts'
-import { createTestFolder } from './temporary-folder.ts'
+import opinionated from '../viclafouch/opinionated.json' with { type: 'json' }
+import { createTestFolder, writeFiles } from './temporary-folder.ts'
 
-const LIST = 'opinionated@latest'
+const LIST = 'viclafouch/opinionated@latest'
+const COMPANY_LIST = '@acme/plutot-config'
 
 const SHORTEST_REASON = 20
 const TEXT_SCHEMA = z.string().min(1)
 const RULE_SCHEMA = z.strictObject({
   use: TEXT_SCHEMA,
+  builtIn: z.literal(true).optional(),
   needs: z
     .strictObject({
       node: TEXT_SCHEMA.optional(),
@@ -29,6 +31,7 @@ const RULE_SCHEMA = z.strictObject({
     })
     .optional(),
   otherwise: TEXT_SCHEMA.optional(),
+  allowFrom: z.array(TEXT_SCHEMA).optional(),
   why: z.string().min(SHORTEST_REASON),
   source: z.url({ protocol: /^https$/u })
 })
@@ -68,10 +71,17 @@ const createProject = (config: unknown) => {
   return project
 }
 
+const createCompanyProject = () => {
+  return createProject({
+    extends: ['recommended', COMPANY_LIST],
+    rules: { ky: 'off' }
+  } satisfies Config)
+}
+
 describe(loadRules, () => {
   it('completes one field of an extended rule, and lifts another rule', async () => {
     const project = createProject({
-      extends: ['recommended', 'opinionated'],
+      extends: ['recommended', 'viclafouch/opinionated'],
       rules: { moment: { allowIn: ['apps/old'] }, sass: 'off' }
     } satisfies Config)
     const rules = await loadRules(project)
@@ -112,7 +122,7 @@ describe(loadRules, () => {
     expect(online.get('moment')).toStrictEqual({ use: 'A' })
     expect(offline).toStrictEqual(online)
     expect(fetchList).toHaveBeenCalledWith(
-      'https://raw.githubusercontent.com/viclafouch/plutot/main/opinionated.json',
+      'https://raw.githubusercontent.com/viclafouch/plutot/main/viclafouch/opinionated.json',
       expect.objectContaining({ redirect: 'error' })
     )
   })
@@ -121,12 +131,15 @@ describe(loadRules, () => {
     [{ rules: { moment: { uses: 'Temporal' } } }, 'the rule of "moment"'],
     [{ rules: { moment: 'Temporal' } }, 'the rule of "moment"'],
     [{ rule: {} }, 'has no field "rule": it takes extends and rules'],
-    [{ extends: ['strict'] }, 'cannot extend "strict"'],
+    [{ extends: ['strict'] }, 'cannot find the list "strict"'],
+    [{ extends: ['acme/rules'] }, "such as '@acme/plutot-config'"],
     [{ extends: ['https://a.com/list.json'] }, 'cannot extend "https:'],
     [{ extends: 'recommended' }, '"extends" must be a list'],
-    [{ rules: { 'eslint-*': 'off' } }, '"eslint-*" is no package'],
+    [{ rules: { 'eslint-*': 'off' } }, '"eslint-*" is not a package name'],
     [{ rules: { ms: { allowIn: 'apps/web' } } }, 'a list of folders'],
     [{ rules: { ms: { use: 1 } } }, 'needs a text in "use"'],
+    [{ rules: { ms: { builtIn: 'yes' } } }, 'needs true or false'],
+    [{ rules: { ms: { allowFrom: ['https://a.com'] } } }, 'a list of hosts'],
     [
       { rules: { moment: { needs: { node: 'latest' } } } },
       'the rule of "moment"'
@@ -138,6 +151,67 @@ describe(loadRules, () => {
   ])('says what is wrong in %j', async (config, message) => {
     await expect(loadRules(createProject(config))).rejects.toThrow(message)
   })
+})
+
+describe('the list of a company', () => {
+  it('comes from a package, over the lists before it and under the rules of the project', async () => {
+    const project = createCompanyProject()
+    writeFiles(project, {
+      [`node_modules/${COMPANY_LIST}/package.json`]:
+        '{ "exports": "./rules.json" }',
+      [`node_modules/${COMPANY_LIST}/rules.json`]: JSON.stringify({
+        rules: { moment: { use: '@acme/dates' }, 'left-pad': 'off', ky: {} }
+      })
+    })
+    const rules = await loadRules(project)
+
+    expect(rules.get('moment')).toMatchObject({ use: '@acme/dates' })
+    expect(rules.get('left-pad')).toBe('off')
+    expect(rules.get('ky')).toBe('off')
+    expect(rules.get('request')).toStrictEqual(recommended.rules.request)
+  })
+
+  it('blocks no install when it is missing, and says so', async () => {
+    const warn = vi.fn<(message: string) => void>()
+    const project = createCompanyProject()
+    const rules = await loadRules(project, {
+      isInstall: true,
+      warn
+    })
+
+    expect(rules.get('request')).toStrictEqual(recommended.rules.request)
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(`did not follow "${COMPANY_LIST}"`)
+    )
+  })
+
+  it.each([
+    {
+      title: 'names no file',
+      manifest: '{ "exports": { "import": "./rules.json" } }',
+      list: '{ "rules": {} }',
+      message: 'must name a JSON file'
+    },
+    {
+      title: 'is no JSON',
+      manifest: '{ "exports": "./rules.json" }',
+      list: '{ "rules": {}, }',
+      message: `cannot read the list "${COMPANY_LIST}": it is no JSON`
+    }
+  ])(
+    'says what is wrong when it $title',
+    async ({ manifest, list, message }) => {
+      const project = createCompanyProject()
+      writeFiles(project, {
+        [`node_modules/${COMPANY_LIST}/package.json`]: manifest,
+        [`node_modules/${COMPANY_LIST}/rules.json`]: list
+      })
+
+      await expect(loadRules(project, { isInstall: true })).rejects.toThrow(
+        message
+      )
+    }
+  )
 })
 
 describe('the latest list', () => {
@@ -197,6 +271,29 @@ describe(judge, () => {
   })
 
   it.each([
+    ['https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz', 0],
+    ['https://a.com/cdn.sheetjs.com/xlsx.tgz', 1],
+    ['https://cdn.sheetjs.com.a.com/xlsx.tgz', 1],
+    ['', 1]
+  ])('takes the xlsx of "%s", or not', (address, count) => {
+    const { refusals } = judge(
+      [
+        {
+          alias: 'xlsx',
+          name: 'xlsx',
+          workspace: '.',
+          specifier: '',
+          address
+        }
+      ],
+      new Map([['xlsx', recommended.rules.xlsx]]),
+      readNewest
+    )
+
+    expect(refusals).toHaveLength(count)
+  })
+
+  it.each([
     ['apps/web', 'apps/web', 0],
     ['./apps/web/', 'apps/web', 0],
     ['apps/*', 'apps/web', 0],
@@ -247,6 +344,53 @@ describe(judge, () => {
 })
 
 describe('the lists of the package', () => {
+  it('never let an opinion lift a fact', async () => {
+    const rules = await loadRules(
+      createProject({ extends: ['recommended', 'viclafouch/opinionated'] })
+    )
+    const facts = createDependencies(Object.keys(recommended.rules))
+    const alone = judge(
+      facts,
+      new Map<string, Rule>(Object.entries(recommended.rules)),
+      readOldest
+    )
+    const together = judge(facts, rules, readOldest)
+
+    expect(listNames(together.refusals)).toStrictEqual(
+      expect.arrayContaining(listNames(alone.refusals))
+    )
+  })
+
+  it('leave React Native what its engine does not have', () => {
+    const project = createTestFolder({
+      'package.json': '{"dependencies":{"react-native":"0.86.0"}}'
+    })
+    const { refusals, later } = judge(
+      createDependencies([
+        '@js-temporal/polyfill',
+        'moment',
+        'request',
+        'url-parse'
+      ]),
+      new Map<string, Rule>(Object.entries(recommended.rules)),
+      createTargetReader(project, { node: '26' })
+    )
+
+    expect(listNames(later)).toStrictEqual([
+      '@js-temporal/polyfill',
+      'url-parse'
+    ])
+    expect(refusals).toMatchObject([
+      {
+        name: 'moment',
+        rule: {
+          use: 'date-fns, as Temporal needs Node.js 26, Chrome 144, Firefox 139 and Safari 27.3'
+        }
+      },
+      { name: 'request', rule: { use: 'fetch' } }
+    ])
+  })
+
   it.each([
     { list: recommended, name: 'recommended' },
     { list: opinionated, name: 'opinionated' }
@@ -266,7 +410,7 @@ describe('the lists of the package', () => {
     'never advise a package that they refuse, on %s platforms',
     async (_title, readTarget) => {
       const rules = await loadRules(
-        createProject({ extends: ['recommended', 'opinionated'] })
+        createProject({ extends: ['recommended', 'viclafouch/opinionated'] })
       )
       const { refusals } = judge(
         createDependencies(rules.keys()),

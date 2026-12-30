@@ -13,8 +13,9 @@ export const CLI = join(import.meta.dirname, '../dist/cli.mjs').replaceAll(
 export const RULES = `import { defineConfig } from 'plutot'
 
 export default defineConfig({
-  extends: ['recommended', 'opinionated'],
+  extends: ['recommended', 'viclafouch/opinionated'],
   rules: {
+    '@types/moment': 'off',
     'tailwind-merge': { allowIn: ['apps/mobile'] }
   }
 })
@@ -151,6 +152,7 @@ export const createSandbox = async (
 
   return {
     folder,
+    registry: url,
     copyTemplate: (title: string) => {
       const path = join(folder, title)
       cpSync(template.path, path, { recursive: true, verbatimSymlinks: true })

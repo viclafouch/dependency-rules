@@ -60,12 +60,106 @@ const createManifest = (name: string) => {
   return JSON.stringify({ name, dependencies: { request: '2' } })
 }
 
+describe('what plutot check prints', () => {
+  it('gives one advice for the packages that share it, and counts those that need no other', () => {
+    const folder = createTestFolder({
+      'package.json':
+        '{ "dependencies": { "@a/one": "1", "@a/two": "1", "request": "2" } }',
+      'plutot.config.mjs':
+        "export default { rules: { '@a/*': { use: 'b' }, request: { use: 'fetch', builtIn: true } } }"
+    })
+
+    expect(check(folder).output).toContain(
+      `✗ @a/one
+✗ @a/two
+  Use instead: b
+
+✗ request
+  Use instead: fetch
+
+3 to replace. 1 of them needs no new package`
+    )
+  })
+
+  it('counts a package once, and as removable when no workspace needs another one', () => {
+    const folder = createTestFolder({
+      'package.json': '{ "workspaces": ["apps/*"] }',
+      'apps/new/package.json':
+        '{ "engines": { "node": "26" }, "browserslist": "baseline 2026", "dependencies": { "moment": "2" } }',
+      'apps/old/package.json':
+        '{ "engines": { "node": "22" }, "dependencies": { "moment": "2", "left-pad": "1" } }'
+    })
+
+    expect(check(folder).output).toContain(
+      '2 to replace. 1 of them needs no new package'
+    )
+  })
+
+  it('accepts an allowed address in a catalog, and by name', () => {
+    const address = 'https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz'
+    const folder = createTestFolder({
+      'package.json': '{ "dependencies": { "xlsx": "catalog:" } }',
+      'pnpm-workspace.yaml': `catalog:\n  xlsx: ${address}`
+    })
+
+    expect(check(folder).status).toBe(0)
+    expect(check(folder, [`xlsx@${address}`]).status).toBe(0)
+    expect(check(folder, ['xlsx@0.18.5']).status).toBe(1)
+    expect(check(folder, ['xlsx', `xlsx@${address}`]).status).toBe(1)
+  })
+
+  it('keeps fetch for later when Node.js has none', () => {
+    const folder = createTestFolder({
+      'package.json':
+        '{ "engines": { "node": "16" }, "dependencies": { "node-fetch": "2" } }'
+    })
+
+    expect(check(folder).output).toContain(
+      'node-fetch → fetch, from Node.js 18'
+    )
+  })
+
+  it.each([
+    ['package-lock.json', 'npx plutot init'],
+    ['pnpm-lock.yaml', 'pnpm dlx plutot init'],
+    ['bun.lock', 'bunx plutot init'],
+    ['aube-lock.yaml', 'aubx plutot init']
+  ])('names the command of a project with %s', (lockfile, command) => {
+    const folder = createTestFolder({ 'package.json': '{}', [lockfile]: '' })
+
+    expect(check(folder).output).toContain(`install follow it: ${command}\n`)
+  })
+
+  it('names no set up that Yarn cannot do', () => {
+    const folder = createTestFolder({ 'package.json': '{}', 'yarn.lock': '' })
+
+    expect(check(folder).output).not.toContain('install follow it')
+  })
+})
+
+describe('plutot check --base with an address', () => {
+  it('keeps an old package that leaves its address for the registry', () => {
+    const folder = createTestFolder({
+      'package.json':
+        '{ "dependencies": { "moment": "https://a.com/moment.tgz" } }'
+    })
+    run(folder, 'git', ['init', '-q', '-b', 'main'])
+    commit(folder)
+    writeFiles(folder, {
+      'package.json': '{ "dependencies": { "moment": "^2.0.0" } }'
+    })
+
+    expect(check(folder, ['--base', 'main']).status).toBe(0)
+    expect(check(folder).status).toBe(1)
+  })
+})
+
 describe('plutot check --base', () => {
   it('fails for what the branch adds, and leaves the old packages alone', () => {
-    const folder = createBranch({ moment: '2', rimraf: '6' })
+    const folder = createBranch({ moment: '2', 'left-pad': '6' })
     const { output, status } = check(folder, ['--base', 'main'])
 
-    expect(output).toContain('✗ rimraf (apps/web)')
+    expect(output).toContain('✗ left-pad (apps/web)')
     expect(output).not.toContain('moment')
     expect(status).toBe(1)
   })
@@ -331,7 +425,9 @@ describe('plutot check --base', () => {
     (base) => {
       const { output, status } = check(createBranch({}), [`--base=${base}`])
 
-      expect(output).toContain(`cannot find where this branch left "${base}"`)
+      expect(output).toContain(
+        `cannot find where this branch started from "${base}"`
+      )
       expect(status).toBe(1)
     }
   )
@@ -401,7 +497,7 @@ describe('plutot check with the names of packages', () => {
   })
 
   it.each([
-    [['./request'], '"./request" is no name of a package'],
+    [['./request'], '"./request" is not a package name'],
     [['request', '--base', 'main'], 'not both at once']
   ])('stops at %j', (args, message) => {
     const { output, status } = check(createProject(), args)

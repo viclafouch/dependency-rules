@@ -19,6 +19,19 @@ export const readAskedName = (argument: string) => {
   return ASKED_PACKAGE.exec(argument)?.groups?.name
 }
 
+const ADDRESS = new RegExp(
+  String.raw`^(?:${PACKAGE_NAME}@)?(?<address>(?:git\+)?https?://.+)$`,
+  'u'
+)
+
+export const readAddress = (texts: readonly string[]) => {
+  const [address] = texts.flatMap((text) => {
+    return ADDRESS.exec(text)?.groups?.address ?? []
+  })
+
+  return address === undefined ? {} : { address }
+}
+
 export const readAliasedName = (specifier: string) => {
   return ALIASED_PACKAGE.exec(specifier)?.groups?.name
 }

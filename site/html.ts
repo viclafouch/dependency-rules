@@ -1,5 +1,6 @@
 import { createHighlighter } from '@tanstack/highlight/core'
 import { dockerfile } from '@tanstack/highlight/languages/dockerfile'
+import { json } from '@tanstack/highlight/languages/json'
 import { shell } from '@tanstack/highlight/languages/shell'
 import { ts } from '@tanstack/highlight/languages/ts'
 import { yaml } from '@tanstack/highlight/languages/yaml'
@@ -10,7 +11,7 @@ import { drawLogos } from './logos.ts'
 type Parts = Readonly<Record<string, string>>
 
 const { highlight } = createHighlighter({
-  languages: [dockerfile, shell, ts, yaml]
+  languages: [dockerfile, json, shell, ts, yaml]
 })
 
 export const escapeHtml = (text: string) => {
@@ -22,13 +23,28 @@ export const escapeHtml = (text: string) => {
 }
 
 export const printCopyButton = (text: string, label: string, name = '') => {
-  return `<button type="button" class="${name}" data-copy="${escapeHtml(text)}" hidden>${label}</button>`
+  return `<button type="button" class="${name}" data-copy="${escapeHtml(text)}">${label}</button>`
 }
 
 const colorCode = (code: string, lang = 'text') => {
   const { html } = highlight(code, { lang })
 
   return html.replace(/^<pre[^>]*><code>/u, '').replace(/<\/code><\/pre>$/u, '')
+}
+
+const ROLES = {
+  table: 'table',
+  thead: 'rowgroup',
+  tbody: 'rowgroup',
+  tr: 'row',
+  th: 'columnheader',
+  td: 'cell'
+} as const
+
+const keepTableRoles = (html: string) => {
+  return Object.entries(ROLES).reduce((text, [tag, role]) => {
+    return text.replaceAll(`<${tag}>`, `<${tag} role="${role}">`)
+  }, html)
 }
 
 const wrapCode = (html: string) => {
@@ -38,7 +54,7 @@ const wrapCode = (html: string) => {
     ? html.replaceAll(/--[a-z]+/gu, '<span class="whole">$&</span>')
     : html
 
-  return `<div class="${kind}"><pre tabindex="0"><code>${text}</code></pre><button type="button" class="copy" data-copy hidden>Copy</button></div>`
+  return `<div class="${kind}"><pre tabindex="0"><code>${text}</code></pre><button type="button" class="copy" data-copy>Copy</button></div>`
 }
 
 export const printCode = (code: string, lang: string) => {
@@ -49,18 +65,15 @@ const CODE_BLOCK =
   /<pre class="tm-code[^"]*"[^>]*><code[^>]*>(?<html>.*?)<\/code><\/pre>/gsu
 
 export const fill = (template: string, parts: Parts) => {
-  return template.replaceAll(
-    /<!-- ([\w:-]+) -->/gu,
-    (_comment, name: string) => {
-      const part = parts[name]
+  return template.replaceAll(/<!-- (.+?) -->/gu, (_comment, name: string) => {
+    const part = parts[name]
 
-      if (part === undefined) {
-        throw new Error(`A page asks for "${name}", and nothing makes it`)
-      }
-
-      return part
+    if (part === undefined) {
+      throw new Error(`A page asks for "${name}", and nothing makes it`)
     }
-  )
+
+    return part
+  })
 }
 
 export const renderPage = (markdown: string, blocks: Parts) => {
@@ -79,10 +92,12 @@ export const renderPage = (markdown: string, blocks: Parts) => {
         return blocks[name] ?? ''
       })
     },
-    drawLogos(
-      html.replaceAll(CODE_BLOCK, (_block, code: string) => {
-        return wrapCode(code)
-      })
+    keepTableRoles(
+      drawLogos(
+        html.replaceAll(CODE_BLOCK, (_block, code: string) => {
+          return wrapCode(code)
+        })
+      )
     )
   )
 }

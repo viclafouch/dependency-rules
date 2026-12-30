@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import browserslist from 'browserslist'
+import { readDependencies } from './dependencies.ts'
 import { matchIsRecord, readManifest } from './manifest.ts'
 import {
   BROWSER_LABELS,
@@ -272,7 +273,22 @@ const readDeclaredBrowsers = (folders: readonly string[]) => {
   }
 }
 
+const matchIsReactNative = (folder: string) => {
+  return readDependencies(readFolderManifest(folder), folder).some(
+    ({ alias, name }) => {
+      return alias === 'react-native' || name === 'react-native'
+    }
+  )
+}
+
 const readBrowsers = (folders: readonly string[]) => {
+  if (folders.slice(0, 1).some(matchIsReactNative)) {
+    return {
+      browsers: UNKNOWN_BROWSERS,
+      label: 'React Native (no browser, so a rule that needs one waits)'
+    }
+  }
+
   const declared = readDeclaredBrowsers(folders)
   const browsers =
     declared ?? runQueries(DEFAULT_BROWSERS, folders).browsers ?? new Map()

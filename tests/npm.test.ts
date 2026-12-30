@@ -54,4 +54,14 @@ describe('the command line of npm', () => {
 
     expect(output).toMatch(/installed\n$/u)
   })
+
+  it('reads no rule when a plain install brings nothing', async ({
+    sandbox
+  }) => {
+    const project = sandbox.copyTemplate('nothing-new')
+    project.remove('plutot.config.ts')
+    const { output } = await project.run('npm install && echo installed')
+
+    expect(output).toMatch(/installed\n$/u)
+  })
 })
