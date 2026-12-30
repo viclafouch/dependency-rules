@@ -23,6 +23,7 @@ const CONFIG_FIELDS = [
 ] as const
 const LIST_FIELDS = ['$schema', ...VERBS] as const
 const OVERRIDE_FIELDS = ['workspaces', ...VERBS] as const
+const PERMISSION_FIELDS = ['name', 'why'] as const
 const REPLACEMENT_FIELDS = [
   'allowFrom',
   'builtIn',
@@ -92,9 +93,23 @@ const matchIsNeeds = (value: unknown): value is Needs | undefined => {
   )
 }
 
+const LETS_IN = new Set(['allow', 'off'])
+const WORKSPACE_PATTERN =
+  /^(?:\*{1,2}|(?!\/)(?!.*\.\.)[^*?{}[\]!]+(?:\/\*{1,2})?)$/u
+
+const findProblemOfText = (text: string) => {
+  if (text.trim() === '') {
+    return 'is empty: name what to use instead'
+  }
+
+  return LETS_IN.has(text)
+    ? `is '${text}': to let the package in, put its name in "allow"`
+    : null
+}
+
 const findProblemOfReplacement = (replacement: unknown) => {
   if (typeof replacement === 'string') {
-    return null
+    return findProblemOfText(replacement)
   }
 
   if (!matchIsRecord(replacement)) {
@@ -107,7 +122,7 @@ const findProblemOfReplacement = (replacement: unknown) => {
     return unknownField
   }
 
-  if (typeof replacement.with !== 'string') {
+  if (typeof replacement.with !== 'string' || replacement.with.trim() === '') {
     return `needs a text in "with", such as { with: 'fetch' }`
   }
 
@@ -186,7 +201,7 @@ const parseBlock = (block: unknown, source: string): RuleEntry[] => {
   }
 
   return Object.entries(block).map(([name, why]) => {
-    if (typeof why !== 'string' || why === '') {
+    if (typeof why !== 'string' || why.trim() === '') {
       throw new Error(
         `${source}: say why "${name}" is in "block", in a text that your team and your agents read`
       )
@@ -197,12 +212,35 @@ const parseBlock = (block: unknown, source: string): RuleEntry[] => {
 }
 
 const parseAllow = (allow: unknown, source: string): RuleEntry[] => {
-  if (!matchIsTextList(allow)) {
-    throw new Error(`${source}: "allow" must be a list, such as ['zod']`)
+  if (!Array.isArray(allow)) {
+    throw new TypeError(`${source}: "allow" must be a list, such as ['zod']`)
   }
 
-  return allow.map((name) => {
-    return [name, 'allow']
+  return allow.map((item: unknown) => {
+    if (typeof item === 'string') {
+      return [item, { isAllowed: true }]
+    }
+
+    if (!matchIsRecord(item) || typeof item.name !== 'string') {
+      throw new Error(
+        `${source}: "allow" takes names, or objects such as { name: 'ts-node', why: 'NestJS needs it.' }`
+      )
+    }
+
+    const { name, why } = item
+    const unknownField = findUnknownField(item, PERMISSION_FIELDS)
+
+    if (unknownField !== undefined) {
+      throw new Error(`${source}: "${name}", in "allow", ${unknownField}`)
+    }
+
+    if (typeof why !== 'string' || why.trim() === '') {
+      throw new Error(
+        `${source}: say why "${name}" is in "allow", or write its name alone`
+      )
+    }
+
+    return [name, { isAllowed: true, why }]
   })
 }
 
@@ -247,7 +285,11 @@ const parseOverrides = (overrides: unknown, source: string): Override[] => {
   return overrides.map((override: unknown) => {
     const where = `${source}, in "overrides"`
 
-    if (!matchIsRecord(override) || !matchIsTextList(override.workspaces)) {
+    if (
+      !matchIsRecord(override) ||
+      !matchIsTextList(override.workspaces) ||
+      override.workspaces.length === 0
+    ) {
       throw new Error(
         `${where}: each one needs a list of folders in "workspaces", such as ['apps/web']`
       )
@@ -260,6 +302,15 @@ const parseOverrides = (overrides: unknown, source: string): Override[] => {
     }
 
     const { replace, block, allow, workspaces } = override
+    const wrongPattern = workspaces.find((pattern) => {
+      return !WORKSPACE_PATTERN.test(pattern)
+    })
+
+    if (wrongPattern !== undefined) {
+      throw new Error(
+        `${where}: "${wrongPattern}" is not a folder. Write one such as 'apps/web', 'apps/*' for those inside, or '*' for all`
+      )
+    }
 
     return { workspaces, rules: parseChoices({ replace, block, allow }, where) }
   })
@@ -294,7 +345,7 @@ export const parseConfig = (config: unknown, source: string): ParsedConfig => {
 
   if (!matchIsTextList(lists)) {
     throw new Error(
-      `${source}: "extends" must be a list, such as ['@acme/plutot-config']`
+      `${source}: "extends" must be a list of the names of packages, such as ['@acme/plutot-config']`
     )
   }
 

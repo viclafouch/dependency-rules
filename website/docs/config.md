@@ -12,9 +12,11 @@ An empty config works too: it has [the default rules](https://viclafouch.github.
 | ----- | ------------ |
 | `replace` | Refuses a package, and names what to use instead |
 | `block` | Refuses a package that nothing replaces, and says why |
-| `allow` | Lets a package in, whatever another rule says |
+| `allow` | Lets in a package that a default rule or a shared list refuses |
 
-Each one takes the name of a package, or a whole scope such as `@acme/*`. **The name wins over its scope**: with the config above, `@acme/icons` comes in, and the rest of `@acme` does not. Your config wins over the default rules.
+A reason helps the next person, and the next agent: `plutot check ts-node` prints the one of an `allow` too.
+
+Each field takes the name of a package, or a whole scope such as `@acme/*`. **The name wins over its scope**: with the config above, `@acme/icons` comes in, and the rest of `@acme` does not. Your config wins over the default rules.
 
 > [!WARNING]
 > `eslint-*` is not a scope. plutot stops and tells you, so that a rule never fails in silence. It also stops when one package is in two of these fields.
@@ -36,7 +38,7 @@ export default defineConfig({
 | `dayjs` | It is refused: your agent has to ask you, and you add it to `allow` if you agree |
 | `moment` | It is refused, and the message names what to use instead |
 
-With no `allow`, no new package comes in at all.
+With no `allow`, in your config or in a shared list, no new package comes in at all.
 
 These need no approval: the packages that the last commit has anywhere in the repository, your own workspaces and folders, and what an approved package brings with it. A whole scope does not turn a default rule off: with `@types/*`, plutot still tells you that `@types/glob` is useless.
 
@@ -60,7 +62,7 @@ overrides: [
 ]
 ```
 
-Each one takes `replace`, `block` and `allow`. The last one wins.
+`workspaces` takes a folder such as `apps/web`, `apps/*` for those inside, or `*` for all. Each override takes `replace`, `block` and `allow`, and the last one wins.
 
 ## recommended
 

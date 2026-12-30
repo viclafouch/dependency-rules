@@ -13,7 +13,7 @@ export type Replacement = {
 export type Choices = {
   replace?: Readonly<Record<string, string | Replacement>>
   block?: Readonly<Record<string, string>>
-  allow?: readonly string[]
+  allow?: readonly (string | { name: string; why: string })[]
 }
 
 export type Config = Choices & {
@@ -25,7 +25,9 @@ export type Config = Choices & {
 
 export type Rule = Partial<Omit<Replacement, 'with'>> & { use?: string }
 
-export type RuleEntry = readonly [string, Rule | 'allow']
+export type Permission = { isAllowed: true; why?: string }
+
+export type RuleEntry = readonly [string, Rule | Permission]
 
 export const defineConfig = (config: Config) => {
   return config

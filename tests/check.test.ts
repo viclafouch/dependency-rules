@@ -490,6 +490,38 @@ describe('plutot check with the names of packages', () => {
     expect(output).toContain('✓ No rule refuses react.')
   })
 
+  it('says why the project allows a package', () => {
+    const folder = createTestFolder({
+      'package.json': '{}',
+      'plutot.config.mjs':
+        "export default { allow: ['tsx', { name: 'ts-node', why: 'NestJS needs it.' }] }"
+    })
+
+    expect(check(folder, ['tsx', 'ts-node']).output).toContain(
+      '✓ No rule refuses tsx and ts-node.\n  ts-node: NestJS needs it.\n'
+    )
+  })
+
+  it('says where an override refuses the package, and names a folder that is not there', () => {
+    const folder = createTestFolder({
+      'package.json': '{ "workspaces": ["apps/*"] }',
+      'apps/web/package.json': '{}',
+      'plutot.config.mjs': `export default {
+        overrides: [
+          { workspaces: ['apps/web'], block: { jsdom: 'Not here.' } },
+          { workspaces: ['apps/wbe'], allow: ['zod'] }
+        ]
+      }`
+    })
+    const { output, status } = check(folder, ['jsdom', 'zod'])
+
+    expect(output).toContain('✗ jsdom (apps/web)\n  Why: Not here.')
+    expect(output).toContain('✓ No rule refuses jsdom in the other workspaces.')
+    expect(output).toContain('✓ No rule refuses zod.')
+    expect(output).toContain('! No workspace matches apps/wbe')
+    expect(status).toBe(1)
+  })
+
   it('names the folders that keep the package', () => {
     const { output } = check(createProject(), ['request'])
 

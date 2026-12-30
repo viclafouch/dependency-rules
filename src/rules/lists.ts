@@ -130,9 +130,9 @@ export const readList = (
   projectDir: string,
   options: LoadOptions
 ) => {
-  if (name === RECOMMENDED) {
+  if (name === RECOMMENDED || name === `${RECOMMENDED}@latest`) {
     throw new Error(
-      'plutot already follows "recommended": take it out of "extends"'
+      `plutot follows "recommended" without being asked, so "${name}" is no list to name. To download it again each time, write recommended: 'latest' in the config`
     )
   }
 

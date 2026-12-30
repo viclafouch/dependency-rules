@@ -4,7 +4,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import recommended from '../rules/recommended.json' with { type: 'json' }
 import { createTargetReader } from '../src/project/target.ts'
-import type { Config, Replacement, Rule } from '../src/rules/config.ts'
+import type {
+  Config,
+  Permission,
+  Replacement,
+  Rule
+} from '../src/rules/config.ts'
 import {
   describeRefusals,
   judge,
@@ -12,7 +17,7 @@ import {
 } from '../src/rules/find-refusals.ts'
 import { loadRules } from '../src/rules/load-rules.ts'
 import { parseList } from '../src/rules/parse-config.ts'
-import type { RuleBook } from '../src/rules/rule-book.ts'
+import { addRules, type RuleBook } from '../src/rules/rule-book.ts'
 import { createTestFolder, writeFiles } from './helpers/temporary-folder.ts'
 
 const COMPANY_LIST = '@acme/plutot-config'
@@ -108,14 +113,15 @@ describe(loadRules, () => {
           prisma: { with: 'drizzle-orm', why: 'Our schema is in Drizzle.' }
         },
         block: { request: 'We are leaving it.' },
-        allow: ['ts-node']
+        allow: ['tsx', { name: 'ts-node', why: 'NestJS needs it.' }]
       } satisfies Config)
     )
 
-    expect(rules.get('axios')).toStrictEqual({ use: 'fetch' })
-    expect(rules.get('prisma')).toStrictEqual({
-      use: 'drizzle-orm',
-      why: 'Our schema is in Drizzle.'
+    expect(Object.fromEntries(rules)).toMatchObject({
+      axios: { use: 'fetch' },
+      prisma: { use: 'drizzle-orm', why: 'Our schema is in Drizzle.' },
+      tsx: { isAllowed: true },
+      'ts-node': { isAllowed: true, why: 'NestJS needs it.' }
     })
     expect(rules.get('moment')).toStrictEqual({
       use: 'our own dates',
@@ -123,7 +129,6 @@ describe(loadRules, () => {
       source: recommended.replace.moment.source
     })
     expect(rules.get('request')).toStrictEqual({ why: 'We are leaving it.' })
-    expect(rules.get('ts-node')).toBe('allow')
   })
 
   it('keeps the last answer of the latest facts for a cut network', async () => {
@@ -170,6 +175,9 @@ describe(loadRules, () => {
     [{ block: { lodash: '' } }, 'say why "lodash" is in "block"'],
     [{ allow: 'zod' }, '"allow" must be a list'],
     [{ allow: ['eslint-*'] }, '"eslint-*" is not a package name'],
+    [{ allow: [1] }, '"allow" takes names, or objects'],
+    [{ allow: [{ name: 'zod' }] }, 'say why "zod" is in "allow"'],
+    [{ allow: [{ name: 'zod', use: 'a' }] }, 'has no field "use"'],
     [
       { replace: { zod: 'a' }, allow: ['zod'] },
       '"zod" is in "replace" and in "allow". Keep one.'
@@ -177,12 +185,18 @@ describe(loadRules, () => {
     [{ newPackages: 'block' }, `"newPackages" is 'allow' or 'ask'`],
     [{ recommended: 'yes' }, '"recommended" is true, false or'],
     [{ overrides: {} }, '"overrides" must be a list'],
+    [{ overrides: [{ workspaces: [] }] }, 'a list of folders'],
+    [{ replace: { ms: ' ' } }, 'is empty'],
+    [{ replace: { ms: 'off' } }, 'put its name in "allow"'],
+    [{ block: { ms: ' ' } }, 'say why "ms"'],
     [{ overrides: [{ allow: ['zod'] }] }, 'a list of folders in "workspaces"'],
     [
       { overrides: [{ workspaces: ['a'], extends: [] }] },
       'one has no field "extends"'
     ],
-    [{ extends: ['recommended'] }, 'take it out of "extends"'],
+    [{ extends: ['recommended'] }, 'without being asked'],
+    [{ extends: ['recommended@latest'] }, "recommended: 'latest'"],
+    [{ extends: [{}] }, 'the names of packages'],
     [{ extends: ['strict'] }, 'cannot find the list "strict"'],
     [{ extends: ['acme/rules'] }, "such as '@acme/plutot-config'"],
     [{ extends: ['https://a.com/list.json'] }, 'cannot extend "https:'],
@@ -190,6 +204,19 @@ describe(loadRules, () => {
   ])('says what is wrong in %j', async (config, message) => {
     await expect(loadRules(createProject(config))).rejects.toThrow(message)
   })
+})
+
+describe('the folders of an override', () => {
+  it.each(['apps/w*', 'apps/{web,api}', '**/web', '/apps/web', '../web'])(
+    'are not %s',
+    async (pattern) => {
+      const project = createProject({ overrides: [{ workspaces: [pattern] }] })
+
+      await expect(loadRules(project)).rejects.toThrow(
+        `"${pattern}" is not a folder`
+      )
+    }
+  )
 })
 
 describe('the list of a company', () => {
@@ -207,8 +234,8 @@ describe('the list of a company', () => {
     const { rules } = await loadRules(project)
 
     expect(rules.get('moment')).toMatchObject({ use: '@acme/dates' })
-    expect(rules.get('left-pad')).toBe('allow')
-    expect(rules.get('ky')).toBe('allow')
+    expect(rules.get('left-pad')).toStrictEqual({ isAllowed: true })
+    expect(rules.get('ky')).toStrictEqual({ isAllowed: true })
     expect(rules.get('request')).toStrictEqual(FACTS.get('request'))
   })
 
@@ -291,9 +318,9 @@ describe('the latest facts', () => {
 
 describe(judge, () => {
   it('lets one package of a refused scope in', () => {
-    const rules = new Map<string, Rule | 'allow'>([
+    const rules = new Map<string, Rule | Permission>([
       ['@radix-ui/*', { use: '@base-ui/react' }],
-      ['@radix-ui/react-slot', 'allow']
+      ['@radix-ui/react-slot', { isAllowed: true }]
     ])
     const { refusals } = judge(
       createDependencies(['@radix-ui/react-slot', '@radix-ui/react-dialog']),
@@ -359,12 +386,16 @@ describe(judge, () => {
     ['apps/*', 'apps/web', 0],
     ['./apps/**', 'apps/web/nested', 0],
     ['.', '.', 0],
+    ['*', 'apps/web', 0],
+    ['**', '.', 0],
     ['apps/web', 'apps/website', 1],
     ['apps/*', 'apps', 1]
   ])('reads an override of %s in %s', (pattern, workspace, count) => {
     const book: RuleBook = {
       rules: new Map([['moment', { use: 'Temporal' }]]),
-      overrides: [{ workspaces: [pattern], rules: [['moment', 'allow']] }]
+      overrides: [
+        { workspaces: [pattern], rules: [['moment', { isAllowed: true }]] }
+      ]
     }
     const { refusals } = judge(
       [{ alias: 'moment', name: 'moment', workspace, specifier: '2' }],
@@ -373,6 +404,38 @@ describe(judge, () => {
     )
 
     expect(refusals).toHaveLength(count)
+  })
+
+  it('names the workspaces where the package may go, and those alone', () => {
+    const book: RuleBook = {
+      rules: new Map([
+        ['@a/*', { why: 'Old.' }],
+        ['@a/c', { why: 'Old.' }]
+      ]),
+      workspaces: ['.', 'apps/api', 'apps/web'],
+      overrides: [
+        { workspaces: ['apps/*'], rules: [['@a/*', { isAllowed: true }]] },
+        { workspaces: ['apps/web'], rules: [['@a/b', { why: 'Not here.' }]] }
+      ]
+    }
+    const { refusals } = judge(
+      createDependencies(['@a/b', '@a/c']),
+      book,
+      readNewest
+    )
+
+    expect(refusals).toMatchObject([
+      { name: '@a/b', allowedIn: ['apps/api'] },
+      { name: '@a/c', allowedIn: [] }
+    ])
+  })
+
+  it('forgets the reason of a block that a replacement takes over', () => {
+    const rules = addRules(new Map([['lodash', { why: 'Write it.' }]]), [
+      ['lodash', { use: 'es-toolkit' }]
+    ])
+
+    expect(rules.get('lodash')).toStrictEqual({ use: 'es-toolkit' })
   })
 
   it('refuses in one workspace alone what its override blocks', () => {

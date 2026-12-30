@@ -2,6 +2,7 @@ import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { CONFIG_FILES, findConfigFile } from '#src/project/find-folders.ts'
 import { matchIsRecord } from '#src/project/manifest.ts'
+import { readWorkspaces } from '#src/project/workspaces.ts'
 import { type LoadOptions, readList, readRecommended } from './lists.ts'
 import { parseConfig } from './parse-config.ts'
 import { addRules, type RuleBook } from './rule-book.ts'
@@ -46,9 +47,15 @@ export const loadRules = async (
     return readList(name, projectDir, options)
   })
 
+  const { folders: workspaces } =
+    config.overrides.length === 0
+      ? { folders: [] }
+      : await readWorkspaces(projectDir)
+
   return {
     rules: addRules(new Map(), [...facts, ...shared, ...config.rules]),
     overrides: config.overrides,
+    workspaces,
     known:
       config.newPackages === 'ask' ? new Set(['plutot', ...followed]) : null
   }

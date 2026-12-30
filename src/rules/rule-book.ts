@@ -1,8 +1,8 @@
 import { posix } from 'node:path'
 import type { Dependency } from '#src/project/dependencies.ts'
-import type { Rule, RuleEntry } from './config.ts'
+import type { Permission, Rule, RuleEntry } from './config.ts'
 
-export type RulesByName = ReadonlyMap<string, Rule | 'allow'>
+export type RulesByName = ReadonlyMap<string, Rule | Permission>
 
 export type Override = {
   workspaces: readonly string[]
@@ -12,14 +12,27 @@ export type Override = {
 export type RuleBook = {
   rules: RulesByName
   overrides?: readonly Override[]
+  workspaces?: readonly string[]
   known?: ReadonlySet<string> | null
 }
 
-const replaceRule = (
-  { builtIn: _builtIn, needs: _needs, otherwise: _otherwise, ...kept }: Rule,
-  { use, ...rule }: Rule
-): Rule => {
-  return use === undefined ? rule : { ...kept, use, ...rule }
+export const matchIsPermission = (
+  rule: Rule | Permission | undefined
+): rule is Permission => {
+  return rule !== undefined && 'isAllowed' in rule
+}
+
+const replaceRule = (known: Rule, rule: Rule): Rule => {
+  const { why, source, allowFrom } = known
+
+  return rule.use === undefined || known.use === undefined
+    ? rule
+    : {
+        ...(why !== undefined && { why }),
+        ...(source !== undefined && { source }),
+        ...(allowFrom !== undefined && { allowFrom }),
+        ...rule
+      }
 }
 
 export const addRules = (
@@ -32,7 +45,7 @@ export const addRules = (
     const known = merged.get(name)
     merged.set(
       name,
-      rule === 'allow' || known === 'allow' || known === undefined
+      known === undefined || matchIsPermission(rule) || matchIsPermission(known)
         ? rule
         : replaceRule(known, rule)
     )
@@ -41,7 +54,11 @@ export const addRules = (
   return merged
 }
 
-const matchWorkspace = (pattern: string, workspace: string) => {
+export const matchWorkspace = (pattern: string, workspace: string) => {
+  if (/^\*{1,2}$/u.test(pattern)) {
+    return true
+  }
+
   const folder = posix.join(pattern).replace(/\/(?:\*{1,2})?$/u, '')
 
   return /\/\*{1,2}$/u.test(pattern)
@@ -53,7 +70,7 @@ const toScope = (name: string) => {
   return `${name.split('/')[0]}/*`
 }
 
-export const readRulesOf = (
+const mergeRulesOf = (
   { rules, overrides = [] }: RuleBook,
   workspace: string
 ) => {
@@ -68,23 +85,31 @@ export const readRulesOf = (
   return entries.length === 0 ? rules : addRules(rules, entries)
 }
 
+const RULES_OF_WORKSPACES = new WeakMap<RuleBook, Map<string, RulesByName>>()
+
+export const readRulesOf = (book: RuleBook, workspace: string) => {
+  const byWorkspace =
+    RULES_OF_WORKSPACES.get(book) ?? new Map<string, RulesByName>()
+  const rules = byWorkspace.get(workspace) ?? mergeRulesOf(book, workspace)
+  byWorkspace.set(workspace, rules)
+  RULES_OF_WORKSPACES.set(book, byWorkspace)
+
+  return rules
+}
+
 export const findRule = ({ name }: Dependency, rules: RulesByName) => {
   return rules.get(name) ?? rules.get(toScope(name))
 }
 
 export const matchIsAllowed = ({ name }: Dependency, rules: RulesByName) => {
-  return rules.get(name) === 'allow' || rules.get(toScope(name)) === 'allow'
+  return (
+    matchIsPermission(rules.get(name)) ||
+    matchIsPermission(rules.get(toScope(name)))
+  )
 }
 
-export const listWhereAllowed = (
-  { name }: Dependency,
-  { overrides = [] }: RuleBook
-) => {
-  return overrides.flatMap(({ workspaces, rules }) => {
-    return rules.some(([key, rule]) => {
-      return rule === 'allow' && (key === name || key === toScope(name))
-    })
-      ? workspaces
-      : []
+export const listWhereAllowed = (dependency: Dependency, book: RuleBook) => {
+  return (book.workspaces ?? []).filter((workspace) => {
+    return matchIsPermission(findRule(dependency, readRulesOf(book, workspace)))
   })
 }

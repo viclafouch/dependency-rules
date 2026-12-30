@@ -9,6 +9,7 @@ import { matchIsApproved, NOT_APPROVED } from './new-packages.ts'
 import {
   findRule,
   listWhereAllowed,
+  matchIsPermission,
   readRulesOf,
   type RuleBook
 } from './rule-book.ts'
@@ -64,7 +65,7 @@ export const judge = (
   for (const dependency of dependencies) {
     const rule = findRule(dependency, readRulesOf(book, dependency.workspace))
     const answer =
-      rule === undefined || rule === 'allow'
+      rule === undefined || matchIsPermission(rule)
         ? 'free'
         : applyRule(dependency, rule, readTarget)
     const refuse = (reason: Rule) => {
@@ -79,7 +80,11 @@ export const judge = (
       refuse(answer)
     } else if (answer !== 'approved' && !matchIsApproved(dependency, book)) {
       refuse(NOT_APPROVED)
-    } else if (answer === 'later' && typeof rule === 'object') {
+    } else if (
+      answer === 'later' &&
+      rule !== undefined &&
+      !matchIsPermission(rule)
+    ) {
       later.push({ ...dependency, rule })
     }
   }
@@ -87,7 +92,7 @@ export const judge = (
   return { refusals, later }
 }
 
-const removeInvisible = (text: string) => {
+export const removeInvisible = (text: string) => {
   return text.replaceAll(/[\p{Cc}\p{Cf}]+/gu, ' ')
 }
 

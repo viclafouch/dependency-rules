@@ -16,6 +16,9 @@ export default defineConfig({
     '@acme/*': 'We are leaving these.'
   },
 
-  // Let it in, whatever another rule says
-  allow: ['@acme/icons', 'ts-node']
+  // Let it in, although another rule refuses it
+  allow: [
+    '@acme/icons',
+    { name: 'ts-node', why: 'NestJS needs it.' }
+  ]
 })
