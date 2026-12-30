@@ -2,6 +2,7 @@ export type Version = { major: number; minor: number }
 
 export const OLDEST_VERSION = { major: 0, minor: 0 } as const satisfies Version
 
+const WHOLE_LINE = /^=?\s*v?\d+(?:\.[x*])*$/iu
 const FIRST_VERSION = /^[^\d<]*(?<major>\d+)(?:\.(?<minor>\d+))?/u
 
 export const parseVersion = (
@@ -24,13 +25,15 @@ export const compareVersions = (first: Version, second: Version) => {
     : first.major - second.major
 }
 
-const parseVersions = (range: string, minorWhenMissing: number) => {
+const parseVersions = (range: string, minorOfWholeLine: number) => {
   return range
     .split('||')
     .flatMap((text) => {
+      const minor = WHOLE_LINE.test(text.trim()) ? minorOfWholeLine : 0
+
       return text.trim().startsWith('<')
         ? OLDEST_VERSION
-        : (parseVersion(text, minorWhenMissing) ?? [])
+        : (parseVersion(text, minor) ?? [])
     })
     .toSorted(compareVersions)
 }

@@ -1,9 +1,14 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { type Dependency, readDependencies } from './dependencies.ts'
+import {
+  type Dependency,
+  readDependencies,
+  type ReadCatalogVersion
+} from './dependencies.ts'
 import { git, readRevisions } from './git.ts'
 import { findRepositoryDir } from './load-rules.ts'
 import { parseTolerantly, readManifest } from './manifest.ts'
+import { readCatalogs } from './workspaces.ts'
 
 export const EVERY_MANIFEST = ':(top,glob)**/package.json'
 
@@ -18,6 +23,12 @@ type Departure = Dependency & {
 
 type Arrival = Pick<Departure, 'owner' | 'neighbours'> & {
   dependency: Dependency
+}
+
+type LastCommit = {
+  projectDir: string
+  commit: string
+  readCommittedVersion: ReadCatalogVersion | null
 }
 
 const describeOwner = (manifest: Manifest) => {
@@ -99,10 +110,16 @@ const listHiddenBySparseCheckout = async (projectDir: string) => {
 }
 
 const listDepartures = async (
-  projectDir: string,
-  commit: string,
+  { projectDir, commit, readCommittedVersion }: LastCommit,
   arrivals: readonly Dependency[]
 ) => {
+  const readVersionNow = await readCatalogs(projectDir)
+  const readVersionThen: ReadCatalogVersion = (name, catalogName) => {
+    return (
+      readCommittedVersion?.(name, catalogName) ||
+      readVersionNow(name, catalogName)
+    )
+  }
   const repositoryDir = findRepositoryDir(projectDir)
   const committed = await readRevisions(
     projectDir,
@@ -117,12 +134,14 @@ const listDepartures = async (
     }
 
     const manifest = parseTolerantly(text)
-    const linesNow = readDependencies(now.manifest, '.')
-    const left = readDependencies(manifest, '.').filter((line) => {
-      return !linesNow.some((lineNow) => {
-        return matchIsSameLine(line, lineNow)
-      })
-    })
+    const linesNow = readDependencies(now.manifest, '.', readVersionNow)
+    const left = readDependencies(manifest, '.', readVersionThen).filter(
+      (line) => {
+        return !linesNow.some((lineNow) => {
+          return matchIsSameLine(line, lineNow)
+        })
+      }
+    )
     const byName = new Map(
       left.map((line) => {
         return [line.name, line]
@@ -148,12 +167,6 @@ const listDepartures = async (
   return departures.filter(({ path }) => {
     return !hidden.has(path)
   })
-}
-
-const toKeys = ({ alias, name, specifier }: Dependency) => {
-  return specifier.startsWith('catalog:')
-    ? [name, `${alias}@${specifier}`]
-    : [name]
 }
 
 const findSameOwner = (
@@ -206,23 +219,18 @@ const toLine = ({ dependency: { workspace, name } }: Arrival) => {
 
 export const dropMoved = async (
   dependencies: readonly Dependency[],
-  projectDir: string,
-  commit: string
+  lastCommit: LastCommit
 ) => {
-  const found = await listDepartures(projectDir, commit, dependencies)
+  const found = await listDepartures(lastCommit, dependencies)
   const departures = new Set(
     found.toSorted((one, other) => {
       return Number(other.isFileGone) - Number(one.isFileGone)
     })
   )
-  const byKey = Map.groupBy(
-    listArrivals(dependencies, projectDir).flatMap((arrival) => {
-      return toKeys(arrival.dependency).map((key) => {
-        return { key, arrival }
-      })
-    }),
-    ({ key }) => {
-      return key
+  const byName = Map.groupBy(
+    listArrivals(dependencies, lastCommit.projectDir),
+    ({ dependency }) => {
+      return dependency.name
     }
   )
 
@@ -230,14 +238,13 @@ export const dropMoved = async (
 
   for (const findOrigin of [findSameOwner, findClosest]) {
     for (const departure of departures) {
-      const candidates = toKeys(departure)
-        .flatMap((key) => {
-          return byKey.get(key) ?? []
+      const candidates = byName.get(departure.name) ?? []
+      const arrival = findOrigin(
+        departure,
+        candidates.filter((candidate) => {
+          return !moved.has(toLine(candidate))
         })
-        .flatMap(({ arrival }) => {
-          return moved.has(toLine(arrival)) ? [] : [arrival]
-        })
-      const arrival = findOrigin(departure, candidates)
+      )
 
       if (arrival !== undefined) {
         departures.delete(departure)

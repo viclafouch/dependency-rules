@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { type Dependency, listDependencies } from '../src/dependencies.ts'
 import { keepNew, readCommitted } from '../src/history.ts'
 import { readLockedDependencies } from '../src/locked.ts'
-import { createTestFolder } from './temporary-folder.ts'
+import { createTestFolder, writeFiles } from './temporary-folder.ts'
 
 const listNames = async (files: Readonly<Record<string, string>>) => {
   const { dependencies } = await listDependencies(createTestFolder(files))
@@ -31,6 +31,10 @@ const listNew = async (
       return []
     }
   })
+}
+
+const createYaml = (specifier: string) => {
+  return `packages: ['apps/*']\ncatalog: { dates: '${specifier}' }`
 }
 
 const git = (folder: string, args: readonly string[]) => {
@@ -84,6 +88,14 @@ describe(listDependencies, () => {
           '{"dependencies":{"moment":"npm:2.0.0","dayjs":"npm:~1.0.0","7z":"npm:7zip-min@1"}}'
       },
       ['.: moment', '.: dayjs', '.: 7zip-min']
+    ],
+    [
+      'the name of a package that comes from an SSH address',
+      {
+        'package.json':
+          '{"dependencies":{"moment":"git@github.com:moment/moment.git","dayjs":"git@github-work:iamkun/dayjs.git","ms":"acme@git.acme.com:ms.git"}}'
+      },
+      ['.: moment', '.: dayjs', '.: ms']
     ]
   ])('reads %s', async (_title, files, names) => {
     await expect(listNames(files)).resolves.toStrictEqual(names)
@@ -179,6 +191,98 @@ describe(keepNew, () => {
       { alias: 'dates', name: 'moment', workspace: '.', specifier: 'catalog:a' }
     ])
   })
+
+  it('sees that a catalog now names another package for a workspace that moves', async () => {
+    const folder = createTestFolder({
+      'package.json': '{}',
+      'apps/old/package.json': '{"dependencies":{"dates":"catalog:"}}',
+      'pnpm-workspace.yaml': createYaml('npm:dayjs@1')
+    })
+    git(folder, ['init', '-q'])
+    git(folder, ['add', '-A'])
+    git(folder, ['commit', '-qm', 'base'])
+    git(folder, ['mv', 'apps/old', 'apps/new'])
+    const { dependencies } = await listDependencies(folder)
+    const moved = await listNew(dependencies, folder)
+    writeFileSync(
+      join(folder, 'pnpm-workspace.yaml'),
+      createYaml('npm:moment@2')
+    )
+    const { dependencies: changed } = await listDependencies(folder)
+
+    expect(moved).toStrictEqual([])
+    await expect(listNew(changed, folder)).resolves.toStrictEqual([
+      {
+        alias: 'dates',
+        name: 'moment',
+        workspace: 'apps/new',
+        specifier: 'catalog:'
+      }
+    ])
+  })
+
+  it('sees a new workspace beside one whose catalog has another name', async () => {
+    const folder = createTestFolder({
+      'package.json': '{}',
+      'apps/web/package.json': '{"dependencies":{"dates":"catalog:"}}',
+      'pnpm-workspace.yaml': createYaml('npm:moment@2')
+    })
+    git(folder, ['init', '-q'])
+    git(folder, ['add', '-A'])
+    git(folder, ['commit', '-qm', 'base'])
+    writeFiles(folder, {
+      'apps/new/package.json': '{"dependencies":{"dates":"catalog:x"}}',
+      'apps/web/package.json': '{"dependencies":{"dates":"catalog:x"}}',
+      'pnpm-workspace.yaml':
+        "packages: ['apps/*']\ncatalogs: { x: { dates: 'npm:moment@2' } }"
+    })
+    const { dependencies } = await listDependencies(folder)
+
+    await expect(listNew(dependencies, folder)).resolves.toStrictEqual([
+      {
+        alias: 'dates',
+        name: 'moment',
+        workspace: 'apps/new',
+        specifier: 'catalog:x'
+      }
+    ])
+  })
+
+  it('goes on when it cannot read the catalogs that pnpm can', async () => {
+    const folder = createTestFolder({
+      'package.json': '{}',
+      'pnpm-workspace.yaml': 'packages: [\n"apps/*"\n]\ncatalog: ['
+    })
+    git(folder, ['init', '-q'])
+    git(folder, ['add', '-A'])
+    git(folder, ['commit', '-qm', 'base'])
+    const dependency = {
+      alias: 'ms',
+      name: 'ms',
+      workspace: 'apps/new',
+      specifier: '2'
+    }
+
+    await expect(listNew([dependency], folder)).resolves.toStrictEqual([
+      dependency
+    ])
+  })
+
+  it('follows a project and its catalog to another folder', async () => {
+    const folder = createTestFolder({
+      'old/package.json': '{}',
+      'old/apps/web/package.json': '{"dependencies":{"dates":"catalog:"}}',
+      'old/pnpm-workspace.yaml': createYaml('npm:moment@2')
+    })
+    git(folder, ['init', '-q'])
+    git(folder, ['add', '-A'])
+    git(folder, ['commit', '-qm', 'base'])
+    git(folder, ['mv', 'old', 'front'])
+    const front = join(folder, 'front')
+    const { dependencies } = await listDependencies(front)
+
+    await expect(listNew(dependencies, front)).resolves.toStrictEqual([])
+  })
 })
 
 describe(readLockedDependencies, () => {
@@ -195,6 +299,16 @@ describe(readLockedDependencies, () => {
         return name
       })
     ).toStrictEqual(['b'])
+  })
+
+  it('reads the package that comes from a registry with a dot in its name', async () => {
+    const folder = createTestFolder({
+      'pnpm-lock.yaml':
+        "importers: { .: { dependencies: { dates: { specifier: 'npm.acme:moment@^2.0.0', version: 'moment@npm.acme:2.0.0' } } } }"
+    })
+    const [locked] = await readLockedDependencies(folder, 'aube')
+
+    expect(locked?.name).toBe('moment')
   })
 
   it('reads nothing in a lockfile that a merge left in conflict', async () => {

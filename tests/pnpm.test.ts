@@ -316,3 +316,29 @@ describe.each([
     expect(output).toMatch(/installed\n$/u)
   })
 })
+
+describe.each([
+  { title: 'with a workspace that has the name of a command', it: defaultIt }
+])('pnpm $title', ({ it }) => {
+  it.for([
+    { folder: 'up', command: 'pnpm --filter up add -D moment' },
+    { folder: 'un', command: 'cd apps && pnpm -C un add -D moment' }
+  ])(
+    'refuses an old optional peer that `$command` adds',
+    async ({ folder, command }, { sandbox }) => {
+      const project = sandbox.copyTemplate(`named-${folder}`)
+      project.write({
+        [`apps/${folder}/package.json`]: JSON.stringify({
+          name: folder,
+          peerDependencies: { moment: '^2.0.0' },
+          peerDependenciesMeta: { moment: { optional: true } }
+        })
+      })
+      await project.run('pnpm install')
+      await project.commit()
+      const { output } = await project.run(command)
+
+      expect(output).toContain(`moment (apps/${folder}) is not used`)
+    }
+  )
+})
