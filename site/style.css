@@ -40,10 +40,6 @@
   }
 }
 
-@view-transition {
-  navigation: auto;
-}
-
 :root {
   color-scheme: light dark;
   --gutter: clamp(1.25rem, 5vw, 5rem);
@@ -1972,11 +1968,5 @@ footer p:last-child {
   .sheet > h2 {
     margin-top: 2rem;
     padding-top: 1.75rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
   }
 }
