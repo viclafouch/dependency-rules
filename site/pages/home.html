@@ -3,9 +3,9 @@
     <div class="pitch">
       <h1>Decide which packages get installed</h1>
       <p class="lede">
-        Write the rule once. When your AI agent, a teammate or you add a package
-        that you refused, the install fails, and the error names what to use
-        instead.
+        A guardrail for your AI agents, and for your team. When one of them adds
+        a package that you refused, the install fails, and the error names what
+        to use instead.
       </p>
       <div class="start">
         <!-- copyPrompt -->
@@ -23,17 +23,20 @@
   <section class="band">
     <div class="intro">
       <h2>Ask for the feature, not for the packages</h2>
-      <p>A prompt can be forgotten. A failed install cannot.</p>
+      <p>
+        An instruction gets lost in a long context. A failed install is a
+        guardrail that holds in every session.
+      </p>
     </div>
     <div class="rewrite">
-      <div>
-        <h3>Without plutot, in every session</h3>
-        <!-- promptWithout -->
+      <div class="before">
+        <h3>Before: you repeat the packages in every prompt</h3>
+        <!-- promptBefore -->
       </div>
-      <div>
-        <h3>With plutot</h3>
-        <!-- promptWith -->
-        <h3>The rest is in <code>plutot.config.ts</code>, once</h3>
+      <div class="after">
+        <h3>After: you ask for the feature</h3>
+        <!-- promptAfter -->
+        <h4>The rules are in one file, <code>plutot.config.ts</code></h4>
         <!-- shortConfig -->
       </div>
     </div>
@@ -54,8 +57,8 @@
     <div class="intro">
       <h2>Not this one, rather that one</h2>
       <p>
-        Your agent learned from yesterday. These work today, and most of them
-        need no package at all.
+        The knowledge of a model stops at its training cutoff. These work today,
+        and most of them need no package at all.
       </p>
     </div>
     <!-- swaps -->

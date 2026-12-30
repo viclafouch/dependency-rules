@@ -1,13 +1,20 @@
-const FEATURE = 'Add a page to book a room.'
-
-export const PROMPT_WITH = [FEATURE] as const
-export const PROMPT_WITHOUT = [
-  FEATURE,
+const FEATURES = [
+  'Add a page to book a room.',
+  'Now add a page to cancel a booking.'
+] as const
+const PACKAGES = [
   'For the dates, use <b>Temporal</b>, not <b>moment</b>.',
   'For the requests, use <b>fetch</b>, not <b>axios</b>.',
   'For the styles, use <b>Tailwind</b>, not <b>styled-components</b>.',
   'Check that each library is still maintained.'
 ] as const
+
+export const PROMPTS_AFTER = FEATURES.map((feature) => {
+  return [feature]
+})
+export const PROMPTS_BEFORE = FEATURES.map((feature) => {
+  return [feature, ...PACKAGES]
+})
 
 const STEPS = [
   {
@@ -28,7 +35,7 @@ const STEPS = [
   },
   {
     title: 'A refusal stops it',
-    text: 'The install fails, and says what to use. You, or your agent, go on with that.',
+    text: 'The install fails, and says what to use. Your agent reads it and corrects itself, with no new prompt.',
     screen: [
       '<span class="refused">✗ moment is not used here.</span>',
       '<span class="instead">Use instead: Temporal</span>'

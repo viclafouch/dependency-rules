@@ -25,8 +25,8 @@ import { FONT_FILES } from './site/fonts.ts'
 import {
   printDiff,
   printSteps,
-  PROMPT_WITH,
-  PROMPT_WITHOUT
+  PROMPTS_AFTER,
+  PROMPTS_BEFORE
 } from './site/home.ts'
 import {
   escapeHtml,
@@ -43,7 +43,7 @@ import {
   printHeroCommand
 } from './site/managers.ts'
 import { printSwaps, SHORT_SWAPS } from './site/swaps.ts'
-import { printPrompt, printTerminal } from './site/terminal.ts'
+import { printPrompts, printTerminal } from './site/terminal.ts'
 import opinionated from './viclafouch/opinionated.json' with { type: 'json' }
 
 type Page = {
@@ -185,7 +185,7 @@ const home: Page = {
   folder: '',
   title: 'plutot: decide which packages get installed',
   description:
-    'Write the rule once. When your AI agent or a teammate adds a package that you refused, the install fails and names the one to use instead. With npm, pnpm, Bun and aube.',
+    'A guardrail for your AI agents and your team: add a package that you refused, and the install fails and names the one to use instead. With npm, pnpm, Bun and aube.',
   markdown: guide,
   html: fill(readSite('pages/home.html'), {
     copyPrompt: printCopyButton(PROMPT, 'Copy the audit prompt', 'main'),
@@ -193,8 +193,8 @@ const home: Page = {
     heroCommand: printHeroCommand(),
     closingCommand: printHeroCommand(),
     diff: printDiff(),
-    promptWith: printPrompt(PROMPT_WITH),
-    promptWithout: printPrompt(PROMPT_WITHOUT),
+    promptAfter: printPrompts(PROMPTS_AFTER),
+    promptBefore: printPrompts(PROMPTS_BEFORE),
     steps: printSteps(),
     opinionatedCount: String(Object.keys(opinionated.rules).length),
     recommendedCount: String(Object.keys(recommended.rules).length),

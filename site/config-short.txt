@@ -5,6 +5,8 @@ export default defineConfig({
   extends: ['recommended'],
   rules: {
     axios: { use: 'fetch' },
-    'styled-components': { use: 'Tailwind' }
+    'styled-components': {
+      use: 'Tailwind'
+    }
   }
 })

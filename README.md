@@ -10,7 +10,7 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/npm/l/plutot?color=1f2650"></a>
 </p>
 
-**Decide which packages get installed.** You write the rule once. When your AI agent, a teammate or you add a package that you refused, the install fails, and the error names the one to use instead:
+**Decide which packages get installed.** A guardrail for your AI agents, and for your team. When one of them adds a package that you refused, the install fails, and the error names the one to use instead:
 
 ```diff
 $ npm install moment   # in a project on Node.js 26 and the browsers of 2026
@@ -21,7 +21,7 @@ $ npm install moment   # in a project on Node.js 26 and the browsers of 2026
     Source: https://momentjs.com/news/
 ```
 
-A prompt can be forgotten, *a failed install cannot*. You ask your agent for the feature, and not for the packages.
+An instruction can get lost in a long context, *a failed install cannot*. Prompt for the feature, and leave the packages to the guardrail.
 
 It also **cleans**: it reads which Node.js and which browsers you support, and tells you the packages that they made useless.
 

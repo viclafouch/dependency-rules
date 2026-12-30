@@ -8,6 +8,7 @@
     "bun",
     "config",
     "dependencies",
+    "guardrails",
     "install",
     "npm",
     "pnpm",

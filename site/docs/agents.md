@@ -1,6 +1,6 @@
 # Set up your AI agent
 
-An instruction can be forgotten, *a failed install cannot*. The refusal shows in the terminal, where every agent already looks, so a refusal needs no setup.
+A rule in `AGENTS.md` can get lost in a long context, *a failed install cannot*. The refusal is a **guardrail** in the loop of the agent: it reads the error in the terminal, corrects itself, and goes on. This part needs no setup.
 
 <!-- agents -->
 
@@ -41,4 +41,4 @@ pnpm approve plutot
 
 ## Why there is no MCP server
 
-An agent already has a terminal. One command gives it the same answer, with nothing to run in the background.
+An agent already has a terminal. One command gives it the same answer, with nothing to run in the background, and no tool definition to fill its context.
