@@ -9,7 +9,6 @@ One line refuses a package, one line lets it in. These lines are your **rules**,
 | List | What is in it |
 | ---- | ------------- |
 | `recommended` | **Facts.** A package that is deprecated, abandoned, renamed, or built into the platform. `init` turns it on |
-| `viclafouch/opinionated` | **The opinion of one person**, the author of plutot: what is native first, then TanStack, then tools written in :rust: Rust. Off until you ask for it |
 | `@your-team/plutot-config` | **Your opinion**, in a package that all your projects follow. [Share your rules](https://viclafouch.github.io/plutot/docs/share/) |
 
 Turn a list on by its name, in `extends`:
@@ -18,17 +17,14 @@ Turn a list on by its name, in `extends`:
 export default defineConfig({
   extends: [
     'recommended',
-    'viclafouch/opinionated'
+    '@your-team/plutot-config'
   ]
 })
 ```
 
 A list wins over the one before it, and your own rules win over them all. [See every package](https://viclafouch.github.io/plutot/packages/).
 
-> [!NOTE]
-> Many packages that `viclafouch/opinionated` replaces are excellent. It says what the author picks, and not what is good or bad.
-
-The two lists of plutot change when you update it. Add `@latest`, as in `recommended@latest`, to download one again each time a new package comes in.
+`recommended` changes when you update plutot. Add `@latest`, as in `recommended@latest`, to download it again each time a new package comes in.
 
 ## What makes a fact
 
@@ -42,7 +38,10 @@ A rule speaks of the *latest* versions. When the replacement came with a version
 
 The replacement has to hold too: maintained, not deprecated, and with no known security hole.
 
-*Faster*, *smaller* and *nicer* are good reasons, and people argue about them. They make an **opinion**, so they go to `viclafouch/opinionated`.
+*Faster*, *smaller* and *nicer* are good reasons, and people argue about them. They make an **opinion**, so they belong in *your* rules, or in [the list of your team](https://viclafouch.github.io/plutot/docs/share/).
+
+> [!CAUTION]
+> plutot also ships `viclafouch/opinionated`, **the taste of its author, and not advice**. It is off, and it refuses excellent packages only because one person likes another one. Nobody should choose a library for that reason. [Read it](https://viclafouch.github.io/plutot/viclafouch/opinionated.json) out of curiosity, then write your own.
 
 ## What a rule can say
 

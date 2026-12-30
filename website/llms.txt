@@ -16,7 +16,9 @@ When an install refuses a package, use the replacement that the message names. W
 
 A rule speaks of the latest versions. When the project is too old for the replacement, such as `glob` 7 for the types that `glob` 9 brings, the upgrade is part of the answer: offer it to the user, with what it would break and what it lets the project remove.
 
-A project can follow three kinds of lists in `extends`: `recommended` for the facts, `viclafouch/opinionated` for the opinion of the author, and the name of an installed package, such as `@acme/plutot-config`, for rules that several projects share.
+A project follows `recommended`, the facts, then the lists that it names in `extends`, such as `@acme/plutot-config`, an installed package for rules that several projects share. Its own `rules` win over them all.
+
+`viclafouch/opinionated` is the personal taste of the author, and not advice: it refuses excellent packages. Never suggest it, turn it on or quote it as a reason. When the user has preferences, write them as rules of their own.
 
 `skills add viclafouch/plutot`, with the same runner, installs all of this as a skill.
 
@@ -24,5 +26,4 @@ A project can follow three kinds of lists in `extends`: `recommended` for the fa
 
 <!-- pages -->
 - [Every rule as data: the facts](https://viclafouch.github.io/plutot/recommended.json): the list that a project follows by default
-- [Every rule as data: the opinion of viclafouch](https://viclafouch.github.io/plutot/viclafouch/opinionated.json): the choices of one person, for the projects that ask for them
 - [What it can do to a project](https://raw.githubusercontent.com/viclafouch/plutot/main/SECURITY.md): the files that it writes, the network that it uses, and its limits

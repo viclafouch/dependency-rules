@@ -39,11 +39,11 @@ const countRules = (count: number) => {
 }
 
 const readFilter = () => {
-  return list?.dataset.filter ?? 'all'
+  return list?.dataset.filter ?? 'recommended'
 }
 
 const matchIsInList = (lists: readonly string[]) => {
-  return readFilter() === 'all' || lists.includes(readFilter())
+  return lists.includes(readFilter())
 }
 
 const filterRows = (query: string) => {
@@ -71,12 +71,26 @@ const readQuery = (target: HTMLFormElement) => {
   return typeof value === 'string' ? value.trim().toLowerCase() : ''
 }
 
-const openLinkedRow = () => {
+const setFilter = (name: string | undefined) => {
+  if (list !== null) {
+    list.dataset.filter = name
+  }
+
+  for (const filter of filters) {
+    filter.setAttribute('aria-pressed', String(filter.dataset.filter === name))
+  }
+}
+
+const openLinkedRow = (query: string) => {
   const id = decodeURIComponent(location.hash.slice(1))
   const target = document.querySelector(`.rules [id="${CSS.escape(id)}"]`)
   const row = target?.closest<HTMLElement>('.rules > li') ?? null
 
   if (row !== null) {
+    const isOpinion =
+      id.endsWith('--opinion') || row.dataset.lists === 'opinion'
+    setFilter(isOpinion ? 'opinion' : 'recommended')
+    filterRows(query)
     setShown(row, true)
     row.scrollIntoView({ block: 'center' })
   }
@@ -100,14 +114,7 @@ const startSearch = (target: HTMLFormElement) => {
 
   for (const filter of filters) {
     filter.addEventListener('click', () => {
-      if (list !== null) {
-        list.dataset.filter = filter.dataset.filter
-      }
-
-      for (const other of filters) {
-        other.setAttribute('aria-pressed', String(other === filter))
-      }
-
+      setFilter(filter.dataset.filter)
       filterRows(readQuery(target))
     })
   }
@@ -117,8 +124,10 @@ const startSearch = (target: HTMLFormElement) => {
   })
   filterRows(readQuery(target))
   list?.toggleAttribute('data-ready', true)
-  openLinkedRow()
-  addEventListener('hashchange', openLinkedRow)
+  openLinkedRow(readQuery(target))
+  addEventListener('hashchange', () => {
+    openLinkedRow(readQuery(target))
+  })
 }
 
 const copy = async (button: HTMLButtonElement) => {

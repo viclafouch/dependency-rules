@@ -6,7 +6,7 @@ import { escapeHtml } from './html.ts'
 
 type List = 'recommended' | 'opinion'
 
-const LABELS = { recommended: 'Recommended', opinion: 'Opinion' } as const
+const LABELS = { recommended: 'Recommended', opinion: 'Not advice' } as const
 const REASONS = {
   stopped: 'Its author moved on',
   platform: 'Built into the platform',
@@ -76,7 +76,7 @@ const NAMES = [...new Set([...FACTS.keys(), ...OPINIONS.keys()])].toSorted(
   }
 )
 
-export const COUNT = String(NAMES.length)
+export const COUNT = String(FACTS.size)
 
 const readReason = (name: string, { builtIn, why = '' }: Rule): Reason => {
   if (builtIn) {
@@ -115,10 +115,10 @@ const describeKind = (list: List, name: string, rule: Rule) => {
   }
 
   if (FACTS.has(name)) {
-    return 'Replaces the fact once you turn it on'
+    return 'The taste of the author, over the fact'
   }
 
-  return rule.builtIn ? 'Native first' : 'A preference'
+  return 'The taste of the author'
 }
 
 const printAdvice = (list: List, name: string, rule: Rule) => {
@@ -180,13 +180,13 @@ const countReasons = () => {
     })
 }
 
-const printInMarkdown = (rules: ReadonlyMap<string, Rule>, list: List) => {
-  return [...rules]
+const printFactsInMarkdown = () => {
+  return [...FACTS]
     .map(([name, rule]) => {
       const { use, why, source } = rule
       const details = [why, describeStart(rule)].filter(Boolean).join(' ')
 
-      return `- Instead of \`${name}\`: ${use}. ${describeKind(list, name, rule)}. ${details} [Source](${source})`
+      return `- Instead of \`${name}\`: ${use}. ${REASONS[readReason(name, rule)]}. ${details} [Source](${source})`
     })
     .join('\n')
 }
@@ -194,7 +194,7 @@ const printInMarkdown = (rules: ReadonlyMap<string, Rule>, list: List) => {
 export const PACKAGES = {
   parts: {
     count: COUNT,
-    facts: String(FACTS.size),
+    facts: COUNT,
     opinions: String(OPINIONS.size),
     reasons: countReasons()
       .map(({ count, label }) => {
@@ -205,16 +205,8 @@ export const PACKAGES = {
   },
   markdown: `# Find a replacement
 
-plutot knows ${COUNT} packages, in two lists.
+plutot knows ${COUNT} packages. These are facts, on by default.
 
-## Recommended: facts, on by default
-
-${printInMarkdown(FACTS, 'recommended')}
-
-## Opinions: the choices of viclafouch, off by default
-
-These packages work. The author of plutot picks another one: what is native first, then TanStack, then tools written in Rust. Add \`viclafouch/opinionated\` to \`extends\` to follow them.
-
-${printInMarkdown(OPINIONS, 'opinion')}
+${printFactsInMarkdown()}
 `
 }

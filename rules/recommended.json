@@ -180,7 +180,7 @@
           "safari": "13.4"
         }
       },
-      "why": "It is built into every browser, so the polyfill only adds weight.",
+      "why": "It is built into every browser, so the polyfill only adds weight. Keep it for tests in jsdom, which lacks it.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver"
     },
     "@material-ui/core": {
@@ -1136,7 +1136,7 @@
     },
     "css-loader": {
       "use": "the native CSS of the bundler",
-      "why": "It is deprecated: webpack reads CSS by itself since version 5.109.",
+      "why": "It is deprecated: webpack reads CSS by itself since version 5.109. Keep it for Shakapacker, which asks for it.",
       "source": "https://webpack.js.org/guides/native-css/"
     },
     "css-minimizer-webpack-plugin": {
@@ -1806,11 +1806,6 @@
       "why": "Next.js does it itself since version 13.1, and this package is deprecated.",
       "source": "https://nextjs.org/docs/app/api-reference/config/next-config-js/transpilePackages"
     },
-    "ng-packagr": {
-      "use": "the library builder of @angular/build, from version 22.3",
-      "why": "It is deprecated. The CLI of Angular builds a library by itself.",
-      "source": "https://www.npmjs.com/package/ng-packagr"
-    },
     "node-abort-controller": {
       "use": "AbortController",
       "builtIn": true,
@@ -2211,7 +2206,7 @@
           "safari": "13.4"
         }
       },
-      "why": "It is built into every browser, so the polyfill only adds weight.",
+      "why": "It is built into every browser, so the polyfill only adds weight. Keep it for tests in jsdom, which lacks it.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver"
     },
     "rolldown-vite": {
@@ -2322,7 +2317,7 @@
     },
     "style-loader": {
       "use": "the native CSS of the bundler, with exportType: \"style\"",
-      "why": "It is deprecated: webpack puts the CSS in the page by itself since version 5.109. Keep it for its insert and attributes options.",
+      "why": "It is deprecated: webpack puts the CSS in the page by itself since version 5.109. Keep it for its insert and attributes options, or for Shakapacker.",
       "source": "https://webpack.js.org/guides/native-css/"
     },
     "subscriptions-transport-ws": {
@@ -2334,37 +2329,6 @@
       "use": "workbox-build",
       "why": "It is deprecated. Google continued the work in Workbox.",
       "source": "https://www.npmjs.com/package/sw-precache"
-    },
-    "tailwindcss-animate": {
-      "use": "tw-animate-css",
-      "needs": {
-        "browsers": {
-          "chrome": "111",
-          "firefox": "128",
-          "safari": "16.4"
-        }
-      },
-      "why": "shadcn/ui deprecated the first one for the second, which is made for Tailwind 4.",
-      "source": "https://ui.shadcn.com/docs/tailwind-v4"
-    },
-    "temporal-polyfill": {
-      "use": "Temporal",
-      "builtIn": true,
-      "needs": {
-        "node": "26",
-        "browsers": {
-          "chrome": "144",
-          "firefox": "139",
-          "safari": "27.3"
-        }
-      },
-      "why": "Temporal is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for FullCalendar 7 or Schedule-X, which ask for it.",
-      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal"
-    },
-    "terser-webpack-plugin": {
-      "use": "minimizer-webpack-plugin",
-      "why": "It was renamed, as it now minifies CSS and HTML too. Its authors recommend the new name, from webpack 5 on.",
-      "source": "https://github.com/webpack/minimizer-webpack-plugin"
     },
     "text-encoding": {
       "use": "TextEncoder and TextDecoder",

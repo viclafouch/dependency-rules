@@ -150,20 +150,22 @@ A project follows lists, then its own rules. The last one wins.
 | List | What is in it |
 | --- | --- |
 | [`recommended`](rules/recommended.json) | **Facts** that everybody can check: deprecated, abandoned, renamed, or built into the platform. On by default |
-| [`viclafouch/opinionated`](rules/viclafouch/opinionated.json) | **My opinion**, off by default: native first, then TanStack, then tools written in Rust. Many packages that it replaces are excellent |
 | `@acme/plutot-config` | **Yours**: a small package that all your projects follow. [Share your rules](https://viclafouch.github.io/plutot/docs/share/) |
 
-Every rule of the first two has a reason and a source. Keep a package in one folder, refuse a whole scope, or lift a rule:
+Every rule of `recommended` has a reason and a source. Keep a package in one folder, refuse a whole scope, or lift a rule:
 
 ```ts
 rules: {
   moment: { allowIn: ['apps/legacy'] },
-  '@radix-ui/*': { use: '@base-ui/react' },
+  '@acme-legacy/*': { use: '@acme/ui' },
   'ts-node': 'off'
 }
 ```
 
 [Everything that a rule can say](https://viclafouch.github.io/plutot/docs/rules/)
+
+> [!WARNING]
+> **[`viclafouch/opinionated`](rules/viclafouch/opinionated.json) is my taste, and not advice.** It is off, and it refuses excellent packages only because I like another one. I am nobody to tell you which library is better. Read it out of curiosity, then write [your own list](https://viclafouch.github.io/plutot/docs/share/).
 
 ## Good to know
 

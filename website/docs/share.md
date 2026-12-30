@@ -57,7 +57,3 @@ A new rule blocks no install: the packages that a project already has stay, and 
 
 > [!WARNING]
 > The list has to be installed, and named in the dev dependencies of the project. On a fresh clone, run a plain install before you add a package. In your CI, install the dependencies before `plutot check`.
-
-## Start from an opinion
-
-`viclafouch/opinionated` is the list of the author of plutot. You can follow it, copy the rules that you like, or read it to see how each reason is written: [here is the file](https://viclafouch.github.io/plutot/viclafouch/opinionated.json).

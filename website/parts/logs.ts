@@ -1,6 +1,5 @@
 import { join } from 'node:path'
 import recommended from '#rules/recommended.json' with { type: 'json' }
-import opinionated from '#rules/viclafouch/opinionated.json' with { type: 'json' }
 import { matchHasNeeds, printNeeds } from '#src/project/needs.ts'
 import { createTargetReader } from '#src/project/target.ts'
 import type { Rule } from '#src/rules/config.ts'
@@ -25,13 +24,13 @@ import { printVersions } from './versions.ts'
 const WEBSITE = join(import.meta.dirname, '..')
 const AUDITED = [
   'moment',
-  'date-fns',
-  'axios',
-  'uuid',
-  'jsdom',
-  'react-textarea-autosize',
   'numeral',
-  'jsonwebtoken'
+  'node-fetch',
+  'lodash.clonedeep',
+  'ts-node',
+  'react-textarea-autosize',
+  'react-beautiful-dnd',
+  'tsup'
 ] as const
 
 const PLATFORMS = [
@@ -42,21 +41,16 @@ const PLATFORMS = [
 ] as const
 const REPLACED_BY_PLATFORM = [
   'numeral',
-  'swiper',
-  'uuid',
-  'tsx',
-  'dotenv',
+  'lodash.clonedeep',
+  'uuidv4',
+  'lodash.groupby',
+  'ts-node',
+  'escape-string-regexp',
   'react-textarea-autosize',
-  'react-tooltip',
   'moment'
 ] as const
 
 const FACTS = new Map(Object.entries<Rule>(recommended.rules))
-export const EVERY_RULE = {
-  ...recommended.rules,
-  ...opinionated.rules
-} satisfies Record<string, Rule>
-const BOTH_LISTS = new Map(Object.entries<Rule>(EVERY_RULE))
 
 const readNewest = createTargetReader(WEBSITE, {
   node: '26',
@@ -84,7 +78,7 @@ export const colorLog = (text: string) => {
 }
 
 export const REFUSAL = `$ npm install moment\n\n${describeRefusals(refuse(['moment']))}`
-export const AUDIT = describeAudit(refuse(AUDITED, BOTH_LISTS))
+export const AUDIT = describeAudit(refuse(AUDITED))
 const DETAIL = /^ {2}(?:Why|Source): /u
 
 const shorten = (text: string) => {
@@ -100,7 +94,7 @@ const shorten = (text: string) => {
 }
 
 const listNames = (names: readonly string[], isBuiltIn: boolean) => {
-  return refuse(names, BOTH_LISTS)
+  return refuse(names)
     .filter(({ rule }) => {
       return (rule.builtIn ?? false) === isBuiltIn
     })
@@ -115,13 +109,13 @@ const OWN_RULES = new Map<string, Rule>([
   ['axios', { use: 'fetch' }],
   ['styled-components', { use: 'Tailwind CSS' }]
 ])
-const OUTGROWN = ['moment', 'dotenv', 'react-textarea-autosize'] as const
+const OUTGROWN = ['moment', 'ts-node', 'react-textarea-autosize'] as const
 const OLD_WEBSITE = [
   'moment',
-  'date-fns',
-  'axios',
-  'swiper',
-  'jsonwebtoken'
+  'node-fetch',
+  'lazysizes',
+  'lodash.clonedeep',
+  'react-query'
 ] as const
 
 const ENDING = ' is not used in this project.'
@@ -158,9 +152,9 @@ export const SESSION = printSession([
     prompt: 'Audit the libraries of my site.',
     steps: [
       ...run('runner', 'plutot check'),
-      ...printResult(shorten(describeAudit(refuse(OLD_WEBSITE, BOTH_LISTS)))),
+      ...printResult(shorten(describeAudit(refuse(OLD_WEBSITE)))),
       ...say(
-        `You can delete ${printList(listNames(OLD_WEBSITE, true))}. Then ${printList(listNames(OLD_WEBSITE, false))} becomes jose. Shall I start?`
+        `You can delete ${printList(listNames(OLD_WEBSITE, true))}. Then ${printList(listNames(OLD_WEBSITE, false))} becomes @tanstack/react-query. Shall I start?`
       )
     ]
   },
@@ -170,7 +164,7 @@ export const SESSION = printSession([
     prompt: 'What could I delete with Node.js 26 and the browsers of today?',
     steps: [
       ...run('runner', 'plutot check --node 26 --browsers "baseline 2026"'),
-      ...printResult(shorten(describeAudit(refuse(OUTGROWN, BOTH_LISTS)))),
+      ...printResult(shorten(describeAudit(refuse(OUTGROWN)))),
       ...say(
         'All three: Node.js and the browsers do their job now. Shall I remove them?'
       )
@@ -189,7 +183,7 @@ const describePlatform = ({ year, node }: (typeof PLATFORMS)[number]) => {
       builtIn,
       needs = {},
       otherwise = ''
-    } = BOTH_LISTS.get(name) ?? {}
+    } = FACTS.get(name) ?? {}
 
     if (builtIn !== true) {
       throw new Error(`No rule says that ${name} is built in`)

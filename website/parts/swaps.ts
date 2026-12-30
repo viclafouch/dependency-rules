@@ -5,42 +5,39 @@ type Rules = Readonly<Record<string, { use?: string }>>
 type Swap = {
   before: readonly [string, string]
   after: string
-  found?: string
   because: string
 }
 
 const SWAPS: readonly Swap[] = [
   {
-    before: ['moment', 'date-fns'],
+    before: ['moment', '@js-temporal/polyfill'],
     after: 'Temporal',
     because: 'The date API of JavaScript itself.'
   },
   {
-    before: ['axios', 'node-fetch'],
+    before: ['node-fetch', 'request'],
     after: 'fetch',
     because: 'Built into Node.js and every browser.'
   },
   {
-    before: ['tsx', 'dotenv'],
+    before: ['ts-node', 'ts-node-dev'],
     after: 'node',
-    because: 'It runs .ts files and reads .env files.'
+    because: 'It runs .ts files by itself.'
   },
   {
-    before: ['@testing-library/react', 'jsdom'],
-    after: 'Vitest browser',
-    found: 'browser mode of Vitest',
-    because: 'The tests run in a real browser.'
+    before: ['numeral', 'accounting'],
+    after: 'Intl.NumberFormat',
+    because: 'It writes prices in every language.'
   },
   {
-    before: ['embla-carousel-react', 'swiper'],
-    after: 'CSS scroll snap',
-    because: 'The browser handles the swipe.'
+    before: ['lodash.clonedeep', 'deepcopy'],
+    after: 'structuredClone()',
+    because: 'JavaScript clones an object by itself.'
   },
   {
-    before: ['@floating-ui/react', 'react-tooltip'],
-    after: 'CSS anchors',
-    found: 'CSS anchor positioning',
-    because: 'CSS keeps a box beside its button.'
+    before: ['smooth-scroll', 'smoothscroll-polyfill'],
+    after: 'scroll-behavior',
+    because: 'One line of CSS does it.'
   },
   {
     before: ['react-textarea-autosize', 'autosize'],
@@ -51,16 +48,13 @@ const SWAPS: readonly Swap[] = [
 const KNOWN_TO_ALL = 2
 const LONGEST_REASON = 40
 
-const checkSwap = (
-  { before, after, found = after, because }: Swap,
-  rules: Rules
-) => {
+const checkSwap = ({ before, after, because }: Swap, rules: Rules) => {
   const wrong = before.find((name) => {
-    return !rules[name]?.use?.includes(found)
+    return !rules[name]?.use?.includes(after)
   })
 
   if (wrong !== undefined) {
-    throw new Error(`No rule replaces ${wrong} with ${found}`)
+    throw new Error(`No rule replaces ${wrong} with ${after}`)
   }
 
   if (because.length > LONGEST_REASON) {

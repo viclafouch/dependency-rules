@@ -1814,6 +1814,32 @@
       "why": "The components of shadcn/ui are written with it, so one app keeps one way to write a variant.",
       "source": "https://cva.style"
     },
+    "tailwindcss-animate": {
+      "use": "tw-animate-css",
+      "needs": {
+        "browsers": {
+          "chrome": "111",
+          "firefox": "128",
+          "safari": "16.4"
+        }
+      },
+      "why": "shadcn/ui deprecated the first one for the second, which is made for Tailwind 4.",
+      "source": "https://ui.shadcn.com/docs/tailwind-v4"
+    },
+    "temporal-polyfill": {
+      "use": "Temporal",
+      "builtIn": true,
+      "needs": {
+        "node": "26",
+        "browsers": {
+          "chrome": "144",
+          "firefox": "139",
+          "safari": "27.3"
+        }
+      },
+      "why": "Temporal is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for FullCalendar 7, which asks for it.",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal"
+    },
     "throttle-debounce": {
       "use": "@tanstack/pacer, or @tanstack/react-pacer in React",
       "why": "Debounce, throttle, rate limit, queue and batch share one typed API and one set of React hooks. Read its status before you depend on it.",

@@ -35,9 +35,12 @@ body:
   - type: dropdown
     id: list
     attributes:
-      label: List
+      label: The fact
+      description: Faster, smaller or nicer is an opinion. It belongs in a list of your own, which takes two files.
       options:
-        - 'recommended: deprecated, abandoned, renamed, or built into the platform'
-        - 'viclafouch/opinionated: a choice of the author that you would discuss'
+        - 'Its author deprecated, archived or renamed it'
+        - 'The platform or the framework does the whole job'
+        - 'It has had no release for three years'
+        - 'A rule that exists is wrong'
     validations:
       required: true

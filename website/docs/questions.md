@@ -10,7 +10,7 @@
 
 ## Is it one person who decides what is good?
 
-**No.** `recommended`, the list that you start with, holds facts, each with its source. The opinions of the author sit in another list, `viclafouch/opinionated`, which stays off until you ask for it. And [your own list](https://viclafouch.github.io/plutot/docs/share/) wins over both.
+**No.** `recommended`, the list that you start with, holds facts, each with its source. What is better than what is *your* call: write it in your rules, or in [your own list](https://viclafouch.github.io/plutot/docs/share/), which wins. The author has a list of his taste too. It is off, and [it is not advice](https://viclafouch.github.io/plutot/docs/rules/#what-makes-a-fact).
 
 ## `npx` fails in my project
 

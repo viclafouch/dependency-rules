@@ -37,7 +37,7 @@ pnpm approve plutot
 
 - [llms.txt](https://viclafouch.github.io/plutot/llms.txt): the short guide, and the map of the site
 - Each page has a :markdown: Markdown version: add `index.md` to its address
-- [recommended.json](https://viclafouch.github.io/plutot/recommended.json) and [viclafouch/opinionated.json](https://viclafouch.github.io/plutot/viclafouch/opinionated.json): every rule as data
+- [recommended.json](https://viclafouch.github.io/plutot/recommended.json): every rule as data
 
 ## Why there is no MCP server
 

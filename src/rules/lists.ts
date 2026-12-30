@@ -156,7 +156,7 @@ export const readList = async (
 
   if (!matchIsPackageName(name)) {
     throw new Error(
-      `plutot cannot extend "${name}": use 'recommended', 'viclafouch/opinionated', or the name of a package that holds your list, such as '@acme/plutot-config'`
+      `plutot cannot extend "${name}": use 'recommended', or the name of a package that holds your list, such as '@acme/plutot-config'`
     )
   }
 
