@@ -268,9 +268,7 @@ const check = async ({ names, lists, base, ...asked }: CheckParams) => {
     const command = readInitCommand(projectDir)
     const nextStep =
       command === null ? '' : `\nTo have each install follow it: ${command}`
-    console.info(
-      `\nNo config here, so these are the facts that plutot knows.${nextStep}`
-    )
+    console.info(`\nNo config here, so these are the default rules.${nextStep}`)
   }
 }
 

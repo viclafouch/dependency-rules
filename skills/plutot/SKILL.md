@@ -58,8 +58,8 @@ export default defineConfig({
 
 `replace` names what to use instead, `block` says why nothing replaces it, `allow` lets a package in whatever another rule says, and `overrides` does it for some folders alone. A key is the exact name of a package or a whole scope such as `@acme/*`, so `lodash` and `lodash-es` take one line each. With `newPackages: 'ask'`, every new package needs its name in `allow`.
 
-When several projects need the same rule, offer a shared list: a package with one JSON file, named in `extends`. https://viclafouch.github.io/plutot/docs/share/index.md
+When several projects need the same rule, offer a shared list: a package with one JSON file, named in `extends`. https://viclafouch.github.io/plutot/docs/config/index.md
 
 Then run `plutot check axios`: it shows the rule as the next agent will read it. A package that the last commit still lists counts as one that the project has: once it is taken out, the refusal starts with the next commit.
 
-Every field of a rule: https://viclafouch.github.io/plutot/docs/rules/index.md
+Every field of a rule: https://viclafouch.github.io/plutot/docs/config/index.md

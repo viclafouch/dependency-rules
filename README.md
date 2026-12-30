@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://viclafouch.github.io/plutot/docs/">Docs</a> ·
-  <a href="https://viclafouch.github.io/plutot/packages/">Every package</a> ·
+  <a href="https://viclafouch.github.io/plutot/rules/">Rules</a> ·
   <a href="https://viclafouch.github.io/plutot/llms.txt">llms.txt</a>
 </p>
 
@@ -122,13 +122,13 @@ For Node.js 26.0, Chrome 159, Firefox 162, Safari 27.3
 2 to replace. 1 of them needs no new package: Node.js or the browser does the job.
 ```
 
-The best replacement is often no package at all. plutot reads the Node.js and the browsers that you support, and [waits, or names another package](https://viclafouch.github.io/plutot/docs/clean/), when the best choice is too recent for you.
+The best replacement is often no package at all. plutot reads the Node.js and the browsers that you support, and [waits, or names another package](https://viclafouch.github.io/plutot/docs/check/#it-follows-your-versions), when the best choice is too recent for you.
 
 | Ask | Answer |
 | --- | --- |
 | `plutot check moment` | May I add this one? |
 | `plutot check --node 26 --browsers "last 1 version"` | What would an upgrade let me remove? |
-| `plutot check --base origin/main` | Does this branch add a refused package? Made for [your CI](https://viclafouch.github.io/plutot/docs/ci/) |
+| `plutot check --base origin/main` | Does this branch add a refused package? Made for [your CI](https://viclafouch.github.io/plutot/docs/check/#in-your-ci) |
 
 ## Set it up
 
@@ -140,11 +140,11 @@ npx plutot init
 
 Commit what it wrote, and the rules follow the project, for your whole team and every agent. The packages that you already have stay.
 
-An install can still skip them, with `ignore-scripts` in npm for example, and Yarn has no place to check one. [A line in your CI](https://viclafouch.github.io/plutot/docs/ci/), or in a Git hook, stops the last ones.
+An install can still skip them, with `ignore-scripts` in npm for example, and Yarn has no place to check one. [A line in your CI](https://viclafouch.github.io/plutot/docs/check/#in-your-ci), or in a Git hook, stops the last ones.
 
 ## Make it yours
 
-plutot starts with [facts](https://viclafouch.github.io/plutot/packages/) that everybody can check: packages that are deprecated, abandoned, renamed, or built into the platform. Each one has a reason and a source. The rest is your choice, in three words:
+plutot starts with [default rules](https://viclafouch.github.io/plutot/rules/): packages that are deprecated, abandoned, renamed, or built into the platform. Everybody can check them, as each one has a source. The rest is your choice:
 
 ```ts
 export default defineConfig({
@@ -164,16 +164,16 @@ allow: ['zod', 'hono', '@types/*']
 | You want to | You write |
 | --- | --- |
 | Let a package in one folder alone | `overrides: [{ workspaces: ['apps/legacy'], allow: ['moment'] }]` |
-| Follow the same rules in all your projects | `extends: ['@acme/plutot-config']`, [a small package of yours](https://viclafouch.github.io/plutot/docs/share/) |
-| Start from nothing, without the facts | `recommended: false` |
+| Follow the same rules in all your projects | `extends: ['@acme/plutot-config']`, [a small package of yours](https://viclafouch.github.io/plutot/docs/config/#extends) |
+| Start without the default rules | `recommended: false` |
 
-[Everything that a rule can say](https://viclafouch.github.io/plutot/docs/rules/)
+[Every field of the config](https://viclafouch.github.io/plutot/docs/config/)
 
 ## Good to know
 
-- **It runs on** Node.js 22.18 or later, on macOS and Linux, with npm 12, pnpm 10.20 (12.16 for pnpm 12), Bun 1.3.14 or aube 2. Your project can target an older Node.js. [On Windows](https://viclafouch.github.io/plutot/docs/questions/#which-versions-does-it-need), some refusals are missing.
+- **It runs on** Node.js 22.18 or later, on macOS and Linux, with npm 12, pnpm 10.20 (12.16 for pnpm 12), Bun 1.3.14 or aube 2. Your project can target an older Node.js. [On Windows](https://viclafouch.github.io/plutot/docs/qa/#which-versions-does-it-need), some refusals are missing.
 - **It brings no other package**, and runs inside your installs: [here is all that it can do](SECURITY.md).
-- **Something is wrong?** [Docker, a fresh clone, knip, or how to take it out](https://viclafouch.github.io/plutot/docs/questions/).
+- **Something is wrong?** [Docker, a fresh clone, knip, or how to take it out](https://viclafouch.github.io/plutot/docs/qa/).
 
 A rule is missing or wrong? [Suggest it](https://github.com/viclafouch/plutot/issues/new?template=rule.yml), or read [how to contribute](CONTRIBUTING.md).
 

@@ -130,7 +130,7 @@ const printInMarkdown = ([name, fact]: readonly [string, Replacement]) => {
   return `- Instead of \`${name}\`: ${fact.with}. ${REASONS[readReason(name, fact)]}. ${details} [Source](${fact.source})`
 }
 
-export const PACKAGES = {
+export const RULES = {
   parts: {
     count: COUNT,
     reasons: countReasons()
@@ -140,9 +140,9 @@ export const PACKAGES = {
       .join(''),
     rules: FACTS.map(printRow).join('\n')
   },
-  markdown: `# Find a replacement
+  markdown: `# Rules
 
-plutot knows ${COUNT} packages. These are facts, on by default.
+The ${COUNT} packages that plutot refuses by default, and what to use instead.
 
 ${FACTS.map(printInMarkdown).join('\n')}
 `

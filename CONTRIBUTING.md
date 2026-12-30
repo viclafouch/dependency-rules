@@ -2,7 +2,7 @@
 
 ## A rule
 
-Most contributions are one entry in [`rules/recommended.json`](rules/recommended.json). It holds facts that everybody can check. One of these is enough: the author of the package deprecated, archived or renamed it, the platform or the framework does the whole job, or it has had no release for three years. Faster, smaller or nicer is an opinion: [make a list of your own](https://viclafouch.github.io/plutot/docs/share/), it takes two files.
+Most contributions are one entry in [`rules/recommended.json`](rules/recommended.json). It holds facts that everybody can check. One of these is enough: the author of the package deprecated, archived or renamed it, the platform or the framework does the whole job, or it has had no release for three years. Faster, smaller or nicer is no reason to be here: [a list of your own](https://viclafouch.github.io/plutot/docs/config/#extends) takes two files.
 
 Projects with `recommended: 'latest'` read this file straight from `main`: a merged rule reaches them at once, before any release. The file can never move, and its format can never change, as the versions already installed look for it there.
 

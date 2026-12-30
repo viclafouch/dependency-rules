@@ -36,7 +36,7 @@ body:
     id: list
     attributes:
       label: The fact
-      description: Faster, smaller or nicer is an opinion. It belongs in a list of your own, which takes two files.
+      description: Faster, smaller or nicer is no reason to be here. A list of your own takes two files.
       options:
         - 'Its author deprecated, archived or renamed it'
         - 'The platform or the framework does the whole job'

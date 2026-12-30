@@ -16,12 +16,12 @@ When an install refuses a package, use the replacement that the message names. W
 
 A rule speaks of the latest versions. When the project is too old for the replacement, such as `glob` 7 for the types that `glob` 9 brings, the upgrade is part of the answer: offer it to the user, with what it would break and what it lets the project remove.
 
-The config, `plutot.config.ts`, takes three words. `replace: { axios: 'fetch' }` refuses a package and names another one, `block: { lodash: 'Why' }` refuses it with a reason, and `allow: ['ts-node']` lets it in. `overrides: [{ workspaces: ['apps/legacy'], allow: ['moment'] }]` says it for some folders alone, and `extends: ['@acme/plutot-config']` follows an installed package that several projects share. plutot starts with facts, which are on by default: what the project writes wins over them.
+The config, `plutot.config.ts`. `replace: { axios: 'fetch' }` refuses a package and names another one, `block: { lodash: 'Why' }` refuses it with a reason, and `allow: ['ts-node']` lets it in. `overrides: [{ workspaces: ['apps/legacy'], allow: ['moment'] }]` says it for some folders alone, and `extends: ['@acme/plutot-config']` follows an installed package that several projects share. plutot has default rules, and what the project writes wins over them.
 
 `skills add viclafouch/plutot`, with the same runner, installs all of this as a skill.
 
 ## Pages
 
 <!-- pages -->
-- [Every fact as data](https://viclafouch.github.io/plutot/recommended.json): the list that a project follows by default
+- [The default rules as data](https://viclafouch.github.io/plutot/recommended.json): the list that a project follows by default
 - [What it can do to a project](https://raw.githubusercontent.com/viclafouch/plutot/main/SECURITY.md): the files that it writes, the network that it uses, and its limits
