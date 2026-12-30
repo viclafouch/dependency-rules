@@ -28,6 +28,10 @@ When the replacement is too recent for you, plutot names another one, or leaves 
 > [!TIP]
 > In a monorepo, each workspace has its own answer. An API on :node: Node.js 26 can drop a package that the website still needs.
 
+## An old package can hide an old version
+
+A rule speaks of the *latest* versions. `glob` has had its own types since version 9, so plutot refuses `@types/glob`, even in a project on `glob` 7. The way out is to **update `glob`**, and one package goes away. The message says so, and your agent can offer it.
+
 ## Prepare an upgrade
 
 What would you gain from newer versions? Ask before you move:

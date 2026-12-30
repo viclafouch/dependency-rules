@@ -51,7 +51,7 @@
           "safari": "14.5"
         }
       },
-      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight.",
+      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DisplayNames"
     },
     "@formatjs/intl-listformat": {
@@ -64,7 +64,7 @@
           "safari": "14.5"
         }
       },
-      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight.",
+      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/ListFormat"
     },
     "@formatjs/intl-locale": {
@@ -78,7 +78,7 @@
           "safari": "17"
         }
       },
-      "why": "It is built into your browsers and your Node.js now, week data included, so the polyfill only adds weight.",
+      "why": "It is built into your browsers and your Node.js now, week data included, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Locale"
     },
     "@formatjs/intl-pluralrules": {
@@ -92,7 +92,7 @@
           "safari": "15.4"
         }
       },
-      "why": "It is built into your browsers and your Node.js now, ranges included, so the polyfill only adds weight.",
+      "why": "It is built into your browsers and your Node.js now, ranges included, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules"
     },
     "@formatjs/intl-relativetimeformat": {
@@ -105,7 +105,7 @@
           "safari": "14"
         }
       },
-      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight.",
+      "why": "It is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/RelativeTimeFormat"
     },
     "@formatjs/intl-segmenter": {
@@ -118,7 +118,7 @@
           "safari": "14.5"
         }
       },
-      "why": "Intl.Segmenter is built into your browsers and your Node.js now, so the polyfill only adds weight.",
+      "why": "Intl.Segmenter is built into your browsers and your Node.js now, so the polyfill only adds weight. Keep it for Hermes, the engine of mobile apps, which lacks it.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter"
     },
     "@google/generative-ai": {
@@ -259,18 +259,18 @@
       "source": "https://www.npmjs.com/package/@types/axios"
     },
     "@types/bcryptjs": {
-      "use": "the types of the package itself",
-      "why": "bcryptjs has had its own types since version 3, so update it and remove this one.",
+      "use": "the types of the package itself, from version 3",
+      "why": "bcryptjs has had its own types since version 3. In a project on an older one, update bcryptjs first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/bcryptjs"
     },
     "@types/chalk": {
-      "use": "the types of the package itself",
-      "why": "chalk has had its own types since version 2.2, so update it and remove this one.",
+      "use": "the types of the package itself, from version 2.2",
+      "why": "chalk has had its own types since version 2.2. In a project on an older one, update chalk first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/chalk"
     },
     "@types/commander": {
-      "use": "the types of the package itself",
-      "why": "commander has had its own types since version 2.12, so update it and remove this one.",
+      "use": "the types of the package itself, from version 2.12",
+      "why": "commander has had its own types since version 2.12. In a project on an older one, update commander first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/commander"
     },
     "@types/date-fns": {
@@ -279,13 +279,13 @@
       "source": "https://www.npmjs.com/package/@types/date-fns"
     },
     "@types/diff": {
-      "use": "the types of the package itself",
-      "why": "diff has had its own types since version 8, so update it and remove this one.",
+      "use": "the types of the package itself, from version 8",
+      "why": "diff has had its own types since version 8. In a project on an older one, update diff first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/diff"
     },
     "@types/dompurify": {
-      "use": "the types of the package itself",
-      "why": "dompurify has had its own types since version 3.2, so update it and remove this one.",
+      "use": "the types of the package itself, from version 3.2",
+      "why": "dompurify has had its own types since version 3.2. In a project on an older one, update dompurify first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/dompurify"
     },
     "@types/dotenv": {
@@ -294,103 +294,103 @@
       "source": "https://www.npmjs.com/package/@types/dotenv"
     },
     "@types/form-data": {
-      "use": "the types of the package itself",
-      "why": "form-data has had its own types since version 2.5, so update it and remove this one.",
+      "use": "the types of the package itself, from version 2.5",
+      "why": "form-data has had its own types since version 2.5. In a project on an older one, update form-data first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/form-data"
     },
     "@types/glob": {
-      "use": "the types of the package itself",
-      "why": "glob has had its own types since version 9, so update it and remove this one.",
+      "use": "the types of the package itself, from version 9",
+      "why": "glob has had its own types since version 9. In a project on an older one, update glob first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/glob"
     },
     "@types/helmet": {
-      "use": "the types of the package itself",
-      "why": "helmet has had its own types since version 4, so update it and remove this one.",
+      "use": "the types of the package itself, from version 4",
+      "why": "helmet has had its own types since version 4. In a project on an older one, update helmet first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/helmet"
     },
     "@types/inquirer": {
-      "use": "the types of the package itself",
-      "why": "inquirer has had its own types since version 10, so update it and remove this one.",
+      "use": "the types of the package itself, from version 10",
+      "why": "inquirer has had its own types since version 10. In a project on an older one, update inquirer first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/inquirer"
     },
     "@types/ioredis": {
-      "use": "the types of the package itself",
-      "why": "ioredis has had its own types since version 5, so update it and remove this one.",
+      "use": "the types of the package itself, from version 5",
+      "why": "ioredis has had its own types since version 5. In a project on an older one, update ioredis first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/ioredis"
     },
     "@types/joi": {
-      "use": "the types of the package itself",
-      "why": "joi has had its own types since version 17.2, so update it and remove this one.",
+      "use": "the types of the package itself, from version 17.2",
+      "why": "joi has had its own types since version 17.2. In a project on an older one, update joi first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/joi"
     },
     "@types/marked": {
-      "use": "the types of the package itself",
-      "why": "marked has had its own types since version 6, so update it and remove this one.",
+      "use": "the types of the package itself, from version 6",
+      "why": "marked has had its own types since version 6. In a project on an older one, update marked first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/marked"
     },
     "@types/minimatch": {
-      "use": "the types of the package itself",
-      "why": "minimatch has had its own types since version 6, so update it and remove this one.",
+      "use": "the types of the package itself, from version 6",
+      "why": "minimatch has had its own types since version 6. In a project on an older one, update minimatch first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/minimatch"
     },
     "@types/moment": {
-      "use": "the types of the package itself",
-      "why": "moment has had its own types since version 2.13, so update it and remove this one.",
+      "use": "the types of the package itself, from version 2.13",
+      "why": "moment has had its own types since version 2.13. In a project on an older one, update moment first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/moment"
     },
     "@types/mongoose": {
-      "use": "the types of the package itself",
-      "why": "mongoose has had its own types since version 5.11, so update it and remove this one.",
+      "use": "the types of the package itself, from version 5.11",
+      "why": "mongoose has had its own types since version 5.11. In a project on an older one, update mongoose first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/mongoose"
     },
     "@types/pako": {
-      "use": "the types of the package itself",
-      "why": "pako has had its own types since version 3, so update it and remove this one.",
+      "use": "the types of the package itself, from version 3",
+      "why": "pako has had its own types since version 3. In a project on an older one, update pako first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/pako"
     },
     "@types/puppeteer": {
-      "use": "the types of the package itself",
-      "why": "puppeteer has had its own types since version 7, so update it and remove this one.",
+      "use": "the types of the package itself, from version 7",
+      "why": "puppeteer has had its own types since version 7. In a project on an older one, update puppeteer first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/puppeteer"
     },
     "@types/react-native": {
-      "use": "the types of the package itself",
-      "why": "react-native has had its own types since version 0.71, so update it and remove this one.",
+      "use": "the types of the package itself, from version 0.71",
+      "why": "react-native has had its own types since version 0.71. In a project on an older one, update react-native first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/react-native"
     },
     "@types/react-select": {
-      "use": "the types of the package itself",
-      "why": "react-select has had its own types since version 5, so update it and remove this one.",
+      "use": "the types of the package itself, from version 5",
+      "why": "react-select has had its own types since version 5. In a project on an older one, update react-select first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/react-select"
     },
     "@types/react-window": {
-      "use": "the types of the package itself",
-      "why": "react-window has had its own types since version 2, so update it and remove this one.",
+      "use": "the types of the package itself, from version 2",
+      "why": "react-window has had its own types since version 2. In a project on an older one, update react-window first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/react-window"
     },
     "@types/recharts": {
-      "use": "the types of the package itself",
-      "why": "recharts has had its own types since version 2, so update it and remove this one.",
+      "use": "the types of the package itself, from version 2",
+      "why": "recharts has had its own types since version 2. In a project on an older one, update recharts first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/recharts"
     },
     "@types/redis": {
-      "use": "the types of the package itself",
-      "why": "redis has had its own types since version 4, so update it and remove this one.",
+      "use": "the types of the package itself, from version 4",
+      "why": "redis has had its own types since version 4. In a project on an older one, update redis first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/redis"
     },
     "@types/sharp": {
-      "use": "the types of the package itself",
-      "why": "sharp has had its own types since version 0.32, so update it and remove this one.",
+      "use": "the types of the package itself, from version 0.32",
+      "why": "sharp has had its own types since version 0.32. In a project on an older one, update sharp first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/sharp"
     },
     "@types/socket.io": {
-      "use": "the types of the package itself",
-      "why": "socket.io has had its own types since version 3, so update it and remove this one.",
+      "use": "the types of the package itself, from version 3",
+      "why": "socket.io has had its own types since version 3. In a project on an older one, update socket.io first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/socket.io"
     },
     "@types/stripe": {
-      "use": "the types of the package itself",
-      "why": "stripe has had its own types since version 8, so update it and remove this one.",
+      "use": "the types of the package itself, from version 8",
+      "why": "stripe has had its own types since version 8. In a project on an older one, update stripe first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/stripe"
     },
     "@types/testing-library__jest-dom": {
@@ -404,13 +404,13 @@
       "source": "https://www.npmjs.com/package/@types/testing-library__react"
     },
     "@types/uuid": {
-      "use": "the types of the package itself",
-      "why": "uuid has had its own types since version 11, so update it and remove this one.",
+      "use": "the types of the package itself, from version 11",
+      "why": "uuid has had its own types since version 11. In a project on an older one, update uuid first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/uuid"
     },
     "@types/winston": {
-      "use": "the types of the package itself",
-      "why": "winston has had its own types since version 2.4, so update it and remove this one.",
+      "use": "the types of the package itself, from version 2.4",
+      "why": "winston has had its own types since version 2.4. In a project on an older one, update winston first, then remove this package.",
       "source": "https://www.npmjs.com/package/@types/winston"
     },
     "@types/xlsx": {

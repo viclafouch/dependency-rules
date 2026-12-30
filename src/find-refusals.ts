@@ -139,7 +139,7 @@ export const describeGroups = (refusals: readonly Refusal[], ending = '') => {
 }
 
 const NEXT_STEP =
-  'If the replacement cannot do the job, ask the maintainer before you change the plutot config.'
+  'If the replacement needs a newer version of a package, offer that upgrade. If it cannot do the job, ask the maintainer before you change the plutot config.'
 
 const describeLeftovers = (refusals: readonly Refusal[]) => {
   return refusals.flatMap(({ name, filesThatNameIt = [] }) => {
