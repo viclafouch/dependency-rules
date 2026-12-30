@@ -38,6 +38,8 @@ A package enters `recommended` only when everybody can check the reason:
 2. **The platform does the whole job**, or the framework that you already have. The rule names the Node.js and the browsers that it takes.
 3. **Nobody looks after it.** It has had no release for three years.
 
+A rule speaks of the *latest* versions. When the replacement came with a version of a package, the rule names it, so that a project that is behind [knows what to update](https://viclafouch.github.io/plutot/docs/clean/).
+
 The replacement has to hold too: maintained, not deprecated, and with no known security hole.
 
 *Faster*, *smaller* and *nicer* are good reasons, and people argue about them. They make an **opinion**, so they go to `viclafouch/opinionated`.
@@ -76,4 +78,4 @@ moment: {
 }
 ```
 
-plutot compares it with the versions of your project. [Remove old packages](https://viclafouch.github.io/plutot/docs/clean/) says where it reads them.
+plutot compares it with the versions of your project. [Remove and update](https://viclafouch.github.io/plutot/docs/clean/) says where it reads them.

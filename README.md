@@ -17,13 +17,13 @@ $ npm install moment   # in a project on Node.js 26 and the browsers of 2026
 
 - ✗ moment is not used in this project.
 +   Use instead: Temporal
-    Why: Moment is in maintenance mode and takes no new feature. Its own team advises new projects to pick something else.
+    Why: Its team calls it a legacy project in maintenance mode, and accepts no new feature. A few packages still ask for it, such as react-datetime.
     Source: https://momentjs.com/news/
 ```
 
 An instruction can get lost in a long context, *a failed install cannot*. Describe the app in your prompt, and leave the stack to the guardrail.
 
-It also **cleans**: it reads which Node.js and which browsers you support, and tells you the packages that they made useless.
+It also helps you **remove and update**. It reads which Node.js and which browsers you support, and tells you the packages that they made useless. When only a newer version stands in the way, it names that version.
 
 It works with **npm**, **pnpm**, **Bun** and **aube**. _Plutôt_ is French for “rather”: not this one, rather that one.
 
@@ -32,7 +32,7 @@ It works with **npm**, **pnpm**, **Bun** and **aube**. _Plutôt_ is French for �
 Paste this to Claude Code, Codex, Cursor, Copilot or Gemini CLI. It looks, explains, and waits for your yes:
 
 ```text
-Audit the packages of this repository with plutot. Read https://viclafouch.github.io/plutot/llms.txt, then run its check with the package manager of this repository: it changes nothing. Tell me in plain words what it found, which packages need no replacement to install, what replaces the others, and how much work each change is. Ask me before you set it up or replace anything.
+Audit the packages of this repository with plutot. Read https://viclafouch.github.io/plutot/llms.txt, then run its check with the package manager of this repository: it changes nothing. Tell me in plain words what it found, which packages need no replacement to install, what replaces the others, which updates would let more of them go, and how much work each change is. Ask me before you set it up, or replace or update anything.
 ```
 
 Or teach it for good, with the [skill](skills/plutot/SKILL.md):
@@ -45,7 +45,7 @@ npx skills add viclafouch/plutot
 
 ## 👀 Or try it yourself
 
-Run it with the package manager of your project. It lists what to replace and what to remove, and changes nothing:
+Run it with the package manager of your project. It lists what to remove, what to replace and what to update for it, and changes nothing:
 
 ```bash
 npx plutot check        # npm
@@ -64,7 +64,7 @@ One package that you are about to add?
 npx plutot check moment
 ```
 
-## 🧹 Remove what you no longer need
+## 🧹 Remove what you no longer need, and update the rest
 
 The best replacement is often no package at all. At the end, `check` counts those that need no new package:
 
@@ -72,11 +72,13 @@ The best replacement is often no package at all. At the end, `check` counts thos
 5 to replace. 3 of them need no new package: Node.js or the browser does the job.
 ```
 
-The advice fits your project: plutot reads `engines`, `.nvmrc` and your browserslist, and waits when the replacement is too recent. What would an upgrade let you remove?
+The advice fits your project: plutot reads `engines`, `.nvmrc` and your browserslist, and waits when the replacement is too recent. What would a newer Node.js let you remove?
 
 ```bash
 npx plutot check --node 26 --browsers "last 1 version"
 ```
+
+A rule can also ask for a newer version of a package that you have. `glob` ships its own types since version 9: on `glob` 7, update it, and `@types/glob` goes away.
 
 ## 🚀 Set it up
 

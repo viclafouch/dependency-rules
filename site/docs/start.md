@@ -6,7 +6,7 @@ You decide which **packages** may come into your project. When your AI agent, a 
 
 ## Look first
 
-This lists the packages to replace in your project.
+This lists what to remove, replace or update in your project.
 
 <!-- run plutot check -->
 
@@ -17,7 +17,7 @@ It answers like this. *Here, the project follows `recommended` and `viclafouch/o
 
 <!-- audit -->
 
-A green line can be another package, or nothing at all: *a part of Node.js or of the browser that does the job*. [Remove old packages](https://viclafouch.github.io/plutot/docs/clean/) says more.
+A green line can be another package, or nothing at all: *a part of Node.js or of the browser that does the job*. It can also ask you to *update* a package that you already have. [Remove and update](https://viclafouch.github.io/plutot/docs/clean/) says more.
 
 ## Set it up
 
@@ -46,7 +46,7 @@ Each of these works without the others.
 
 | You want to | Read |
 | ----------- | ---- |
-| Drop what an old project no longer needs | [Remove old packages](https://viclafouch.github.io/plutot/docs/clean/) |
+| Drop what an old project no longer needs | [Remove and update](https://viclafouch.github.io/plutot/docs/clean/) |
 | Refuse a package of your choice, or let one in | [Refuse a package](https://viclafouch.github.io/plutot/docs/rules/) |
 | Follow the same rules in several projects | [Share your rules](https://viclafouch.github.io/plutot/docs/share/) |
 | Stop a refused package before it reaches `main` | [Check in your CI](https://viclafouch.github.io/plutot/docs/ci/) |

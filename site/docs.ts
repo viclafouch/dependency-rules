@@ -18,10 +18,10 @@ export const DOCS = [
   {
     folder: 'docs/clean/',
     file: 'clean.md',
-    name: 'Remove old packages',
+    name: 'Remove and update',
     accent: 'green',
     description:
-      'Remove the packages that your Node.js and your browsers made useless.'
+      'Remove the packages that you no longer need, and see which updates let more of them go.'
   },
   {
     folder: 'docs/rules/',

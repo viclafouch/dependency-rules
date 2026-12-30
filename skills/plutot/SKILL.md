@@ -1,6 +1,6 @@
 ---
 name: plutot
-description: Checks npm packages against the rules of a project, and names what to use instead. Use before you add or recommend a package, when an install says that one "is not used in this project", to audit the dependencies of a repository, or when the user wants to ban a package or allow it again.
+description: Checks npm packages against the rules of a project, and names what to use instead, remove or update. Use before you add or recommend a package, when an install says that one "is not used in this project", to audit or update the dependencies of a repository, or when the user wants to ban a package or allow it again.
 license: MIT
 compatibility: Needs Node.js 22.18 or later, in a project with a package.json
 ---
