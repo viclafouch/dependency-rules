@@ -391,7 +391,7 @@ describe('plutot check in GitHub Actions', () => {
     const { output } = check(folder)
 
     expect(output).toContain(
-      '::error file=apps/web/package.json,line=4,title=moment is not used in this project::Use instead: date-fns, as Temporal needs'
+      '::error file=apps/web/package.json,line=4,title=moment is not used in this project::Use instead: date-fns (from Node.js 26'
     )
   })
 

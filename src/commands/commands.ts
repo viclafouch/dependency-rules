@@ -2,9 +2,11 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { resolveOwnName } from '#src/managers/own-name.ts'
+import { PACKAGE_ROOT } from '#src/package-root.ts'
 import { type Dependency, listDependencies } from '#src/project/dependencies.ts'
 import { findProjectDir, matchHasConfig } from '#src/project/find-folders.ts'
 import { keepNew, readBase, readCommitted } from '#src/project/history.ts'
+import { readManifest } from '#src/project/manifest.ts'
 import type { ReadTarget } from '#src/project/needs.ts'
 import { readAddress, readAskedName } from '#src/project/specifier.ts'
 import type { AskedTarget } from '#src/project/target.ts'
@@ -30,22 +32,8 @@ import {
 import { paint } from '#src/text/paint.ts'
 import { printList, printPlaces } from '#src/text/print-list.ts'
 import { describeAnnotations } from './annotate.ts'
+import { HELP } from './help.ts'
 import { init, readInitCommand } from './init.ts'
-
-const HELP = `plutot check             List every package that breaks a rule. It installs and changes nothing.
-plutot check moment      Say whether a rule refuses this package, before you add it. It takes several names.
-plutot init              Set the project up, so that an install refuses these packages
-
-Options of check:
-  --node 26               As if the project ran on this Node.js
-  --browsers "last 2 years"
-                          As if the project supported these browsers, such as "chrome 120" or "baseline 2024"
-  --base origin/main      Only what is new since this branch was created from that one
-  --list @acme/plutot-config
-                          The shared list to follow, instead of those of the config. It can be repeated.
-
-check exits with 1 when a package breaks a rule.
-The guide: https://viclafouch.github.io/plutot/llms.txt`
 
 const printFollowed = (count: number) => {
   return count === 1
@@ -371,12 +359,15 @@ export const runCommand = async () => {
         browsers: { type: 'string' },
         help: { type: 'boolean', short: 'h' },
         list: { type: 'string', multiple: true, default: [] },
-        node: { type: 'string' }
+        node: { type: 'string' },
+        version: { type: 'boolean', short: 'v' }
       }
     })
     const [command, ...names] = positionals
 
-    if (command === 'check' && !values.help) {
+    if (values.version) {
+      console.info(readManifest(join(PACKAGE_ROOT, 'package.json')).version)
+    } else if (command === 'check' && !values.help) {
       await check({
         names,
         base: values.base,

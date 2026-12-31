@@ -1,9 +1,11 @@
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { listDockerfilesWithout } from '../src/commands/dockerfiles.ts'
+import { warnAboutIgnoredFiles } from '../src/commands/ignored.ts'
 import { init } from '../src/commands/init.ts'
 import { findProjectDir } from '../src/project/find-folders.ts'
+import { run } from './helpers/repository.ts'
 import { createTestFolder } from './helpers/temporary-folder.ts'
 
 const listFiles = (folder: string) => {
@@ -85,5 +87,26 @@ describe(listDockerfilesWithout, () => {
     expect(
       listDockerfilesWithout(folder, '.npm-extension.mjs').toSorted()
     ).toStrictEqual(['Dockerfile', 'apps/api/Dockerfile', 'lines.Dockerfile'])
+  })
+})
+
+describe(warnAboutIgnoredFiles, () => {
+  it('names the files that a commit would leave out', () => {
+    const folder = createTestFolder({
+      '.gitignore': '.*\n',
+      '.npm-extension.mjs': '',
+      'plutot.config.ts': ''
+    })
+    const warn = vi.spyOn(console, 'warn').mockReturnValue()
+    const files = ['.npm-extension.mjs', 'plutot.config.ts']
+    warnAboutIgnoredFiles(folder, files)
+    run(folder, 'git', ['init', '-q'])
+    warnAboutIgnoredFiles(folder, files)
+    run(folder, 'git', ['add', '--force', '.npm-extension.mjs'])
+    warnAboutIgnoredFiles(folder, files)
+
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('git add --force .npm-extension.mjs`')
+    )
   })
 })

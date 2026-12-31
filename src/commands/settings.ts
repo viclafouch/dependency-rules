@@ -6,6 +6,7 @@ import { readYaml, setYamlField } from './yaml-setting.ts'
 export type ReadOutput = (args: readonly string[]) => string
 
 export type Settings = {
+  findFile: (projectDir: string) => string
   findConflict: (projectDir: string) => string | null
   write: (projectDir: string, readOutput: ReadOutput) => void
 }
@@ -54,6 +55,7 @@ const keepWorkspaces = (text: string, projectDir: string) => {
 }
 
 export const aubeSettings: Settings = {
+  findFile: findAubeFile,
   findConflict: (projectDir) => {
     const file = findAubeFile(projectDir)
     const { securityScanner } = readYaml(readText(join(projectDir, file)))
@@ -80,6 +82,9 @@ export const aubeSettings: Settings = {
 }
 
 export const bunSettings: Settings = {
+  findFile: () => {
+    return BUN_FILE
+  },
   findConflict: (projectDir) => {
     const text = readText(join(projectDir, BUN_FILE))
 
@@ -120,6 +125,9 @@ const listPnpmfilesInUse = (projectDir: string, readOutput: ReadOutput) => {
 }
 
 export const pnpmSettings: Settings = {
+  findFile: () => {
+    return PNPM_FILE
+  },
   findConflict: () => {
     return null
   },

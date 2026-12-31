@@ -8,6 +8,7 @@ import { findConfigFile } from '#src/project/find-folders.ts'
 import { matchIsRecord, readManifest } from '#src/project/manifest.ts'
 import { printList } from '#src/text/print-list.ts'
 import { listDockerfilesWithout } from './dockerfiles.ts'
+import { warnAboutIgnoredFiles } from './ignored.ts'
 import {
   AUBE_SCANNER_FILE,
   aubeSettings,
@@ -381,6 +382,11 @@ export const init = (projectDir: string) => {
     warnAboutOldNpm(projectDir)
   }
 
+  warnAboutIgnoredFiles(projectDir, [
+    basename(configFile),
+    ...(extraFile === undefined ? [] : [extraFile.name]),
+    ...(settings === undefined ? [] : [settings.findFile(projectDir)])
+  ])
   console.info(
     `✓ Each install now follows ${basename(configFile)}. Commit the changes to share it.`
   )

@@ -352,7 +352,7 @@ describe(judge, () => {
       {
         name: 'moment',
         rule: {
-          use: 'date-fns, as Temporal needs Node.js 22.21 or 24.10 and Chrome 120'
+          use: 'date-fns (from Node.js 22.21 or 24.10 and Chrome 120: Temporal)'
         }
       }
     ])
@@ -521,7 +521,7 @@ describe('the facts of the package', () => {
       {
         name: 'moment',
         rule: {
-          use: 'date-fns, as Temporal needs Node.js 26, Chrome 144, Firefox 139 and Safari 27.3'
+          use: 'date-fns (from Node.js 26, Chrome 144, Firefox 139 and Safari 27.3: Temporal)'
         }
       },
       { name: 'request', rule: { use: 'fetch' } }

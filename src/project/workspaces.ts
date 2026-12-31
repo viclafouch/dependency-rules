@@ -1,13 +1,18 @@
 import { existsSync, globSync, readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, posix } from 'node:path'
 import { matchIsRecord, readManifest, readVersion } from './manifest.ts'
 
 type Content = Readonly<Record<string, unknown>>
 
+const PNPM_FILE = 'pnpm-workspace.yaml'
 export const YAML_FILES = [
-  'pnpm-workspace.yaml',
+  PNPM_FILE,
   'aube-workspace.yaml'
 ] as const satisfies readonly string[]
+const HAS_INCLUDE = /\binclude\b/u
+const LOCAL_FILE = /^\.{1,2}\//u
+
+export type YamlFile = { path: string; text: string }
 
 const readTexts = (value: unknown) => {
   return Array.isArray(value)
@@ -17,16 +22,58 @@ const readTexts = (value: unknown) => {
     : []
 }
 
-export const parseYaml = async (text: string): Promise<Content> => {
+const parseYaml = async (text: string): Promise<Content> => {
   const { parse } = await import('yaml')
   const content: unknown = parse(text)
 
   return matchIsRecord(content) ? content : {}
 }
 
+export const listIncluded = async (files: readonly YamlFile[]) => {
+  const text = files.find(({ path }) => {
+    return path === PNPM_FILE
+  })?.text
+
+  if (text === undefined || !HAS_INCLUDE.test(text)) {
+    return []
+  }
+
+  const { include } = await parseYaml(text).catch((): Content => {
+    return {}
+  })
+
+  return Object.keys(matchIsRecord(include) ? include : {})
+    .filter((source) => {
+      return LOCAL_FILE.test(source)
+    })
+    .map((source) => {
+      return posix.join(source)
+    })
+}
+
+const movePattern = (pattern: string, folder: string) => {
+  return pattern.startsWith('!')
+    ? `!${posix.join(folder, pattern.slice(1))}`
+    : posix.join(folder, pattern)
+}
+
+const parseYamlFile = async ({ path, text }: YamlFile): Promise<Content> => {
+  const content = await parseYaml(text)
+  const folder = posix.dirname(path)
+
+  return folder === '.'
+    ? content
+    : {
+        ...content,
+        packages: readTexts(content.packages).map((pattern) => {
+          return movePattern(pattern, folder)
+        })
+      }
+}
+
 export const createSettings = async (
   manifest: Content,
-  yamlTexts: readonly string[]
+  yamlFiles: readonly YamlFile[]
 ): Promise<Content[]> => {
   const { workspaces } = manifest
   const ownSettings = [
@@ -34,9 +81,23 @@ export const createSettings = async (
     matchIsRecord(workspaces) ? workspaces : { packages: workspaces }
   ]
 
-  const yamlSettings = await Promise.all(yamlTexts.map(parseYaml))
+  const yamlSettings = await Promise.all(yamlFiles.map(parseYamlFile))
 
   return [...ownSettings, ...yamlSettings]
+}
+
+const readFiles = (projectDir: string, paths: readonly string[]) => {
+  return paths.flatMap((path): YamlFile[] => {
+    const file = join(projectDir, path)
+
+    return existsSync(file) ? [{ path, text: readFileSync(file, 'utf8') }] : []
+  })
+}
+
+export const readYamlFiles = async (projectDir: string) => {
+  const files = readFiles(projectDir, YAML_FILES)
+
+  return [...files, ...readFiles(projectDir, await listIncluded(files))]
 }
 
 const readSettings = async (projectDir: string) => {
@@ -44,15 +105,7 @@ const readSettings = async (projectDir: string) => {
 
   return createSettings(
     existsSync(manifestPath) ? readManifest(manifestPath) : {},
-    YAML_FILES.map((file) => {
-      return join(projectDir, file)
-    })
-      .filter((path) => {
-        return existsSync(path)
-      })
-      .map((path) => {
-        return readFileSync(path, 'utf8')
-      })
+    await readYamlFiles(projectDir)
   )
 }
 
