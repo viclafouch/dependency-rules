@@ -97,6 +97,7 @@ document.body.append(copyStatus)
 
 const labels = new Map<HTMLButtonElement, string>()
 const timers = new Map<HTMLButtonElement, number>()
+let statusTimer = 0
 
 const writeToClipboard = async (text: string) => {
   try {
@@ -114,15 +115,18 @@ const copy = async (button: HTMLButtonElement) => {
     button.dataset.copy || button.previousElementSibling?.textContent || ''
   )
   labels.set(button, label)
-  button.style.minWidth = `${button.offsetWidth}px`
+  button.style.minWidth ||= `${button.offsetWidth}px`
   button.textContent = answer
   copyStatus.textContent = answer
+  clearTimeout(statusTimer)
+  statusTimer = window.setTimeout(() => {
+    copyStatus.textContent = ''
+  }, COPIED_MS)
   clearTimeout(timers.get(button))
   timers.set(
     button,
     window.setTimeout(() => {
       button.textContent = label
-      copyStatus.textContent = ''
     }, COPIED_MS)
   )
 }
