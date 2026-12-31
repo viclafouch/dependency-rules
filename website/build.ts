@@ -177,6 +177,7 @@ const home: Page = {
     count: COUNT,
     heroCommand: printHeroCommand(),
     closingCommand: printHeroCommand(),
+    closingPrompt: printCode(PROMPT, 'text'),
     diff: printDiff(),
     promptAfter: printPrompts(PROMPTS_AFTER),
     promptBefore: printPrompts(PROMPTS_BEFORE),

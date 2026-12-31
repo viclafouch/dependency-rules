@@ -90,18 +90,45 @@ const startSearch = (target: HTMLFormElement) => {
   addEventListener('hashchange', openLinkedRow)
 }
 
+const copyStatus = document.createElement('p')
+copyStatus.role = 'status'
+copyStatus.className = 'unseen'
+document.body.append(copyStatus)
+
+const labels = new Map<HTMLButtonElement, string>()
+const timers = new Map<HTMLButtonElement, number>()
+let statusTimer = 0
+
+const writeToClipboard = async (text: string) => {
+  try {
+    await navigator.clipboard.writeText(text)
+
+    return 'Copied'
+  } catch {
+    return 'Copy failed'
+  }
+}
+
 const copy = async (button: HTMLButtonElement) => {
-  const label = button.textContent
-  const text =
+  const label = labels.get(button) ?? button.textContent
+  const answer = await writeToClipboard(
     button.dataset.copy || button.previousElementSibling?.textContent || ''
-  await navigator.clipboard.writeText(text)
-  button.style.minWidth = `${button.offsetWidth}px`
-  button.textContent = 'Copied'
-  button.disabled = true
-  setTimeout(() => {
-    button.textContent = label
-    button.disabled = false
+  )
+  labels.set(button, label)
+  button.style.minWidth ||= `${button.offsetWidth}px`
+  button.textContent = answer
+  copyStatus.textContent = answer
+  clearTimeout(statusTimer)
+  statusTimer = window.setTimeout(() => {
+    copyStatus.textContent = ''
   }, COPIED_MS)
+  clearTimeout(timers.get(button))
+  timers.set(
+    button,
+    window.setTimeout(() => {
+      button.textContent = label
+    }, COPIED_MS)
+  )
 }
 
 const currentLink = document.querySelector<HTMLElement>(

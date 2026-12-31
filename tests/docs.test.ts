@@ -34,6 +34,19 @@ const importExample = async (example: string) => {
   return matchIsRecord(configModule) ? configModule.default : null
 }
 
+describe('the prompt to paste', () => {
+  it('is the same in the README and on the website', () => {
+    const [readme = '', prompt = ''] = [
+      'README.md',
+      'website/snippets/prompt.txt'
+    ].map((file) => {
+      return readFileSync(join(ROOT, file), 'utf8')
+    })
+
+    expect(readme).toContain(`\`\`\`text\n${prompt}\`\`\``)
+  })
+})
+
 describe('the examples of the docs', () => {
   it('are there to be read, in the page of the config first', () => {
     const places = findExamples(CONFIG, 'config').map(({ place }) => {
