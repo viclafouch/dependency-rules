@@ -54,11 +54,6 @@ export const loadRules = async (
 
   return {
     rules: addRules(new Map(), [...facts, ...shared, ...config.rules]),
-    facts: new Set(
-      facts.map(([, rule]) => {
-        return rule
-      })
-    ),
     overrides: config.overrides,
     workspaces,
     known:

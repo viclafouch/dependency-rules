@@ -104,26 +104,6 @@ describe(loadRules, () => {
     expect(none).toStrictEqual(new Map())
   })
 
-  it.each([
-    ['workspace:^', { recommended: true }, []],
-    ['^2.0.0', { recommended: true }, ['moment']],
-    ['file:./vendor/moment', { recommended: true }, ['moment']],
-    ['workspace:^', { block: { moment: 'We are leaving it.' } }, ['moment']],
-    ['workspace:^', { replace: { moment: 'our dates' } }, ['moment']]
-  ] satisfies [string, Config, string[]][])(
-    'leaves the workspaces of a project out of the facts alone, with %s and %j',
-    async (specifier, config, names) => {
-      const book = await loadRules(createProject(config))
-      const { refusals } = judge(
-        [{ alias: 'moment', name: 'moment', workspace: '.', specifier }],
-        book,
-        readNewest
-      )
-
-      expect(listNames(refusals)).toStrictEqual(names)
-    }
-  )
-
   it('reads the three verbs, over the facts', async () => {
     const { rules } = await loadRules(
       createProject({

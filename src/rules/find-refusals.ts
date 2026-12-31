@@ -55,14 +55,6 @@ const applyRule = (
     : { ...rule, use: readUse(rule), builtIn: false }
 }
 
-const matchIsOwnPackage = (
-  { specifier }: Dependency,
-  rule: Rule,
-  { facts }: RuleBook
-) => {
-  return specifier.startsWith('workspace:') && facts?.has(rule) === true
-}
-
 export const judge = (
   dependencies: readonly Dependency[],
   book: RuleBook,
@@ -82,9 +74,7 @@ export const judge = (
   for (const dependency of dependencies) {
     const rule = findRule(dependency, readRulesOf(book, dependency.workspace))
     const answer =
-      rule === undefined ||
-      matchIsPermission(rule) ||
-      matchIsOwnPackage(dependency, rule, book)
+      rule === undefined || matchIsPermission(rule)
         ? 'free'
         : applyRule(dependency, rule, readTarget)
     const refuse = (reason: Rule) => {
