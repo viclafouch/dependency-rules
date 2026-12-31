@@ -27,9 +27,7 @@ describe.each(managers)('an install with $name', ({ name, ciInstall, it }) => {
     })
 
     expect(output).toContain(REFUSAL)
-    expect(output).toContain(
-      'Use instead: date-fns, as Temporal needs Node.js 26'
-    )
+    expect(output).toContain('Use instead: date-fns (from Node.js 26')
     expect(hasSucceeded).toBe(false)
     await expect(project.canWebImport('moment')).resolves.toBe(false)
   })

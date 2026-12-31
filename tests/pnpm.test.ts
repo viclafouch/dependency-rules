@@ -321,3 +321,33 @@ describe.each([
     }
   )
 })
+
+describe.each([{ title: 'in another file', it: defaultIt }])(
+  'a catalog that pnpm keeps $title',
+  ({ it }) => {
+    it('keeps an old package under another name', async ({ sandbox }) => {
+      const project = sandbox.copyTemplate('included')
+      const settings = readFileSync(
+        join(project.path, 'pnpm-workspace.yaml'),
+        'utf8'
+      )
+      project.write({
+        'pnpm-workspace.yaml': `${settings}\ninclude:\n  ./config/catalog.yaml: [catalog]\n`,
+        'config/catalog.yaml': "catalog:\n  dates: 'npm:moment@^2.0.0'\n",
+        'apps/web/package.json': createWebManifest({ dates: 'catalog:' }),
+        'plutot.config.ts': 'export default { recommended: false }'
+      })
+      await project.run('pnpm install')
+      project.write({ 'plutot.config.ts': RULES })
+      await project.commit()
+      const { output } = await project.run(
+        'pnpm add optional-peer && echo installed',
+        { cwd: 'apps/web' }
+      )
+      const check = await project.run('node_modules/.bin/plutot check')
+
+      expect(output).toMatch(/installed\n$/u)
+      expect(check.output).toContain('✗ moment (apps/web)\n')
+    })
+  }
+)

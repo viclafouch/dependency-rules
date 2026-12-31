@@ -79,3 +79,26 @@ export const readRevisions = async (
     }
   })
 }
+
+export const readFilesAt = async (
+  projectDir: string,
+  commit: string,
+  paths: readonly string[]
+) => {
+  if (paths.length === 0) {
+    return []
+  }
+
+  const answers = await readRevisions(
+    projectDir,
+    paths.map((path) => {
+      return `${commit}:./${path}`
+    })
+  )
+
+  return paths.flatMap((path, index) => {
+    const text = answers[index]?.text ?? null
+
+    return text === null ? [] : [{ path, text }]
+  })
+}

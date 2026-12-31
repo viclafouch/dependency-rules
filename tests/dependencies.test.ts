@@ -104,6 +104,20 @@ describe(listDependencies, () => {
     await expect(listNames(files)).resolves.toStrictEqual(names)
   })
 
+  it('reads the settings that pnpm keeps in other files', async () => {
+    await expect(
+      listNames({
+        'package.json': '{}',
+        'pnpm-workspace.yaml':
+          'include: { ./config/projects.yaml: [packages], ../missing.yaml: [catalogs], ./catalog.yaml: [catalog] }',
+        'config/projects.yaml': "packages: ['../apps/*', '!../apps/old']",
+        'catalog.yaml': "catalog: { dates: 'npm:moment@2' }",
+        'apps/old/package.json': '{ "dependencies": { "a": "1" } }',
+        'apps/web/package.json': '{ "dependencies": { "dates": "catalog:" } }'
+      })
+    ).resolves.toStrictEqual(['apps/web: moment'])
+  })
+
   it('names the workspace file that it cannot read', async () => {
     await expect(listNames({ 'package.json': '{ broken' })).rejects.toThrow(
       /cannot read .*package\.json/u
@@ -249,6 +263,41 @@ describe(keepNew, () => {
     ])
   })
 
+  it.each([
+    ['./catalog.yaml: [catalog]', []],
+    ['./catalog.yaml: [catalog', ['moment']]
+  ])(
+    'reads the catalog that the last commit keeps in another file, with %s',
+    async (included, names) => {
+      const folder = createTestFolder({
+        'package.json': '{}',
+        'pnpm-workspace.yaml': `packages: ['apps/*']\ninclude: { ${included} }`,
+        'catalog.yaml': "catalog: { dates: 'npm:moment@2' }",
+        'apps/web/package.json': '{ "dependencies": { "dates": "catalog:" } }'
+      })
+      git(folder, ['init', '-q'])
+      git(folder, ['add', '-A'])
+      git(folder, ['commit', '-qm', 'first'])
+      const added = await listNew(
+        [
+          {
+            alias: 'dates',
+            name: 'moment',
+            workspace: 'apps/web',
+            specifier: 'catalog:'
+          }
+        ],
+        folder
+      )
+
+      expect(
+        added.map(({ name }) => {
+          return name
+        })
+      ).toStrictEqual(names)
+    }
+  )
+
   it('follows a project and its catalog to another folder', async () => {
     const folder = createTestFolder({
       'old/package.json': '{}',
@@ -290,6 +339,33 @@ describe(readLockedDependencies, () => {
     const [locked] = await readLockedDependencies(folder, 'aube')
 
     expect(locked?.name).toBe('moment')
+  })
+
+  it.each([
+    [
+      'two documents, the first for pnpm itself',
+      `---
+importers: { .: { configDependencies: { plutot: 1.0.0 } } }
+---
+catalogs: { default: { dates: { specifier: 'npm:moment@^2.0.0', version: 2.0.0 } } }
+importers: { apps/web: { dependencies: { dates: { specifier: 'catalog:', version: 'moment@2.0.0' } } } }`
+    ],
+    [
+      'the format 13 of pnpm',
+      `{
+	"lockfileVersion": "13.0",
+	"settings": {
+		"catalogs": { "default": { "dates": { "specifier": "npm:moment@^2.0.0", "version": "2.0.0", }, }, },
+	},
+	"projects": { "apps/web": { "dependencies": { "dates": "catalog:", }, }, },
+}`
+    ]
+  ])('reads %s', async (_title, lockfile) => {
+    const folder = createTestFolder({ 'pnpm-lock.yaml': lockfile })
+
+    await expect(readLockedDependencies(folder, 'aube')).resolves.toMatchObject(
+      [{ alias: 'dates', name: 'moment', workspace: 'apps/web' }]
+    )
   })
 
   it('reads nothing in a lockfile that a merge left in conflict', async () => {

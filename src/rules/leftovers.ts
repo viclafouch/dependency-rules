@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import {
   type Dependency,
@@ -6,7 +6,7 @@ import {
   readDependencies
 } from '#src/project/dependencies.ts'
 import { readManifest } from '#src/project/manifest.ts'
-import { matchHasInCatalog, YAML_FILES } from '#src/project/workspaces.ts'
+import { matchHasInCatalog, readYamlFiles } from '#src/project/workspaces.ts'
 import type { Refusal } from './find-refusals.ts'
 
 const toKey = ({ workspace, alias }: Dependency) => {
@@ -29,14 +29,11 @@ const findCatalogs = async (
   refusals: readonly Refusal[],
   projectDir: string
 ) => {
-  const files = YAML_FILES.flatMap((file) => {
-    const path = join(projectDir, file)
-    const text = existsSync(path) ? readFileSync(path, 'utf8') : ''
-    const canNameOne = refusals.some(({ alias }) => {
+  const yamlFiles = await readYamlFiles(projectDir)
+  const files = yamlFiles.filter(({ text }) => {
+    return refusals.some(({ alias }) => {
       return text.includes(alias)
     })
-
-    return canNameOne ? [{ file, text }] : []
   })
 
   if (files.length === 0) {
@@ -57,9 +54,11 @@ const findCatalogs = async (
     })
   })
   const lines = await Promise.all(
-    files.flatMap(({ file, text }) => {
+    files.flatMap(({ path, text }) => {
       return free.map(async ({ alias }) => {
-        return (await matchHasInCatalog(text, alias)) ? [{ file, alias }] : []
+        return (await matchHasInCatalog(text, alias))
+          ? [{ file: path, alias }]
+          : []
       })
     })
   )

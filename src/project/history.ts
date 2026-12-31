@@ -1,18 +1,21 @@
 import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { posix, resolve } from 'node:path'
 import {
   type Dependency,
   readDependencies,
   type ReadCatalogVersion
 } from './dependencies.ts'
-import { git, readRevisions } from './git.ts'
+import { git, readFilesAt, readRevisions } from './git.ts'
 import { parseTolerantly } from './manifest.ts'
 import { dropMoved, EVERY_MANIFEST, listCommittedNames } from './moved.ts'
 import { listTrackedPaths, listUntracked } from './untracked.ts'
 import {
   createCatalogReader,
   createSettings,
-  YAML_FILES
+  listIncluded,
+  readYamlFiles,
+  YAML_FILES,
+  type YamlFile
 } from './workspaces.ts'
 
 const OTHER_COMMITS = [
@@ -28,7 +31,7 @@ const toManifestPath = (workspace: string) => {
 
 type CommittedTexts = {
   root: string | null
-  yamlTexts: readonly string[]
+  yamlFiles: readonly YamlFile[]
   manifests: readonly { workspace: string; text: string | null }[]
 }
 
@@ -70,14 +73,25 @@ const readCommittedTexts = async (
     return found.get(revision)?.isFound === true
   }
 
+  const yamlFiles = YAML_FILES.flatMap((path): YamlFile[] => {
+    const text = readText(`./${path}`)
+
+    return text === null ? [] : [{ path, text }]
+  })
+
   return {
     hasCommit: matchIsFound(commit),
     otherCommits: OTHER_COMMITS.filter(matchIsFound),
     texts: {
       root: readText(toManifestPath('.')),
-      yamlTexts: YAML_FILES.flatMap((file) => {
-        return readText(`./${file}`) ?? []
-      }),
+      yamlFiles: [
+        ...yamlFiles,
+        ...(await readFilesAt(
+          projectDir,
+          commit,
+          await listIncluded(yamlFiles)
+        ))
+      ],
       manifests: manifests.map(({ workspace, paths }) => {
         const text = paths.map(readText).find((content) => {
           return content !== null
@@ -89,10 +103,10 @@ const readCommittedTexts = async (
   }
 }
 
-const readCommittedCatalogs = async ({ root, yamlTexts }: CommittedTexts) => {
+const readCommittedCatalogs = async ({ root, yamlFiles }: CommittedTexts) => {
   try {
     return createCatalogReader(
-      await createSettings(parseTolerantly(root), yamlTexts)
+      await createSettings(parseTolerantly(root), yamlFiles)
     )
   } catch {
     return null
@@ -160,6 +174,7 @@ const matchIsShallow = async (projectDir: string) => {
 }
 
 const fetchChangedFiles = async (projectDir: string, commit: string) => {
+  const yamlFiles = await readYamlFiles(projectDir)
   await git(
     projectDir,
     [
@@ -172,8 +187,8 @@ const fetchChangedFiles = async (projectDir: string, commit: string) => {
       'HEAD',
       '--',
       EVERY_MANIFEST,
-      ...YAML_FILES.map((file) => {
-        return `:(top,glob)**/${file}`
+      ...[...YAML_FILES, ...(await listIncluded(yamlFiles))].map((file) => {
+        return `:(top,glob)**/${posix.basename(file)}`
       })
     ],
     { canFetch: true }

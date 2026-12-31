@@ -24,7 +24,7 @@ export type Refusal = Dependency & {
 const readUse = ({ use, needs = {}, otherwise = '' }: Rule) => {
   return use === undefined
     ? otherwise
-    : `${otherwise}, as ${use} needs ${printNeeds(needs)}`
+    : `${otherwise} (from ${printNeeds(needs)}: ${use})`
 }
 
 const matchComesFrom = (
