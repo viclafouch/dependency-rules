@@ -104,32 +104,25 @@ describe(loadRules, () => {
     expect(none).toStrictEqual(new Map())
   })
 
-  it('leave out a package that the repository itself holds, unless its own config names it', async () => {
-    const files = {
-      'package.json': '{ "workspaces": ["packages/*"] }',
-      'packages/moment/package.json': '{ "name": "moment" }',
-      'packages/request/package.json': '{ "name": "request" }'
+  it.each([
+    ['workspace:^', { recommended: true }, []],
+    ['^2.0.0', { recommended: true }, ['moment']],
+    ['file:./vendor/moment', { recommended: true }, ['moment']],
+    ['workspace:^', { block: { moment: 'We are leaving it.' } }, ['moment']],
+    ['workspace:^', { replace: { moment: 'our dates' } }, ['moment']]
+  ] satisfies [string, Config, string[]][])(
+    'leaves the workspaces of a project out of the facts alone, with %s and %j',
+    async (specifier, config, names) => {
+      const book = await loadRules(createProject(config))
+      const { refusals } = judge(
+        [{ alias: 'moment', name: 'moment', workspace: '.', specifier }],
+        book,
+        readNewest
+      )
+
+      expect(listNames(refusals)).toStrictEqual(names)
     }
-    const project = createProject({
-      block: { request: 'We are leaving our own copy.' }
-    } satisfies Config)
-    writeFiles(project, files)
-    const { rules } = await loadRules(project)
-
-    expect(rules.has('moment')).toBe(false)
-    expect(rules.get('request')).toStrictEqual({
-      why: 'We are leaving our own copy.'
-    })
-    expect(rules.has('left-pad')).toBe(true)
-  })
-
-  it('hold in a project whose workspaces it cannot read', async () => {
-    const project = createProject({})
-    writeFiles(project, { 'pnpm-workspace.yaml': 'packages: [apps/*' })
-    const { rules } = await loadRules(project)
-
-    expect(rules).toStrictEqual(FACTS)
-  })
+  )
 
   it('reads the three verbs, over the facts', async () => {
     const { rules } = await loadRules(

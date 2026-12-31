@@ -2,7 +2,7 @@ import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { CONFIG_FILES, findConfigFile } from '#src/project/find-folders.ts'
 import { matchIsRecord } from '#src/project/manifest.ts'
-import { readWorkspaceNames, readWorkspaces } from '#src/project/workspaces.ts'
+import { readWorkspaces } from '#src/project/workspaces.ts'
 import { type LoadOptions, readList, readRecommended } from './lists.ts'
 import { parseConfig } from './parse-config.ts'
 import { addRules, type RuleBook } from './rule-book.ts'
@@ -42,11 +42,7 @@ export const loadRules = async (
   const { isInstall = false, lists = [] } = options
   const config = await readConfig(projectDir, isInstall)
   const followed = lists.length > 0 ? lists : config.extends
-  const own = new Set(await readWorkspaceNames(projectDir))
-  const recommended = await readRecommended(config.recommended, projectDir)
-  const facts = recommended.filter(([name]) => {
-    return !own.has(name)
-  })
+  const facts = await readRecommended(config.recommended, projectDir)
   const shared = followed.flatMap((name) => {
     return readList(name, projectDir, options)
   })
@@ -58,6 +54,11 @@ export const loadRules = async (
 
   return {
     rules: addRules(new Map(), [...facts, ...shared, ...config.rules]),
+    facts: new Set(
+      facts.map(([, rule]) => {
+        return rule
+      })
+    ),
     overrides: config.overrides,
     workspaces,
     known:

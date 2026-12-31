@@ -11,6 +11,7 @@ export type Override = {
 
 export type RuleBook = {
   rules: RulesByName
+  facts?: ReadonlySet<Rule | Permission>
   overrides?: readonly Override[]
   workspaces?: readonly string[]
   known?: ReadonlySet<string> | null

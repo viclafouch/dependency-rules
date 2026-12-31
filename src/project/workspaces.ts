@@ -1,11 +1,6 @@
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { dirname, join, posix } from 'node:path'
-import {
-  matchIsRecord,
-  parseTolerantly,
-  readManifest,
-  readVersion
-} from './manifest.ts'
+import { matchIsRecord, readManifest, readVersion } from './manifest.ts'
 
 type Content = Readonly<Record<string, unknown>>
 
@@ -14,7 +9,7 @@ export const YAML_FILES = [
   PNPM_FILE,
   'aube-workspace.yaml'
 ] as const satisfies readonly string[]
-const HAS_INCLUDE = /^["']?include\b/mu
+const HAS_INCLUDE = /\binclude\b/u
 const LOCAL_FILE = /^\.{1,2}\//u
 
 export type YamlFile = { path: string; text: string }
@@ -187,14 +182,10 @@ export const readCatalogs = async (projectDir: string) => {
 }
 
 export const readWorkspaceNames = async (projectDir: string) => {
-  const { folders } = await readWorkspaces(projectDir).catch(() => {
-    return { folders: [] }
-  })
+  const { folders } = await readWorkspaces(projectDir)
 
   return folders.flatMap((folder) => {
-    const { name } = parseTolerantly(
-      readFileSync(join(projectDir, folder, 'package.json'), 'utf8')
-    )
+    const { name } = readManifest(join(projectDir, folder, 'package.json'))
 
     return typeof name === 'string' ? [name] : []
   })

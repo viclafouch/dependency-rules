@@ -265,6 +265,7 @@ describe(keepNew, () => {
 
   it.each([
     ['./catalog.yaml: [catalog]', []],
+    ['./catalog.yaml: [catalog], ../outside.yaml: [overrides]', []],
     ['./catalog.yaml: [catalog', ['moment']]
   ])(
     'reads the catalog that the last commit keeps in another file, with %s',
@@ -368,11 +369,21 @@ importers: { apps/web: { dependencies: { dates: { specifier: 'catalog:', version
     )
   })
 
-  it('reads nothing in a lockfile that a merge left in conflict', async () => {
-    const folder = createTestFolder({ 'package-lock.json': '<<<<<<< HEAD' })
+  it.each([
+    ['npm', 'package-lock.json', '<<<<<<< HEAD'],
+    [
+      'aube',
+      'pnpm-lock.yaml',
+      'importers:\n  .:\n    dependencies:\n<<<<<<< HEAD\n      a: 1.0.0\n=======\n      b: 1.0.0\n>>>>>>> x\n'
+    ]
+  ] as const)(
+    'reads nothing for %s in a %s that a merge left in conflict',
+    async (manager, file, text) => {
+      const folder = createTestFolder({ [file]: text })
 
-    await expect(readLockedDependencies(folder, 'npm')).resolves.toStrictEqual(
-      []
-    )
-  })
+      await expect(
+        readLockedDependencies(folder, manager)
+      ).resolves.toStrictEqual([])
+    }
+  )
 })

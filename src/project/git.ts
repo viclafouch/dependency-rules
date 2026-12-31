@@ -1,7 +1,9 @@
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
+import { join, relative } from 'node:path'
 import { buffer } from 'node:stream/consumers'
 import { pipeline } from 'node:stream/promises'
+import { findRepositoryDir } from './find-folders.ts'
 
 const GIT_ENVIRONMENT = {
   GIT_COMMON_DIR: undefined,
@@ -85,18 +87,23 @@ export const readFilesAt = async (
   commit: string,
   paths: readonly string[]
 ) => {
-  if (paths.length === 0) {
+  const repositoryDir = findRepositoryDir(projectDir)
+  const tracked = paths.filter((path) => {
+    return !relative(repositoryDir, join(projectDir, path)).startsWith('..')
+  })
+
+  if (tracked.length === 0) {
     return []
   }
 
   const answers = await readRevisions(
     projectDir,
-    paths.map((path) => {
+    tracked.map((path) => {
       return `${commit}:./${path}`
     })
   )
 
-  return paths.flatMap((path, index) => {
+  return tracked.flatMap((path, index) => {
     const text = answers[index]?.text ?? null
 
     return text === null ? [] : [{ path, text }]

@@ -16,7 +16,9 @@ const parseJson = async (text: string): Promise<Content> => {
 
 const parseLastDocument = async (text: string): Promise<Content> => {
   const { parseAllDocuments } = await import('yaml')
-  const content: unknown = parseAllDocuments(text).at(-1)?.toJS()
+  const document = parseAllDocuments(text).at(-1)
+  const content: unknown =
+    document?.errors.length === 0 ? document.toJS() : null
 
   return matchIsRecord(content) ? content : {}
 }
