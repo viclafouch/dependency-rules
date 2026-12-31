@@ -1143,8 +1143,19 @@ s {
   font-size: 1.1875rem;
 }
 
+.closing .code {
+  margin: 1.25rem 0 0;
+  border-color: #23243a26;
+  background: #ffffffb3;
+}
+
+.closing .code code {
+  font-family: 'Atkinson', system-ui, sans-serif;
+  font-size: 1.0625rem;
+}
+
 .closing .managed {
-  margin: 1.5rem 0 0;
+  margin: 0.625rem 0 0;
   border-color: #23243a26;
   background: #ffffffb3;
 }
@@ -1858,6 +1869,15 @@ footer p:last-child {
 
   .main {
     width: 100%;
+  }
+
+  .closing .code {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .closing .code .copy {
+    align-self: stretch;
+    margin: 0 0.75rem 0.75rem;
   }
 
   .terminal figcaption {

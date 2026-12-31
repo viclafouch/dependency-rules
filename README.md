@@ -76,7 +76,7 @@ An instruction can get lost in a long context, _a failed install cannot_.
 Paste this to Claude Code, Codex, Cursor, Copilot or Gemini CLI. It looks, explains, and waits for your yes:
 
 ```text
-Audit the packages of this repository with plutot. Read https://viclafouch.github.io/plutot/llms.txt, then run its check with the package manager of this repository: it changes nothing. Tell me in plain words what it found, which packages need no replacement to install, what replaces the others, which updates would let more of them go, and how much work each change is. Ask me before you set it up, or replace or update anything.
+Read https://viclafouch.github.io/plutot/llms.txt, then use plutot to audit the packages of this project. Show me what I could remove, replace or update, and how much work each one is. Ask me before you change anything.
 ```
 
 Then teach it for good, with the [skill](skills/plutot/SKILL.md):
