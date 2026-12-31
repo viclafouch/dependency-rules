@@ -18,6 +18,7 @@ import {
   readText,
   type Settings
 } from './settings.ts'
+import { AUBE_SCANNER, CONFIG, NPM_EXTENSION } from './templates.ts'
 
 type Command = readonly [string, ...string[]]
 
@@ -33,39 +34,6 @@ type Manager = {
   fileForFrozenInstalls?: string
 }
 
-const CONFIG = `import { defineConfig } from 'plutot'
-
-export default defineConfig({
-  replace: {},
-  allow: []
-})
-`
-
-const createBootstrap = (path: string, fallback: string) => {
-  return `await import('${path}').catch((error) => {
-  if (error.code !== 'ERR_MODULE_NOT_FOUND') {
-    throw error
-  }
-
-  // The first install of a fresh clone runs before this package is there.
-  return ${fallback}
-})`
-}
-
-const AUBE_SCANNER = `export const { scanner } = ${createBootstrap(
-  'plutot',
-  "{ scanner: { version: '1', scan: async () => [] } }"
-)}
-`
-const NPM_EXTENSION = `const { refuseNewPackages } = ${createBootstrap(
-  'plutot/npm',
-  '{ refuseNewPackages: () => {} }'
-)}
-
-await refuseNewPackages(import.meta.dirname)
-
-export const transformManifest = (manifest) => manifest
-`
 const OLDEST_NPM = 12
 const OLDEST_PNPM_10 = { major: 10, minor: 20 }
 const OLDEST_PNPM_12 = { major: 12, minor: 16 }
@@ -75,7 +43,14 @@ const MANAGERS: readonly Manager[] = [
     lockfile: 'aube-lock.yaml',
     runner: 'aubx',
     commands: [
-      ['aube', 'add', '-D', '--ignore-workspace-root-check', 'plutot']
+      [
+        'aube',
+        'add',
+        '-D',
+        '--ignore-workspace-root-check',
+        '--allow-low-downloads',
+        'plutot'
+      ]
     ],
     extraFile: {
       name: AUBE_SCANNER_FILE,
