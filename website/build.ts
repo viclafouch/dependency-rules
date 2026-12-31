@@ -225,6 +225,7 @@ for (const { folder, title, description, html, markdown } of [
       look: folder === '' ? 'home' : 'inside',
       accent: readAccent(folder),
       github: readLogo('github'),
+      npm: readLogo('npm'),
       description: escapeHtml(description),
       title: escapeHtml(title),
       markdown: `${HOME_URL}${toMarkdownFile(folder)}`,

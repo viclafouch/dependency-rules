@@ -1949,6 +1949,10 @@ footer p:last-child {
     padding-inline: 0.25rem;
   }
 
+  .registry {
+    display: none;
+  }
+
   .icon-link span {
     position: absolute;
     width: 1px;
